@@ -111,6 +111,16 @@ a:focus-visible {
   outline: none;
 }
 
+/* Visible to screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 ::selection {
   background-color: rgba(128, 128, 128, 0.25);
   color: inherit;

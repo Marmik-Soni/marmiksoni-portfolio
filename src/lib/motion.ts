@@ -11,3 +11,14 @@ export function prefersReducedMotion(): boolean {
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
+
+/**
+ * Magnetic hover strength: the share of the pointer's distance from the
+ * element's centre that the element moves. Only two levels, on purpose.
+ */
+export const MAGNET = {
+  /** The one primary call to action. */
+  strong: 0.5,
+  /** Text links and small controls. */
+  soft: 0.3,
+} as const;

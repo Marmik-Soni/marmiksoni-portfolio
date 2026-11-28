@@ -1,0 +1,108 @@
+/* All sizing comes from the --p curve; the media query below only changes the
+   layout (AGENTS.md §5). The footer sits inside .page, so the bottom row lines
+   up with the navbar. */
+.footer {
+  padding-top: calc(80px + (200px - 80px) * var(--p));
+  padding-bottom: calc(24px + (48px - 24px) * var(--p));
+}
+
+.footerCompact {
+  padding-top: calc(32px + (64px - 32px) * var(--p));
+  padding-bottom: calc(24px + (48px - 24px) * var(--p));
+}
+
+/* ── Call to action ────────────────────────────────────────── */
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(32px + (56px - 32px) * var(--p));
+  margin-bottom: calc(80px + (160px - 80px) * var(--p));
+  text-align: center;
+}
+
+.heading {
+  max-width: 20ch;
+  font-size: calc(32px + (56px - 32px) * var(--p));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* Extra room inside each word mask so descenders aren't clipped mid-reveal. */
+.heading :global(.split-word-mask) {
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+.button {
+  display: inline-block;
+  padding: calc(15px + (20px - 15px) * var(--p)) calc(36px + (52px - 36px) * var(--p));
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 999px;
+  font-size: calc(17px + (20px - 17px) * var(--p));
+  font-weight: 500;
+  line-height: 1.2;
+  /* No transition on transform: GSAP drives the magnetic movement. */
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Only with a real pointer, so the fill can't stick after a tap on touch. */
+@media (hover: hover) {
+  .button:hover {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--canvas);
+  }
+}
+
+.button:focus-visible {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
+  /* Keep the pill shape; the global a:focus-visible rule squares it off. */
+  border-radius: 999px;
+}
+
+/* ── Bottom row ────────────────────────────────────────────── */
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(16px + (32px - 16px) * var(--p));
+  color: var(--soft);
+  font-size: calc(15px + (17px - 15px) * var(--p));
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(24px + (48px - 24px) * var(--p));
+  list-style: none;
+}
+
+/* The padding enlarges the magnetic hover area; the negative margin keeps the
+   text where it would be without it. */
+.link {
+  display: inline-block;
+  padding: 8px;
+  margin: -8px;
+  transition: color 0.3s ease;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--ink);
+}
+
+@media (max-width: 1024px) {
+  .bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+}

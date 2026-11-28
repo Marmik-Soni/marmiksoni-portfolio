@@ -1,19 +1,17 @@
-import { Navbar } from '@/components/Navbar/Navbar';
 import { Hero } from '@/components/Hero/Hero';
 import { Editorial } from '@/components/Editorial/Editorial';
 import { Services } from '@/components/Services/Services';
-import { Contact } from '@/components/Contact/Contact';
+import { Footer } from '@/components/Footer/Footer';
 
 export default function Home() {
   return (
-    <div className="page">
-      <Navbar />
+    <>
       <main>
         <Hero />
         <Editorial />
         <Services />
       </main>
-      <Contact />
-    </div>
+      <Footer />
+    </>
   );
 }

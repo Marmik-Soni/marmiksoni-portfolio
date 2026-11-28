@@ -15,8 +15,15 @@
   }
 }
 
+/* Magnetic items (name, links, theme toggle): the 8px padding enlarges the
+   hover area and the -8px margin keeps the text where it would be without it.
+   None of them may transition `transform` — GSAP drives that. */
 .name {
   grid-column: 1 / 4;
+  /* Hug the text, so the magnetic centre is the text, not three columns. */
+  justify-self: start;
+  padding: 8px;
+  margin: -8px;
   font-weight: 500;
   letter-spacing: -0.02em;
   transition: opacity 0.25s ease;
@@ -34,11 +41,14 @@
   font-weight: 500;
 }
 
-.nav a {
+.link {
+  display: inline-block;
+  padding: 8px;
+  margin: -8px;
   transition: opacity 0.25s ease;
 }
 
-.nav a:hover {
+.link:hover {
   opacity: 0.5;
 }
 
@@ -48,6 +58,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 8px;
+  margin: -8px;
   cursor: pointer;
   background: none;
   border: none;

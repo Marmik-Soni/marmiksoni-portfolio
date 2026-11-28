@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from 'react';
 import { useTheme } from '@/components/providers/ThemeProvider';
+import { useMagnetic } from '@/hooks/useMagnetic';
+import { MAGNET } from '@/lib/motion';
 
 interface ThemeToggleProps {
   className?: string;
@@ -20,11 +22,17 @@ const useHydrated = () =>
 export function ThemeToggle({ className = 'bar-theme' }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
   const mounted = useHydrated();
+  const magneticRef = useMagnetic(MAGNET.soft);
 
   if (!mounted) {
     // Return a hidden placeholder of the same size to prevent layout shift or hydration errors
     return (
-      <button className={className} style={{ visibility: 'hidden' }} aria-hidden="true">
+      <button
+        ref={magneticRef}
+        className={className}
+        style={{ visibility: 'hidden' }}
+        aria-hidden="true"
+      >
         <svg width="16" height="16" />
         <span className="theme-text">Light</span>
       </button>
@@ -32,7 +40,7 @@ export function ThemeToggle({ className = 'bar-theme' }: ThemeToggleProps) {
   }
 
   return (
-    <button onClick={toggleTheme} className={className} aria-label="Toggle theme">
+    <button ref={magneticRef} onClick={toggleTheme} className={className} aria-label="Toggle theme">
       {theme === 'light' ? (
         <svg
           width="16"

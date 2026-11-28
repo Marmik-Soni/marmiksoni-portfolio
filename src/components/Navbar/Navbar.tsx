@@ -1,23 +1,44 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { prefersReducedMotion } from '@/lib/motion';
+import { useEffect, useRef, type ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { site } from '@/content/site';
+import { useMagnetic } from '@/hooks/useMagnetic';
+import { gsap } from '@/lib/gsap';
+import { MAGNET, prefersReducedMotion } from '@/lib/motion';
 import { ThemeToggle } from '../ThemeToggle';
 import styles from './Navbar.module.css';
 
-// Only sections that exist on the page. Add "Process" back once that section
-// is built, so the nav never points at nothing.
-// Plain <a> (not next/link) for same-page hashes: Lenis (`anchors: true`)
-// handles the smooth scroll, and they work without JavaScript too.
-const navLinks = [
-  { href: '#about', label: 'About' },
-  { href: '#work', label: 'Work' },
-  { href: '#contact', label: 'Drop me a line' },
-];
+interface NavItemProps {
+  /** A same-page hash ("#about") or a route ("/contact", "/#about"). */
+  href: string;
+  className: string;
+  current?: boolean;
+  children: ReactNode;
+}
+
+function NavItem({ href, className, current, children }: NavItemProps) {
+  const ref = useMagnetic(MAGNET.soft);
+  const props = { ref, className, 'aria-current': current ? ('page' as const) : undefined };
+
+  // Same-page hashes are plain <a>: SmoothScrollProvider scrolls them smoothly
+  // and they work without JavaScript. Everything else is a client navigation.
+  return href.startsWith('#') ? (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ) : (
+    <Link href={href} {...props}>
+      {children}
+    </Link>
+  );
+}
 
 export function Navbar() {
   const barRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  const isHome = pathname === '/';
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -44,16 +65,27 @@ export function Navbar() {
 
   return (
     <header className={`grid-12 ${styles.bar}`} ref={barRef}>
-      <a href="#top" className={styles.name}>
-        Marmik Soni
-      </a>
+      <NavItem href={isHome ? '#top' : '/'} className={styles.name}>
+        {site.name}
+      </NavItem>
 
       <nav className={styles.nav} aria-label="Primary">
-        {navLinks.map((link) => (
-          <a key={link.href} href={link.href}>
-            {link.label}
-          </a>
+        {site.sections.map((section) => (
+          <NavItem
+            key={section.id}
+            href={`${isHome ? '' : '/'}#${section.id}`}
+            className={styles.link}
+          >
+            {section.label}
+          </NavItem>
         ))}
+        <NavItem
+          href={site.contact.href}
+          className={styles.link}
+          current={pathname === site.contact.href}
+        >
+          {site.contact.label}
+        </NavItem>
       </nav>
 
       <ThemeToggle className={styles.theme} />

@@ -3,6 +3,7 @@ import './globals.css';
 import { FluidScaleProvider } from '@/components/providers/FluidScaleProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
+import { Navbar } from '@/components/Navbar/Navbar';
 import { Analytics } from '@vercel/analytics/react';
 
 export const metadata: Metadata = {
@@ -73,7 +74,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SmoothScrollProvider>
           <ThemeProvider>
-            <FluidScaleProvider>{children}</FluidScaleProvider>
+            <FluidScaleProvider>
+              {/* The navbar lives here so it stays mounted across pages. */}
+              <div className="page">
+                <Navbar />
+                {children}
+              </div>
+            </FluidScaleProvider>
           </ThemeProvider>
         </SmoothScrollProvider>
         <Analytics />
