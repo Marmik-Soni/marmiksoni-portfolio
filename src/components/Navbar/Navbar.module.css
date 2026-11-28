@@ -5,6 +5,16 @@
   font-size: calc(17px + (20px - 17px) * var(--p));
 }
 
+/* Pre-animation state. Only applies when JS is running (html.js, set by the
+   init script in layout.tsx) and motion is allowed — otherwise the bar is
+   simply visible. Navbar.tsx animates it in. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) .bar {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+}
+
 .name {
   grid-column: 1 / 4;
   font-weight: 500;

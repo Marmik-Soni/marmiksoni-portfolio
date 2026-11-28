@@ -2,27 +2,32 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "feature/*" ]
+    branches: ['staging', 'feature/**']
   pull_request:
-    branches: [ "main" ]
+    branches: ['staging', 'main']
+
+# Cancel a superseded run when new commits land on the same branch/PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # No `version:` — the action reads `packageManager` from package.json,
+      # so CI always uses the same pnpm as local development.
       - name: Install pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 9
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -32,7 +37,7 @@ jobs:
         run: pnpm lint
 
       - name: Run type check
-        run: pnpm tsc --noEmit
+        run: pnpm exec tsc --noEmit
 
       - name: Build Next.js app
         run: pnpm build

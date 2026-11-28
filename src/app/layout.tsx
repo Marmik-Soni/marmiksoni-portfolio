@@ -17,6 +17,9 @@ export const viewport = {
 const initScript = `
   // ⚠️ KEEP IN SYNC with useFluidScale.ts — same curve re-runs on resize after hydration
   (function() {
+    // Marks that JS runs. Pre-animation hidden states in CSS are scoped to
+    // html.js, so without JS (crawlers, blocked scripts) content stays visible.
+    document.documentElement.classList.add('js');
     try {
       var localTheme = window.localStorage.getItem('theme');
       var theme = localTheme ? localTheme : 'light';
@@ -65,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <script dangerouslySetInnerHTML={{ __html: initScript }} />
+        <script id="fluid-scale-init" dangerouslySetInnerHTML={{ __html: initScript }} />
       </head>
       <body>
         <SmoothScrollProvider>

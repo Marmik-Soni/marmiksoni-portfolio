@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SplitType from 'split-type';
 import Image from 'next/image';
+import { prefersReducedMotion } from '@/lib/motion';
 import styles from './Services.module.css';
 
 import designImg from '../../../public/images/service-design.jpg';
@@ -39,6 +40,9 @@ export function Services() {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    // Reduced motion: everything is already visible; skip the reveals.
+    if (prefersReducedMotion()) return;
+
     const splits: SplitType[] = [];
 
     const ctx = gsap.context(() => {

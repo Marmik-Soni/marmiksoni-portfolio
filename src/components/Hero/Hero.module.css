@@ -27,7 +27,15 @@
 .wordWrap span {
   display: block;
   white-space: nowrap;
-  transform: translateY(150%);
+}
+
+/* Pre-animation state: words sit below their mask until Hero.tsx slides them
+   up. Scoped to html.js + motion allowed, so the headline is never invisible
+   for no-JS visitors, crawlers, or reduced-motion users. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) .wordWrap span {
+    transform: translateY(150%);
+  }
 }
 
 .lede {

@@ -105,6 +105,11 @@ a:focus-visible {
   outline-offset: 4px;
   border-radius: 2px;
 }
+/* Sections that receive focus after an anchor jump (SmoothScrollProvider)
+   shouldn't draw a page-sized focus ring. */
+[tabindex='-1']:focus {
+  outline: none;
+}
 
 ::selection {
   background-color: rgba(128, 128, 128, 0.25);

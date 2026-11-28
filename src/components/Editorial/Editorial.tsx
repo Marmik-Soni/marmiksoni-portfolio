@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import SplitType from 'split-type';
 import Image from 'next/image';
 import portraitImg from '../../../public/images/portrait.jpg';
+import { prefersReducedMotion } from '@/lib/motion';
 import styles from './Editorial.module.css';
 
 export function Editorial() {
@@ -12,6 +13,9 @@ export function Editorial() {
   const textWrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Reduced motion: leave text and image in place, no splitting or reveals.
+    if (prefersReducedMotion()) return;
+
     const splits: SplitType[] = [];
 
     const ctx = gsap.context(() => {
@@ -83,10 +87,7 @@ export function Editorial() {
 
   return (
     <section ref={sectionRef} className={styles.editorial} id="about">
-      <div
-        className={styles.imageWrapper}
-        style={{ clipPath: 'polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)' }}
-      >
+      <div className={styles.imageWrapper}>
         <Image
           src={portraitImg}
           alt="Portrait of Marmik Soni"

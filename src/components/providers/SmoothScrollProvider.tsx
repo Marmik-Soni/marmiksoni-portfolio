@@ -19,6 +19,31 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       touchMultiplier: 2,
     });
 
+    // Smooth-scroll same-page links like <a href="#contact">. Lenis's own
+    // `anchors` option doesn't cancel the browser's native jump, and the two
+    // fight each other, so the click is handled here instead.
+    const onAnchorClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      const hash = link?.getAttribute('href');
+      if (!hash || hash === '#') return;
+
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!target) return;
+
+      event.preventDefault();
+      // #top means the very top of the page, not the hero's offset below the navbar.
+      lenis.scrollTo(hash === '#top' ? 0 : target);
+      history.pushState(null, '', hash);
+
+      // Move keyboard focus to the section, as a native jump would.
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    };
+    document.addEventListener('click', onAnchorClick);
+
     // Synchronize Lenis scrolling with GSAP's ScrollTrigger plugin
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -34,6 +59,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      document.removeEventListener('click', onAnchorClick);
       lenis.destroy();
       gsap.ticker.remove(lenisRaf);
     };

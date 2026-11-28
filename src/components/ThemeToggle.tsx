@@ -1,20 +1,25 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useTheme } from '@/components/providers/ThemeProvider';
 
 interface ThemeToggleProps {
   className?: string;
 }
 
+// true on the client, false during SSR and hydration — lets us render a
+// placeholder until the real theme is known, without setState in an effect.
+const noopSubscribe = () => () => {};
+const useHydrated = () =>
+  useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+
 export function ThemeToggle({ className = 'bar-theme' }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    setMounted(true);
-  }, []);
+  const mounted = useHydrated();
 
   if (!mounted) {
     // Return a hidden placeholder of the same size to prevent layout shift or hydration errors

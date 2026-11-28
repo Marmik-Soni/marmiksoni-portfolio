@@ -2,12 +2,16 @@
 
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { prefersReducedMotion } from '@/lib/motion';
 import styles from './Hero.module.css';
 
 export function Hero() {
   const wordsRef = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
+    // Reduced motion: the CSS never hides the words, so there is nothing to reveal.
+    if (prefersReducedMotion()) return;
+
     // Add base delay to allow initial layout to settle
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: 0.1, defaults: { ease: 'power4.out' } });

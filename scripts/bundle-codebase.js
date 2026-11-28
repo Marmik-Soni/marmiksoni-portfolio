@@ -100,7 +100,7 @@ function gatherFileContents(dir) {
         const content = fs.readFileSync(fullPath, 'utf8');
         contentOutput += `\n\n=== FILE: ${relativePath} ===\n\n`;
         contentOutput += content;
-      } catch (_err) {
+      } catch {
         contentOutput += `\n\n=== FILE: ${relativePath} ===\n[Error reading file]\n`;
       }
     }
