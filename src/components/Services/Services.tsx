@@ -154,7 +154,7 @@ export function Services() {
                   src={service.image}
                   alt={service.title}
                   placeholder="blur"
-                  sizes="(max-width: 1024px) 100px, 160px"
+                  sizes="(max-width: 1024px) 100vw, 25vw"
                 />
               </div>
               <span className={styles.num}>{service.num}</span>

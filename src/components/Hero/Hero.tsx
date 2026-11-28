@@ -34,17 +34,17 @@ export function Hero() {
   };
 
   return (
-    <main className={`grid-12 ${styles.hero}`} id="top">
+    <section className={`grid-12 ${styles.hero}`} id="top">
       <h1 className={styles.title}>
-        <div className={styles.wordWrap}>
+        <span className={styles.wordWrap}>
           <span ref={addToWordsRef}>Web</span>
-        </div>
-        <div className={styles.wordWrap}>
+        </span>
+        <span className={styles.wordWrap}>
           <span ref={addToWordsRef}>Designer</span>
-        </div>
-        <div className={styles.wordWrap}>
+        </span>
+        <span className={styles.wordWrap}>
           <span ref={addToWordsRef}>&amp; Developer</span>
-        </div>
+        </span>
       </h1>
       <div className={styles.lede}>
         <div className={styles.wordWrap}>
@@ -54,6 +54,6 @@ export function Hero() {
           <span ref={addToWordsRef}>user journeys and business goals.</span>
         </div>
       </div>
-    </main>
+    </section>
   );
 }

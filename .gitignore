@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local concepts & architecture workspace
 /concepts/
+
+# Generated outputs
+codebase-context.md

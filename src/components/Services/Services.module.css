@@ -29,7 +29,6 @@
 /* ── List ──────────────────────────────────────────────────── */
 .list {
   list-style: none;
-  border-top: 1px solid var(--line);
 }
 
 .item {
@@ -38,7 +37,10 @@
   gap: calc(15px + (48px - 15px) * var(--p));
   align-items: start;
   padding: 40px 0;
-  border-bottom: 1px solid var(--line);
+}
+
+.item + .item {
+  border-top: 1px solid var(--line);
 }
 
 /* ── Image ─────────────────────────────────────────────────── */

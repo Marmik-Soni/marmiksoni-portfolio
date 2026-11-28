@@ -89,7 +89,7 @@ export function Editorial() {
       >
         <Image
           src={portraitImg}
-          alt="Editorial Portrait"
+          alt="Portrait of Marmik Soni"
           className={styles.image}
           placeholder="blur"
           sizes="(max-width: 1024px) 100vw, 50vw"
