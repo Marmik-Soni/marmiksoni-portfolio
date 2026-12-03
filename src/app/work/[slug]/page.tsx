@@ -134,7 +134,6 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
               </Picture>
               <TransitionLink
                 href={`/work/${next.slug}`}
-                label={next.title}
                 className={styles.nextLink}
                 aria-label={`Next project: ${next.title}`}
               />

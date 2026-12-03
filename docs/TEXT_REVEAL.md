@@ -106,61 +106,46 @@ Only the frame moves. Never animate the `img` inside it: the Work photos push in
 hover with a CSS transition on the image's transform, and a reveal on the same
 property would be smoothed by that transition and lag.
 
-## Page transition: the masked window, twice (`PageTransition.tsx`, `globals.css`)
+## Page transition: one masked window (`PageTransition.tsx`, `globals.css`)
 
-Changing page is two phases, one after the other (the owner's idea: first the
-name of where you are going, then the page itself), and **both phases are the
-same animation**: the masked window below. A first version used a plain
-bottom-to-top wipe for the name; the owner asked for the custom window in both,
-so there is no other transition animation on the site.
+Changing page plays **one** animation: the masked window below, opening from the
+old page onto the new one. It used to play twice (first onto a full-screen panel
+that named the page you were going to, then onto the page itself); the owner found
+the named panel redundant and asked for a single transition, so the panel, the
+name, its GSAP rise and the `label` prop on `TransitionLink` are gone. There is no
+other transition animation on the site.
 
-1. **The name.** The window opens onto a full-screen panel in the opposite colour
-   to the page (ink on a light page, canvas on a dark one), over the dimmed old
-   page. The destination's name rises into the panel's middle out of a mask, like
-   a text reveal, starting as the window nears full size. "About", "Work",
-   "Contact", or a project's title (the `label` prop on `TransitionLink`; with no
-   label the name comes from the address).
-2. **The page.** The window opens again, this time onto the new page, over the
-   dimmed panel. The panel is hidden just before the new page is captured, and the
-   route changes inside this second transition.
-
-Both are View Transitions (`document.startViewTransition`) that run the same CSS
+It is one View Transition (`document.startViewTransition`) running the CSS below
 (`::view-transition-new(root)` clipped by `page-window`, the old page dimmed by
-`page-dim`), so they cannot drift apart. The first one's update callback only
-shows the panel; the second one's changes the route. GSAP owns just the name
-rising and a short rest (`PAGE_SWIPE` in `src/lib/motion.ts`: 0.55s, starting 0.3s
-in, then 0.1s). The rise and the rest add up to the window's length, so window 2
-follows window 1 with no dead pause. At full frame rate that is 0.95s for window 1,
-then 0.95s for window 2: roughly 1.9s in all (it was about 2.4s: 1.1s windows, a
-longer name rise and rest, and a gap between them).
+`page-dim`). The update callback changes the route and waits for the new page, then
+the browser opens the window onto it. GSAP owns nothing here. At full frame rate
+the window takes 0.95s; the route change before it adds the time the new page needs
+to render (about 100 to 150ms on a warm dev server, longer on a cold route), during
+which the old page simply stays as it is. In all that is roughly 1.1s (it was about
+1.9s with the named panel, and 2.4s before that).
 
-Checked in the browser by pausing the two windows' animations: window 1 at 450ms
-is a dark window about two-thirds of the screen wide over the dimmed old page,
-with the name in it, and at 800ms it is nearly full with a thin dim edge; window 2
-at 450ms is the new page in the same window over the dimmed panel, and at 800ms
-nearly full. Afterwards nothing is left behind: no inline style on the panel or
-the name, the `page-transition` class is removed, the panel is hidden.
+Checked in the browser by pausing the animations: at 450ms the new page is in a
+window about two-thirds of the screen wide over the dimmed old page; afterwards
+nothing is left behind: the `page-transition` class is removed and no animation or
+inline style remains.
 
 Rules this relies on:
 
-- The panel is rendered by `PageTransitionProvider`, outside `.page`. `.page` has
-  `will-change: transform`, which would make a fixed element inside it a box in
-  the page instead of the screen. It is shown with a `data-active` attribute.
 - Clicking a second link during the transition is never swallowed: the running
-  transition is cancelled (skipped, name timeline killed, panel hidden, class
-  removed) and the new link navigates at once. Clicking the same link twice is
-  ignored. A skipped View Transition still runs its update callback a moment later,
-  so both callbacks check that they were not cancelled (without that, a link
-  clicked within a frame of the previous one left the panel up over the page).
+  transition is cancelled (skipped, class removed) and the new link navigates at
+  once. Clicking the same link twice is ignored. A skipped View Transition still
+  runs its update callback a moment later, so the callback checks that it was not
+  cancelled (otherwise the cancelled link would navigate after the new one).
 - `TransitionLink` takes an `onCovered` callback for things that sit on top of the
-  page (the phone menu). It runs inside the first transition's update callback,
-  wrapped in `flushSync` so React has updated the DOM before the browser takes its
-  second snapshot, or at once when the page simply changes. That is what lets the
-  first snapshot be the screen the visitor was looking at: hiding the menu when
-  the link is tapped (the first version did) removes it before the old page is
-  photographed, and the window opens over the page behind it with a visible pop.
+  page (the phone menu). It runs inside the transition's update callback, before the
+  route changes, wrapped in `flushSync` so React has updated the DOM before the
+  browser takes its second snapshot, or at once when the page simply changes. The
+  old snapshot has already been taken by then, so it shows the menu the visitor
+  was looking at and the window opens over it. Hiding the menu when the link is
+  tapped (the first version did) removes it before the old page is photographed,
+  and the window opens over the page behind it with a visible pop.
 - Same-page links, reduced motion, a hidden tab and browsers without the View
-  Transitions API skip both phases and just change page. The back and forward
+  Transitions API skip the animation and just change page. The back and forward
   buttons are plain navigation.
 - Arriving on the new page calls `jumpTo` (Lenis) from the provider's layout
   effect. GSAP can throw there while it measures triggers created a moment ago, if
@@ -204,8 +189,7 @@ speed along the way: `(0.4, 0, 0.2, 1)` at 0.95s peaks at 2.9x the average (abou
 14% gentler, in absolute terms), reaches 90% at 0.60s instead of 0.66s and is 98% done
 at 0.78s instead of 0.88s. The reference recording takes about 0.8s to full screen,
 so this is still a little slower than it, on purpose. To go faster, shorten both
-`globals.css` durations and `PAGE_SWIPE` together (keep start + duration + hold equal
-to the window).
+`globals.css` durations (and `TRANSITION_REVEAL_DELAY` with them).
 
 Not copied: the reference keeps its navbar fixed above the transition. Ours is
 part of the page and scrolls away, so it dims and opens with the page. Giving it

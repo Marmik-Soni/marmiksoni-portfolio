@@ -13,40 +13,27 @@ import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { jumpTo } from '@/components/providers/SmoothScrollProvider';
-import { gsap, ScrollTrigger } from '@/lib/gsap';
-import { PAGE_SWIPE, prefersReducedMotion, TRANSITION_CLASS } from '@/lib/motion';
-import styles from './PageTransition.module.css';
+import { ScrollTrigger } from '@/lib/gsap';
+import { prefersReducedMotion, TRANSITION_CLASS } from '@/lib/motion';
 
 /**
- * Page transition: the same masked window, twice.
+ * Page transition: one masked window, once.
  *
- *  1. The window opens onto a panel that shows the name of where you are going
- *     ("About", "Work", a project's title). The name rises into it.
- *  2. The window opens again, this time onto the new page.
- *
- * The window is one CSS animation ("Page transition" in globals.css): a small
- * rounded window at the bottom centre of the screen that rises and grows to fill
- * it while what is behind it dims. The browser's View Transitions API runs it,
- * keeping both pages on screen and leaving no transform behind. So the two
- * phases are two View Transitions with the very same animation: only what is
- * inside the window differs. Without the API (or with reduced motion) the page
+ * The window is a CSS animation ("Page transition" in globals.css): the new page
+ * is cut to a small rounded window at the bottom centre of the screen that rises
+ * and grows to fill it while the old page stays still and dims behind it. The
+ * browser's View Transitions API runs it, keeping both pages on screen and
+ * leaving no transform behind. Without the API (or with reduced motion) the page
  * simply changes.
  *
  * The back/forward buttons are plain navigation too.
  */
-type Navigate = (href: string, label?: string, covered?: () => void) => void;
+type Navigate = (href: string, covered?: () => void) => void;
 
 const NavigateContext = createContext<Navigate | null>(null);
 
 /** Never leave the screen frozen if a route is slow to arrive. */
 const ARRIVAL_TIMEOUT = 3000;
-
-/** The name shown on the panel when a link gives none: "/about" is "About". */
-function pageName(pathname: string): string {
-  if (pathname === '/') return 'Home';
-  const first = pathname.split('/').filter(Boolean)[0] ?? '';
-  return first.charAt(0).toUpperCase() + first.slice(1).replace(/-/g, ' ');
-}
 
 interface Running {
   href: string;
@@ -56,11 +43,9 @@ interface Running {
 
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const nameRef = useRef<HTMLSpanElement>(null);
   const arrive = useRef<(() => void) | null>(null);
   const running = useRef<Running | null>(null);
+  const pathname = usePathname();
 
   // Runs once the new route is in the DOM, after its own effects.
   useLayoutEffect(() => {
@@ -68,7 +53,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   const navigate = useCallback<Navigate>(
-    (href, label, covered) => {
+    (href, covered) => {
       if (running.current) {
         if (running.current.href === href) return; // double click
         // Another link: never swallow a click. Drop the animation and go.
@@ -79,11 +64,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       }
 
       const url = new URL(href, window.location.href);
-      const panel = panelRef.current;
-      const name = nameRef.current;
       if (
-        !panel ||
-        !name ||
         typeof document.startViewTransition !== 'function' ||
         url.pathname === window.location.pathname ||
         document.visibilityState === 'hidden' ||
@@ -95,15 +76,8 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       }
 
       const root = document.documentElement;
-      let rise: gsap.core.Timeline | null = null;
       let transition: ViewTransition | null = null;
       let done = false;
-
-      const hidePanel = () => {
-        rise?.kill();
-        gsap.set(name, { clearProps: 'all' });
-        panel.removeAttribute('data-active');
-      };
 
       const cleanUp = () => {
         if (done) return;
@@ -161,7 +135,6 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         href,
         cancel: () => {
           transition?.skipTransition();
-          hidePanel();
           cleanUp();
         },
       };
@@ -171,61 +144,22 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         // tells the new page's text to wait for the window (TRANSITION_REVEAL_DELAY).
         root.classList.add(TRANSITION_CLASS);
 
-        // Swipe 1: the window opens onto the panel. The browser photographs the
-        // old page now and the panel as soon as this callback is done.
-        const first = document.startViewTransition(() => {
+        // The browser photographs the old page now and the new one once this
+        // callback is done.
+        transition = document.startViewTransition(async () => {
           // Skipping a transition still runs this a moment later: if another link
-          // has taken over by then, the panel must stay down.
+          // has taken over by then, that link navigates and this one must not.
           if (done) return;
-          name.textContent = label ?? pageName(url.pathname);
-          gsap.set(name, { yPercent: 110 });
-          panel.setAttribute('data-active', '');
-          // The panel now covers the screen, so whatever was on top of the page
-          // (the phone menu) can go without the old snapshot ever missing it.
-          // flushSync so React has updated the DOM before the browser looks.
+          // The old page is already photographed, so whatever sits on top of it
+          // (the phone menu) can go now: the window opens over the screen the
+          // visitor was looking at, menu and all. flushSync so React has updated
+          // the DOM before the browser takes its second snapshot.
           if (covered) flushSync(covered);
-        });
-        transition = first;
-
-        // The name rises as the window nears full size, then rests so it can be read.
-        let named: Promise<void>;
-        try {
-          await first.ready;
-          named = new Promise<void>((resolve) => {
-            rise = gsap
-              .timeline({ onComplete: resolve })
-              .to(
-                name,
-                {
-                  yPercent: 0,
-                  duration: PAGE_SWIPE.name.duration,
-                  ease: PAGE_SWIPE.name.ease,
-                },
-                PAGE_SWIPE.name.start
-              )
-              .to({}, { duration: PAGE_SWIPE.hold });
-          });
-        } catch {
-          // The browser skipped the animation (for example the tab was hidden), or
-          // another link took over. If not cancelled the panel is still up: show
-          // the name and carry on.
-          if (!done) gsap.set(name, { yPercent: 0 });
-          named = Promise.resolve();
-        }
-        await Promise.all([first.finished.catch(() => {}), named]);
-        if (done) return; // another link took over
-
-        // Swipe 2: the same window, now onto the new page. The panel is hidden
-        // before the browser photographs the new state.
-        const second = document.startViewTransition(async () => {
-          if (done) return; // cancelled before it ran: the other link navigates
           await go();
-          hidePanel();
         });
-        transition = second;
         // A skipped animation is not an error: the page still changes.
-        second.ready.catch(() => {});
-        await second.finished.catch(() => {});
+        transition.ready.catch(() => {});
+        await transition.finished.catch(() => {});
         cleanUp();
       };
 
@@ -234,31 +168,18 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     [router]
   );
 
-  return (
-    <NavigateContext.Provider value={navigate}>
-      {children}
-      {/* The panel swipe 1 opens onto. Outside the page wrapper (see
-          PageTransition.module.css). */}
-      <div ref={panelRef} className={styles.panel} aria-hidden="true">
-        <div className={styles.mask}>
-          <span ref={nameRef} className={styles.name} />
-        </div>
-      </div>
-    </NavigateContext.Provider>
-  );
+  return <NavigateContext.Provider value={navigate}>{children}</NavigateContext.Provider>;
 }
 
-/** next/link that changes page with the transition. `label` is the name shown on
- *  the panel; without it the page's name comes from its address. `onCovered`
- *  runs once the transition's panel hides the screen (or at once when the page
+/** next/link that changes page with the transition. `onCovered` runs once the
+ *  new page replaces the old one under the transition (or at once when the page
  *  simply changes): for things that sit on top of the page and must go. */
 export function TransitionLink({
   href,
-  label,
   onNavigate,
   onCovered,
   ...props
-}: ComponentProps<typeof Link> & { href: string; label?: string; onCovered?: () => void }) {
+}: ComponentProps<typeof Link> & { href: string; onCovered?: () => void }) {
   const navigate = useContext(NavigateContext);
 
   return (
@@ -271,7 +192,7 @@ export function TransitionLink({
         onNavigate?.(event);
         if (!navigate) return;
         event.preventDefault();
-        navigate(href, label, onCovered);
+        navigate(href, onCovered);
       }}
     />
   );

@@ -247,12 +247,13 @@ scrolls away with the page).
   `SmoothScrollProvider`: Lenis stops and `<html>` gets `overflow: hidden`), and
   focus moves into the menu. Escape or "Close" closes it and returns focus to
   "Menu". Going past 768px closes it.
-- Tapping a link plays the usual two-phase page transition from the open menu: the
-  first snapshot the browser takes is the menu, and it is hidden only once the
-  transition's panel covers it (`TransitionLink`'s `onCovered`, run inside the
-  first transition callback with `flushSync`), at once and without a fade so
-  no half-faded menu is ever photographed. Tapping the page you are already on, or
-  the name on the home page, simply closes it with a fade.
+- Tapping a link plays the usual page transition from the open menu: the old
+  snapshot the browser takes is the menu, so the window opens over it, dimmed. The
+  menu is hidden only once that snapshot is taken (`TransitionLink`'s `onCovered`,
+  run inside the transition callback with `flushSync`, before the route changes), at
+  once and without a fade so the new page is never photographed with a half-faded
+  menu. Tapping the page you are already on, or the name on the home page, simply
+  closes it with a fade.
 - The links rise out of their masks in CSS (`transform: none` at rest, AGENTS.md
   section 2).
 

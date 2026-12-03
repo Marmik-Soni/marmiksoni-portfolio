@@ -19,7 +19,7 @@ function Card({ project, index }: { project: Project; index: number }) {
       {/* One link around the picture and the text, so the whole card is a single
           target and a single stop in the tab order. The revealed text is inside
           the link, never the other way round: splitting rewrites what it holds. */}
-      <TransitionLink href={`/work/${project.slug}`} label={project.title} className={styles.card}>
+      <TransitionLink href={`/work/${project.slug}`} className={styles.card}>
         <Picture className={styles.photo}>
           <ProjectPreview
             project={project}

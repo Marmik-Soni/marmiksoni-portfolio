@@ -68,25 +68,6 @@ export const TRANSITION_REVEAL_DELAY = 0.45;
 export const TRANSITION_CLASS = 'page-transition';
 
 /**
- * The page transition is the same masked window twice, one after the other
- * (components/PageTransition; the window itself is the CSS "Page transition" in
- * globals.css):
- *   1. The window opens onto a panel that shows the name of where you are going
- *      ("About", "Work", a project's title).
- *   2. The window opens again, onto the new page.
- * These are the only numbers GSAP owns here: the name rising into the panel.
- */
-export const PAGE_SWIPE = {
-  /** The name rises into the panel, starting (seconds into window 1) as the
-   *  window nears full size, like the new page's text (TRANSITION_REVEAL_DELAY). */
-  name: { duration: 0.55, ease: 'power3.out', start: 0.3 },
-  /** The panel rests with the name in place, so it can be read, before window 2.
-   *  start + duration + hold equals the window (0.95s), so window 2 follows
-   *  window 1 with no dead pause in between. */
-  hold: 0.1,
-} as const;
-
-/**
  * Magnetic hover strength: the share of the pointer's distance from the
  * element's centre that the element moves. Only two levels, on purpose.
  */

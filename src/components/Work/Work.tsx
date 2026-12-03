@@ -84,7 +84,6 @@ function ProjectFrame({ project }: { project: Project }) {
             <div className={styles.buttons}>
               <TransitionLink
                 href={`/work/${project.slug}`}
-                label={project.title}
                 className={styles.chip}
                 aria-label={`Case study: ${project.title}`}
               >
@@ -134,7 +133,6 @@ function ProjectFrame({ project }: { project: Project }) {
           inside the revealed text: that text is rewritten while it animates. */}
       <TransitionLink
         href={`/work/${project.slug}`}
-        label={project.title}
         className={styles.cover}
         tabIndex={-1}
         aria-hidden="true"

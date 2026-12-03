@@ -14,9 +14,9 @@ import styles from './MobileMenu.module.css';
 /**
  * 'closed'  : hidden (it fades out).
  * 'open'    : covers the screen.
- * 'instant' : hidden at once, no fade. Set when the page transition's panel has
- *             covered the screen, so the transition (which photographs it) never
- *             sees a half-faded menu.
+ * 'instant' : hidden at once, no fade. Set once the page transition has
+ *             photographed the screen with the menu on it, so the new page is
+ *             photographed without the menu and never with a half-faded one.
  */
 type MenuState = 'closed' | 'open' | 'instant';
 
@@ -85,7 +85,7 @@ export function MobileMenu() {
   };
   /**
    * A link to another page was tapped. The menu stays up until the page
-   * transition's panel covers it (so the transition's first snapshot is the menu
+   * transition has photographed the screen (so the window opens over the menu
    * the visitor was looking at, not a gap), then goes at once: a fade would be
    * photographed half-done. Tapping the page you are on just closes the menu.
    */

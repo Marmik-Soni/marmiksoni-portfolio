@@ -39,7 +39,7 @@
 .menu {
   position: fixed;
   inset: 0;
-  /* Above the page, below the page transition's panel (1000). */
+  /* Above the page. */
   z-index: 900;
   display: flex;
   flex-direction: column;

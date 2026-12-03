@@ -234,8 +234,8 @@ a:focus-visible {
    moment is about 14% slower than the first version's 1.1s expo curve, and it
    is fully settled about 0.1s sooner). Text on the new page starts
    (TRANSITION_REVEAL_DELAY in lib/motion.ts) as the window nears full size.
-   A page change plays this twice: first onto the panel that names the page,
-   then onto the page itself (PageTransition.tsx). Both use these same rules. */
+   Every page change plays this once, from the old page onto the new one
+   (PageTransition.tsx). */
 html.page-transition::view-transition {
   background: #000;
 }
