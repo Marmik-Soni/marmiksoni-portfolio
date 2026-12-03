@@ -62,7 +62,7 @@ export const LOAD_DELAY = 0.15;
  * transition, so lines rise as the new page settles. The transition itself is
  * defined in globals.css ("Page transition").
  */
-export const TRANSITION_REVEAL_DELAY = 0.5;
+export const TRANSITION_REVEAL_DELAY = 0.45;
 
 /** Class on <html> while a page transition is running. */
 export const TRANSITION_CLASS = 'page-transition';
@@ -79,9 +79,11 @@ export const TRANSITION_CLASS = 'page-transition';
 export const PAGE_SWIPE = {
   /** The name rises into the panel, starting (seconds into window 1) as the
    *  window nears full size, like the new page's text (TRANSITION_REVEAL_DELAY). */
-  name: { duration: 0.65, ease: 'power3.out', start: 0.4 },
-  /** The panel rests with the name in place, so it can be read, before window 2. */
-  hold: 0.2,
+  name: { duration: 0.55, ease: 'power3.out', start: 0.3 },
+  /** The panel rests with the name in place, so it can be read, before window 2.
+   *  start + duration + hold equals the window (0.95s), so window 2 follows
+   *  window 1 with no dead pause in between. */
+  hold: 0.1,
 } as const;
 
 /**

@@ -16,9 +16,33 @@
   font-display: swap;
 }
 
+/* Satoshi Font — Self-hosted. The secondary typeface, for supporting text
+   (see --font-2 below). Fontshare, Indian Type Foundry, free licence. */
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
 /* ── Design Tokens ─────────────────────────────────────────── */
 :root {
   --font: 'Trap', 'Geist Sans', sans-serif;
+  /* Secondary typeface: supporting text (ledes, descriptions, captions, form).
+     Headlines, navigation and the large About paragraphs stay in Trap. */
+  --font-2: 'Satoshi', 'Trap', 'Geist Sans', sans-serif;
+  /* Satoshi's measurements, in em (canvas measureText at 1000px: ascent and
+     descent of the font box, cap height of "H"). A trimmed (.trim) block set in
+     Satoshi swaps these in for the three --font-* values below it. */
+  --font-2-asc: 1.01;
+  --font-2-desc: 0.24;
+  --font-2-cap: 0.719;
   --canvas: #f4f4f3;
   --ink: #0f0f0f;
   --soft: #777777;
@@ -205,8 +229,10 @@ a:focus-visible {
    centre of the screen. The window rises and grows until it fills the screen,
    while the old page stays still and dims behind it. Only the window moves: the
    page inside it never scales or shifts, so it reads as opening a window onto
-   the next page. One curve for both: a slow start while the window is small,
-   a quick middle, and a long soft landing. Text on the new page starts
+   the next page. One curve for both: a gentle start while the window is small,
+   an unhurried middle and a soft landing (a standard ease, 0.95s: its fastest
+   moment is about 14% slower than the first version's 1.1s expo curve, and it
+   is fully settled about 0.1s sooner). Text on the new page starts
    (TRANSITION_REVEAL_DELAY in lib/motion.ts) as the window nears full size.
    A page change plays this twice: first onto the panel that names the page,
    then onto the page itself (PageTransition.tsx). Both use these same rules. */
@@ -220,11 +246,11 @@ html.page-transition::view-transition-new(root) {
 }
 
 html.page-transition::view-transition-old(root) {
-  animation: page-dim 1.1s cubic-bezier(0.5, 0, 0.1, 1) both;
+  animation: page-dim 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 html.page-transition::view-transition-new(root) {
-  animation: page-window 1.1s cubic-bezier(0.5, 0, 0.1, 1) both;
+  animation: page-window 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 @keyframes page-dim {
@@ -241,11 +267,23 @@ html.page-transition::view-transition-new(root) {
   }
 }
 
+/* The secondary typeface, for supporting text. Add it next to .trim: it swaps
+   Satoshi's measurements in for Trap's, so the trimmed edges stay exact. On text
+   that is not trimmed, `font-family: var(--font-2)` is enough. Put it on the
+   text itself, not on a wrapper that also holds Trap text (the measurements are
+   inherited). */
+.sans {
+  font-family: var(--font-2);
+  --font-asc: var(--font-2-asc);
+  --font-desc: var(--font-2-desc);
+  --font-cap: var(--font-2-cap);
+}
+
 /* Trims the empty space above a block's first line (down to the capitals) and
    below its last line (down to the baseline), so text can line up exactly with
    an image's edge or the screen's edge. Set --L to the block's unitless
-   line-height. Uses Trap's measurements from :root. Don't give a trimmed block
-   margins of its own; space it with gap instead. */
+   line-height. Uses Trap's measurements from :root (or Satoshi's, with .sans).
+   Don't give a trimmed block margins of its own; space it with gap instead. */
 .trim {
   line-height: var(--L);
   margin-block: calc(

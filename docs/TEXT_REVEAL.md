@@ -128,9 +128,11 @@ Both are View Transitions (`document.startViewTransition`) that run the same CSS
 (`::view-transition-new(root)` clipped by `page-window`, the old page dimmed by
 `page-dim`), so they cannot drift apart. The first one's update callback only
 shows the panel; the second one's changes the route. GSAP owns just the name
-rising and a short rest (`PAGE_SWIPE` in `src/lib/motion.ts`: 0.65s, starting 0.4s
-in, then 0.2s). At full frame rate that is about 1.1s for window 1, the rest, then
-about 1.1s for window 2: roughly 2.5s in all.
+rising and a short rest (`PAGE_SWIPE` in `src/lib/motion.ts`: 0.55s, starting 0.3s
+in, then 0.1s). The rise and the rest add up to the window's length, so window 2
+follows window 1 with no dead pause. At full frame rate that is 0.95s for window 1,
+then 0.95s for window 2: roughly 1.9s in all (it was about 2.4s: 1.1s windows, a
+longer name rise and rest, and a gap between them).
 
 Checked in the browser by pausing the two windows' animations: window 1 at 450ms
 is a dark window about two-thirds of the screen wide over the dimmed old page,
@@ -190,10 +192,20 @@ full screen; sizes and brightness are estimated from the frames):
    effect serves every link.
 
 Ours: `clip-path` on `::view-transition-new(root)` from `inset()` at the bottom
-centre (28x16px, 16px radius) to `inset(0)`, 1.1s, `cubic-bezier(0.5, 0, 0.1, 1)`
-(slow start, quick middle, long landing). The old page dims to 55% over the same
-curve, on the black `::view-transition` background. Text on the new page starts
-after `TRANSITION_REVEAL_DELAY` (0.5s), as the window nears full size.
+centre (28x16px, 16px radius) to `inset(0)`, 0.95s, `cubic-bezier(0.4, 0, 0.2, 1)`
+(a gentle start, an unhurried middle, a soft landing). The old page dims to 55% over
+the same curve, on the black `::view-transition` background. Text on the new page
+starts after `TRANSITION_REVEAL_DELAY` (0.45s), as the window nears full size.
+
+Why that curve: the first version was 1.1s on `cubic-bezier(0.5, 0, 0.1, 1)`, which
+is sharp in the middle (it travels 3.4x its average speed at the fastest moment) and
+read as abrupt. The curve and duration were picked by computing each candidate's
+speed along the way: `(0.4, 0, 0.2, 1)` at 0.95s peaks at 2.9x the average (about
+14% gentler, in absolute terms), reaches 90% at 0.60s instead of 0.66s and is 98% done
+at 0.78s instead of 0.88s. The reference recording takes about 0.8s to full screen,
+so this is still a little slower than it, on purpose. To go faster, shorten both
+`globals.css` durations and `PAGE_SWIPE` together (keep start + duration + hold equal
+to the window).
 
 Not copied: the reference keeps its navbar fixed above the transition. Ours is
 part of the page and scrolls away, so it dims and opens with the page. Giving it

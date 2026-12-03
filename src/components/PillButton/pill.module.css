@@ -7,7 +7,7 @@
   border-radius: 999px;
   background-color: transparent;
   color: inherit;
-  font-family: inherit;
+  font-family: var(--font-2);
   font-size: calc(17px + (20px - 17px) * var(--p));
   font-weight: 500;
   line-height: 1.2;

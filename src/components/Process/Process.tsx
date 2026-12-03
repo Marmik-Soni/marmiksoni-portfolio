@@ -17,13 +17,13 @@ export function Process() {
       <ol className={styles.list}>
         {processSteps.map((step, index) => (
           <Reveal as="li" key={step.title} className={styles.item}>
-            <span className={`${styles.num} trim`} data-reveal="">
+            <span className={`${styles.num} trim sans`} data-reveal="">
               Step {index + 1}
             </span>
             <h3 className={`${styles.title} trim`} data-reveal="">
               {step.title}
             </h3>
-            <p className={`${styles.desc} trim`} data-reveal="">
+            <p className={`${styles.desc} trim sans`} data-reveal="">
               {step.description}
             </p>
           </Reveal>

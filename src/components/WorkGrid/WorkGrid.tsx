@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { Picture } from '@/components/Picture/Picture';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import pill from '@/components/PillButton/pill.module.css';
+import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal } from '@/components/Reveal/Reveal';
 import { projects, type Project } from '@/content/projects';
 import { ScrollTrigger } from '@/lib/gsap';
@@ -21,16 +21,13 @@ function Card({ project, index }: { project: Project; index: number }) {
           the link, never the other way round: splitting rewrites what it holds. */}
       <TransitionLink href={`/work/${project.slug}`} label={project.title} className={styles.card}>
         <Picture className={styles.photo}>
-          <Image
-            src={project.image.src}
-            alt={project.image.alt}
-            fill
-            placeholder="blur"
+          <ProjectPreview
+            project={project}
             sizes="(max-width: 768px) 100vw, (max-width: 1023px) 50vw, 33vw"
           />
         </Picture>
         <Reveal className={styles.caption}>
-          <p className={`${styles.name} trim`} data-reveal="">
+          <p className={`${styles.name} trim sans`} data-reveal="">
             <span className="project-underline">{project.title}</span>
             <span className={styles.year}> ({project.year})</span>
           </p>

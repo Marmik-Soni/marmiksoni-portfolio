@@ -64,6 +64,7 @@
 }
 
 .kind {
+  font-family: var(--font-2);
   font-size: calc(13px + (16px - 13px) * var(--p));
   line-height: 1.3;
   opacity: 0.62;
@@ -99,6 +100,7 @@
 }
 
 .cardText {
+  font-family: var(--font-2);
   font-size: calc(14px + (17px - 14px) * var(--p));
   line-height: 1.4;
   text-wrap: pretty;

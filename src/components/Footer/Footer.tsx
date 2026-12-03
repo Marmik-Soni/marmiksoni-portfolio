@@ -52,7 +52,7 @@ export function Footer({ compact = false }: FooterProps) {
     <footer className={compact ? styles.footerCompact : styles.footer}>
       {!compact && <FooterCta />}
 
-      <div className={styles.bottom}>
+      <div className={`${styles.bottom} sans`}>
         {!compact && (
           <ul className={styles.socials}>
             {site.socials.map((social) => (

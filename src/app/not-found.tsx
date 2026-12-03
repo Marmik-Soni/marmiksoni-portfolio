@@ -15,7 +15,7 @@ export default function NotFound() {
         <h1 className={`${styles.heading} trim`} data-reveal="">
           This page isn’t here.
         </h1>
-        <p className={`${styles.text} trim`} data-reveal="">
+        <p className={`${styles.text} trim sans`} data-reveal="">
           The link may be old, or the address may have a typo.
         </p>
         <RevealItem>

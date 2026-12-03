@@ -32,6 +32,7 @@
   flex-direction: column;
   gap: calc(28px + (48px - 28px) * var(--p));
   padding-top: calc(22px + (40px - 22px) * var(--p));
+  font-family: var(--font-2);
   font-size: calc(16px + (20px - 16px) * var(--p));
   line-height: 1.7;
   overflow-wrap: anywhere;

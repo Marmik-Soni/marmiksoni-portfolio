@@ -133,6 +133,25 @@ cropped to that shape, so use wide images with the subject near the middle.
   the photo's corner all the time.
 - Phones: title, description and buttons (left-aligned), then the photo.
 - Under the last project, an "All work" pill (centred) opens the Work page.
+- The "photo" can be a pastel panel instead. A project with
+  `preview: { tone, brand }` in projects.ts (projects one and two have it) shows a
+  flat soft colour with a made-up brand name faint in the exact middle, like a
+  client's wordmark (Trap, 20% opacity: it reads as part of the colour), and the
+  project's role and year fainter still in the top corners (Satoshi, 32%). The ink
+  is fixed dark on the fixed colour (like the achievement cards, in both
+  themes), so the faintness is a tint of the panel's own colour. The brand names
+  (Fernhaven, Quillstone) are invented placeholders, not real clients: replace
+  them. The panel appears wherever the project is previewed: this frame, the Work grid, the
+  next-project link and the top of its case study. One component does it
+  (`ProjectPreview`: panel when there is a `preview`, photo when there is not),
+  and it fills whatever `Picture` it sits in. Its type and padding are sized from the
+  panel's own width (container units), the one place type does not follow `--p`,
+  because the same panel is a wide band on the home page and a small card in the grid.
+  The panel is `aria-hidden` (the project's real title is in the heading or caption
+  beside it; the brand name is decoration).
+  Hover: "See more" and the underline still work; the photo's push-in has nothing
+  to push on a flat panel. The case study's picture bands (`scenes`) are still
+  photos.
 
 The case study page (`/work/[slug]`) follows the order of Dennis Snellenberg's
 case studies (format only; the wording and look are ours):
@@ -253,6 +272,16 @@ scrolls away with the page).
   `--font-cap`): ascent 0.75em, descent 0.25em, cap height 0.703em. If the font
   changes, re-measure with canvas `measureText` at 1000px
   (`fontBoundingBoxAscent/Descent`, and `actualBoundingBoxAscent` of "H").
+- `.sans` (globals.css): the secondary typeface, Satoshi (`--font-2`), for
+  supporting text; Trap keeps the headlines. Satoshi measures differently (ascent
+  1.01em, descent 0.24em, cap height 0.719em: `--font-2-asc/-desc/-cap`), and
+  `.sans` swaps those in for the three `--font-*` values, so a trimmed block set in
+  Satoshi is written `trim sans`. It is on the text itself, not a wrapper, because
+  custom properties inherit. Checked in the browser at 1064px: the hero lede's
+  baseline is within 0.3px of the headline's, and in a Process row and a Work
+  header the Satoshi and Trap capitals start on the same line (within 0.2px).
+  Text that is not trimmed (chips, pills, the form's small text, the footer) just
+  sets `font-family: var(--font-2)`.
 - The About row uses `align-items: stretch`. The portrait wrapper has a 16:9 spacer
   (`::before`) as its minimum height and the photo fills it (`next/image` `fill`),
   so the row is as tall as the taller of photo and text, and the photo crops

@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer/Footer';
 import { LiveButton } from '@/components/LiveButton/LiveButton';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import pill from '@/components/PillButton/pill.module.css';
+import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import { getNextProject, getProject, projects } from '@/content/projects';
 import styles from './case.module.css';
@@ -42,26 +43,26 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
           </h1>
           <dl className={styles.facts}>
             <div className={styles.fact}>
-              <dt className="trim" data-reveal="">
+              <dt className="trim sans" data-reveal="">
                 Role
               </dt>
-              <dd className="trim" data-reveal="">
+              <dd className="trim sans" data-reveal="">
                 {project.role}
               </dd>
             </div>
             <div className={styles.fact}>
-              <dt className="trim" data-reveal="">
+              <dt className="trim sans" data-reveal="">
                 Built with
               </dt>
-              <dd className="trim" data-reveal="">
+              <dd className="trim sans" data-reveal="">
                 {project.stack.join(', ')}
               </dd>
             </div>
             <div className={styles.fact}>
-              <dt className="trim" data-reveal="">
+              <dt className="trim sans" data-reveal="">
                 Year
               </dt>
-              <dd className="trim" data-reveal="">
+              <dd className="trim sans" data-reveal="">
                 {project.year}
               </dd>
             </div>
@@ -73,14 +74,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
             picture clips whatever overflows it. */}
         <div className={styles.hero}>
           <Picture when="load" className={styles.cover}>
-            <Image
-              src={project.image.src}
-              alt={project.image.alt}
-              fill
-              priority
-              placeholder="blur"
-              sizes="100vw"
-            />
+            <ProjectPreview project={project} sizes="100vw" priority />
           </Picture>
           {project.liveUrl && <LiveButton href={project.liveUrl} className={styles.live} />}
         </div>
@@ -88,10 +82,10 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
         <section className={styles.story} aria-label="Case study">
           {project.story.map((part) => (
             <Reveal key={part.heading} className={styles.block}>
-              <h2 className={`${styles.label} trim`} data-reveal="">
+              <h2 className={`${styles.label} trim sans`} data-reveal="">
                 {part.heading}
               </h2>
-              <p className={`${styles.text} trim`} data-reveal="">
+              <p className={`${styles.text} trim sans`} data-reveal="">
                 {part.body}
               </p>
             </Reveal>
@@ -128,7 +122,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
                 it, so the two never overlap. */}
             <div className={styles.nextCase} data-project="">
               <Reveal className={styles.nextHeader}>
-                <p className={`${styles.nextLabel} trim`} data-reveal="">
+                <p className={`${styles.nextLabel} trim sans`} data-reveal="">
                   Next project
                 </p>
                 <h2 className={`${styles.nextTitle} trim`} data-reveal="">
@@ -136,13 +130,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
                 </h2>
               </Reveal>
               <Picture className={styles.nextPhoto}>
-                <Image
-                  src={next.image.src}
-                  alt={next.image.alt}
-                  fill
-                  placeholder="blur"
-                  sizes="(max-width: 768px) 80vw, 30vw"
-                />
+                <ProjectPreview project={next} sizes="(max-width: 768px) 80vw, 30vw" />
               </Picture>
               <TransitionLink
                 href={`/work/${next.slug}`}

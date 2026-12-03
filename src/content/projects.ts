@@ -10,6 +10,10 @@
  *
  * Images: wide ones work best (the home page crops them to whatever room the
  * screen leaves, often about 3:1), with the subject near the middle.
+ *
+ * Projects one and two show a flat pastel panel instead of their image
+ * (`preview`), with a made-up brand name faint in the middle. Give any project a
+ * `preview: { tone, brand }` to do the same, or remove it to show the photo again.
  */
 import type { StaticImageData } from 'next/image';
 import placeholderOne from '../../public/images/service-motion.jpg';
@@ -52,6 +56,16 @@ export interface Project {
   liveUrl?: string;
   /** The wide image on the home page and at the top of the case study. */
   image: ProjectImage;
+  /**
+   * A flat pastel panel shown instead of `image` wherever the project is
+   * previewed (home page, /work, the next-project link and the top of its case
+   * study). `tone` is any CSS colour: keep it soft. `brand` is the name set faint
+   * in the middle, like a client's wordmark: a MADE-UP name here, not a real brand
+   * or client; replace it with the real client's name when there is one. The role
+   * and year sit even fainter in the corners. Leave `preview` out and the photo
+   * is shown.
+   */
+  preview?: { tone: string; brand: string };
   /** The case study text, in order. */
   story: { heading: string; body: string }[];
   /** The pictures after the intro, one band each, top to bottom. */
@@ -69,6 +83,7 @@ export const projects: Project[] = [
     stack: ['Next.js', 'GSAP'],
     liveUrl: 'https://example.com',
     image: { src: placeholderOne, alt: 'Placeholder image for Project One' },
+    preview: { tone: '#d7e6dd', brand: 'Fernhaven' },
     story: [
       {
         heading: 'The problem',
@@ -98,6 +113,7 @@ export const projects: Project[] = [
       'Another placeholder description, a little shorter than the first, to see how the layout copes.',
     stack: ['Figma'],
     image: { src: placeholderTwo, alt: 'Placeholder image for Project Two' },
+    preview: { tone: '#f0ddd0', brand: 'Quillstone' },
     story: [
       {
         heading: 'The problem',

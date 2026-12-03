@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Image from 'next/image';
 import { Picture } from '@/components/Picture/Picture';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import pill from '@/components/PillButton/pill.module.css';
+import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import { featured, type Project } from '@/content/projects';
 import { gsap } from '@/lib/gsap';
@@ -75,7 +75,7 @@ function ProjectFrame({ project }: { project: Project }) {
           <span className="project-underline">{project.title}</span>
         </h3>
         <div className={styles.aside}>
-          <p className={`${styles.tagline} trim`} data-reveal="">
+          <p className={`${styles.tagline} trim sans`} data-reveal="">
             {project.tagline}
           </p>
           {/* Not split: they are links, and splitting rewrites the text. The holder
@@ -122,13 +122,7 @@ function ProjectFrame({ project }: { project: Project }) {
       </Reveal>
 
       <Picture className={styles.photo} data-photo="">
-        <Image
-          src={project.image.src}
-          alt={project.image.alt}
-          fill
-          placeholder="blur"
-          sizes="100vw"
-        />
+        <ProjectPreview project={project} sizes="100vw" />
         <span ref={labelRef} className={styles.label} aria-hidden="true">
           See more
         </span>

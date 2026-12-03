@@ -9,7 +9,7 @@ export function Hero() {
         Designer <br />
         &amp; Developer
       </h1>
-      <p className={`${styles.lede} trim`} data-reveal="">
+      <p className={`${styles.lede} trim sans`} data-reveal="">
         Shaping web experiences around <br />
         user journeys and business goals.
       </p>
