@@ -1,14 +1,17 @@
-/* All sizing comes from the --p curve; the media query below only changes the
-   layout (AGENTS.md §5). The footer sits inside .page, so the bottom row lines
-   up with the navbar. */
+/* Frame 4: the contact section is exactly one screen tall, so when the page is
+   scrolled to the end nothing from the section above shows. The call to action
+   is centred in the space above the links row, which sits on the same margin
+   (--edge) as the bottom of the hero. All sizing comes from the --p curve; the
+   media query below only changes the layout (AGENTS.md §5). */
 .footer {
-  padding-top: calc(80px + (200px - 80px) * var(--p));
-  padding-bottom: calc(24px + (48px - 24px) * var(--p));
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: calc(var(--m) * 2);
 }
 
 .footerCompact {
   padding-top: calc(32px + (64px - 32px) * var(--p));
-  padding-bottom: calc(24px + (48px - 24px) * var(--p));
 }
 
 /* ── Call to action ────────────────────────────────────────── */
@@ -16,56 +19,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(32px + (56px - 32px) * var(--p));
-  margin-bottom: calc(80px + (160px - 80px) * var(--p));
+  flex: 1;
+  justify-content: center;
+  gap: calc(36px + (72px - 36px) * var(--p));
   text-align: center;
 }
 
+/* A full screen of its own, so the message is sized for the screen like the
+   hero: 36px on phones, about 82px at 1440px wide, 104px at 1920px and 128px
+   at 2560px. */
 .heading {
-  max-width: 20ch;
-  font-size: calc(32px + (56px - 32px) * var(--p));
+  max-width: 13em;
+  font-size: calc(36px + (128px - 36px) * var(--p));
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
-/* Extra room inside each word mask so descenders aren't clipped mid-reveal. */
-.heading :global(.split-word-mask) {
-  padding-bottom: 0.15em;
-  margin-bottom: -0.15em;
-}
-
-.button {
-  display: inline-block;
-  padding: calc(15px + (20px - 15px) * var(--p)) calc(36px + (52px - 36px) * var(--p));
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-  border-radius: 999px;
-  font-size: calc(17px + (20px - 17px) * var(--p));
-  font-weight: 500;
-  line-height: 1.2;
-  /* No transition on transform: GSAP drives the magnetic movement. */
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Only with a real pointer, so the fill can't stick after a tap on touch. */
-@media (hover: hover) {
-  .button:hover {
-    background-color: var(--ink);
-    border-color: var(--ink);
-    color: var(--canvas);
-  }
-}
-
-.button:focus-visible {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--canvas);
-  /* Keep the pill shape; the global a:focus-visible rule squares it off. */
-  border-radius: 999px;
+/* The shared pill, scaled up with the message. Padding is in em so the shape
+   stays the same at every size. */
+.cta .button {
+  padding: 0.78em 1.9em;
+  font-size: calc(19px + (28px - 19px) * var(--p));
 }
 
 /* ── Bottom row ────────────────────────────────────────────── */
@@ -76,7 +52,11 @@
   flex-wrap: wrap;
   gap: calc(16px + (32px - 16px) * var(--p));
   color: var(--soft);
-  font-size: calc(15px + (17px - 15px) * var(--p));
+  /* The same size as the navbar text. */
+  font-size: calc(17px + (20px - 17px) * var(--p));
+  /* Puts the descenders of this row (the lowest ink) on the margin. The line's
+     own spacing puts the baseline (line-height 1.5 - 1) / 2 em above its box. */
+  padding-bottom: calc(var(--edge) - 0.25em);
 }
 
 .socials {
@@ -100,7 +80,7 @@
   color: var(--ink);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
   .bottom {
     flex-direction: column;
     text-align: center;

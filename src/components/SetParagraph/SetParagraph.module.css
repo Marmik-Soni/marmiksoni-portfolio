@@ -1,0 +1,70 @@
+/* A set paragraph, like the reference: the first line starts where the step
+   titles start (the third column), every line then runs to both edges
+   (justified), with tight line spacing. The size is the same wherever it is
+   used, so the About and Process paragraphs read as one voice. Phrases can be
+   set in the lighter grey, to give it a rhythm.
+   The indent is two columns and two gaps of the 12-column grid. A percentage in
+   text-indent and padding is the width of the paragraph's container, which is
+   the full row for both the paragraph and its lines. */
+.paragraph {
+  --indent: calc((100% - 11 * var(--gap)) / 12 * 2 + 2 * var(--gap));
+
+  font-size: calc(26px + (60px - 26px) * var(--p));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-align: justify;
+  text-justify: inter-word;
+  text-indent: var(--indent);
+  /* Stops a lone word being left on the last line (and justified lines being
+     stretched far wider than their neighbours). */
+  text-wrap: pretty;
+}
+
+/* text-indent is inherited. While it works out where the lines break, SplitText
+   puts every word in an inline-block, and each of those would be indented too
+   (about 4px plus 17% of the word), so the lines it measured came out wider than
+   the real paragraph and broke early: a mis-broken, over-stretched paragraph
+   that "fixed itself" when the split was undone. Only the paragraph is indented. */
+.paragraph * {
+  text-indent: 0;
+}
+
+/* While the lines are revealed (components/Reveal) the text is split into one
+   block per line. A line alone in its block is not justified and would not be
+   indented, so both are restored by hand: every line is justified to its full
+   width, the first one is set in by the same indent as padding, and only the very
+   last stays left-aligned. When the split is undone the plain paragraph looks
+   exactly the same, so nothing moves. */
+.paragraph :global(.reveal-line) {
+  text-align: justify;
+  text-align-last: justify;
+}
+
+.paragraph :global(.reveal-line-mask:first-child .reveal-line) {
+  padding-left: var(--indent);
+}
+
+.paragraph :global(.reveal-line-mask:last-child .reveal-line) {
+  text-align-last: left;
+}
+
+.soft {
+  color: var(--soft);
+}
+
+/* Phones: a justified paragraph needs width, and at this size it leaves huge
+   gaps between words. Keep the set-in first line and the tight leading, but let
+   the lines end where they fall. The split lines (see the rule above) follow. */
+@media (max-width: 768px) {
+  .paragraph {
+    --indent: 25%;
+
+    text-align: left;
+  }
+
+  .paragraph :global(.reveal-line) {
+    text-align: left;
+    text-align-last: left;
+  }
+}

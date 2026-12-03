@@ -1,76 +1,75 @@
+/* Frame 1: exactly one screen. The navbar is a fixed row (--bar-h), the hero is
+   everything under it, and the headline sits at the bottom with one margin
+   (--edge) between the end of its last line, descender included, and the
+   screen edge. */
 .hero {
-  flex: 1;
-  align-content: start;
-  padding-top: 15vh;
-  padding-bottom: var(--m);
+  /* The headline, as big as fits.
+     - the --p curve (docs/BEZIER_FLUID_SCALING.md), which is 100px at 1024px
+     - on phones the curve is too small (32px), so the headline instead grows
+       with the screen up to 100px, as the old mobile rule did
+     - never taller than the frame allows (landscape phones, short windows) */
+  --hero-extra: 0px;
+  --title: min(
+    max(calc(32px + (288px - 32px) * var(--p)), min(15vw, 100px)),
+    calc((100svh - var(--bar-h) - var(--edge) - 32px - var(--hero-extra)) / 3.1)
+  );
+  --lede: calc(20px + (28px - 20px) * var(--p));
+
   position: relative;
-  grid-template-rows: auto auto 1fr;
+  min-height: calc(100svh - var(--bar-h));
+  align-content: end;
+  /* The headline is trimmed to its baseline, so the p's descender hangs below
+     its box. This keeps that descender one margin above the screen edge. */
+  padding-bottom: calc(var(--edge) + var(--title) * var(--font-desc));
 }
 
 .title {
+  --L: calc(var(--lh) + 0.08);
   grid-area: 1 / 1 / 2 / -1;
   font-size: var(--title);
   font-weight: var(--wght);
-  line-height: var(--lh);
   letter-spacing: var(--track);
   margin-left: -0.05em;
-}
-
-.wordWrap {
-  display: block;
-  overflow: hidden;
-  line-height: calc(var(--lh) * 1em + 0.08em);
-  padding-bottom: 0.15em;
-  margin-bottom: -0.15em;
-}
-
-.wordWrap span {
-  display: block;
+  /* The line breaks are set in the markup. */
   white-space: nowrap;
 }
 
-/* Pre-animation state: words sit below their mask until Hero.tsx slides them
-   up. Scoped to html.js + motion allowed, so the headline is never invisible
-   for no-JS visitors, crawlers, or reduced-motion users. */
-@media (prefers-reduced-motion: no-preference) {
-  :global(html.js) .wordWrap span {
-    transform: translateY(150%);
-  }
-}
-
+/* Trimmed the same way as the headline, so the last baseline of both sits on
+   the same line at every size. */
 .lede {
+  --L: calc(var(--lh) + 0.08);
   grid-area: 1 / 7 / 2 / 13;
   align-self: end;
-  margin-bottom: calc(var(--title) * (var(--lh) * 0.5 - 0.19) - 0.4em);
-  margin-top: 0;
   color: var(--soft);
-  font-size: calc(20px + (28px - 20px) * var(--p));
-  line-height: 1.4;
+  font-size: var(--lede);
   font-weight: 400;
   text-align: right;
+  white-space: nowrap;
 }
 
-@media (max-width: 1024px) {
+/* Under 1024px the lede does not fit beside the headline with room to spare:
+   the clear space between them falls under half the headline size, and below
+   about 950px they would overlap. So it goes under the headline, as on phones.
+   This covers phones, tablets and small laptop windows. */
+@media (max-width: 1023px) {
   .hero {
-    padding-top: 15vh;
-    align-content: start;
+    /* Room for the line of text under the headline. */
+    --hero-extra: calc(var(--m) * 3 + 110px);
+    /* The last thing in the frame is now the text, not the headline. */
+    padding-bottom: calc(var(--edge) + var(--lede) * var(--font-desc));
   }
 
   .title {
     grid-area: auto;
     grid-column: 1 / -1;
-    font-size: clamp(42px, 15vw, 100px);
-    line-height: 0.85;
-    letter-spacing: -0.05em;
-    margin-left: -0.05em;
   }
 
   .lede {
     grid-area: auto;
     grid-column: 1 / -1;
     margin-top: calc(24px + var(--m) * 3);
-    margin-bottom: 24px;
-    line-height: 1.5;
-    text-align: right;
+    /* Too wide for the narrowest phones on one line. */
+    white-space: normal;
+    text-wrap: balance;
   }
 }

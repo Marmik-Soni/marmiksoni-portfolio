@@ -1,0 +1,86 @@
+/* Process: an intro paragraph (components/SetParagraph), then the steps. Space alone separates the parts
+   (--section-gap above, two --block-gap below the intro, --step-gap between rows):
+   no lines. The intro is a big block of type, so it needs more room under it than
+   the rows have between each other, or the first step feels stuck to it. Sizes
+   come from the --p curve. */
+.process {
+  --step-gap: calc(var(--block-gap) * 1.25);
+
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--block-gap) * 2);
+  margin-top: var(--section-gap);
+}
+
+/* ── Steps ─────────────────────────────────────────────────── */
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-gap);
+}
+
+/* Label, title and description share one top line: each is trimmed to its
+   capitals, so they start on the same edge whatever their size. */
+.item {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: start;
+}
+
+.num {
+  --L: 1.4;
+  grid-column: 1 / 3;
+  color: var(--soft);
+  font-size: calc(15px + (19px - 15px) * var(--p));
+}
+
+.title {
+  --L: 1.05;
+  grid-column: 3 / 9;
+  font-size: calc(30px + (88px - 30px) * var(--p));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  /* Trimmed to its baseline: keep descenders (the "g" in Design) clear. */
+  padding-bottom: calc(1em * var(--font-desc));
+}
+
+.desc {
+  --L: 1.5;
+  grid-column: 9 / -1;
+  font-size: calc(15px + (19px - 15px) * var(--p));
+  text-wrap: pretty;
+}
+
+/* ── Narrower screens ──────────────────────────────────────── */
+/* The description drops under the title, in the same column. Spaced with
+   row-gap, never margins (trimmed blocks, see .trim in globals.css). */
+@media (max-width: 1023px) {
+  .item {
+    row-gap: calc(14px + (24px - 14px) * var(--p));
+  }
+
+  .title {
+    grid-column: 3 / -1;
+  }
+
+  .desc {
+    grid-column: 3 / 11;
+  }
+}
+
+/* Phones: label, title, description, one under the other, from the margin. */
+@media (max-width: 768px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(12px + (20px - 12px) * var(--p));
+  }
+
+  .num,
+  .title,
+  .desc {
+    grid-column: 1 / -1;
+  }
+}

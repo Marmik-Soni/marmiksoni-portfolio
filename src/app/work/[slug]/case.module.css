@@ -1,0 +1,233 @@
+/* A case study, laid out in the order of Dennis Snellenberg's (format only): a
+   big title, the facts in three columns, one wide picture with a round "Live
+   site" button on its edge, then a stack of full-width bands each holding a
+   picture, then the next project. Sections are told apart by space and by the
+   bands' own colour: no lines. Sizes come from the --p curve. */
+.main {
+  --gap-y: calc(40px + (112px - 40px) * var(--p));
+  /* The facts and the story are set in from both sides by one column (and its
+     gap) of the 12-column grid, so they sit inside the picture's edges like a
+     caption. A percentage here is the width of the element it is used on, which
+     is the full page width for both. */
+  --inset: calc((100% - 11 * var(--gap)) / 12 + var(--gap));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-y);
+  padding-top: var(--m);
+  padding-bottom: calc(var(--m) * 2);
+}
+
+/* ── Title and facts ───────────────────────────────────────── */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: calc(40px + (96px - 40px) * var(--p));
+}
+
+.title {
+  --L: calc(var(--lh) + 0.08);
+  font-size: var(--work-title);
+  font-weight: var(--wght);
+  letter-spacing: var(--track);
+  margin-left: -0.05em;
+  text-wrap: balance;
+  /* The title is trimmed to its baseline; keep its descenders clear. */
+  padding-bottom: calc(var(--work-title) * var(--font-desc));
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
+  padding-inline: var(--inset);
+  font-size: calc(15px + (19px - 15px) * var(--p));
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8px + (14px - 8px) * var(--p));
+}
+
+.fact dt {
+  --L: 1.4;
+  color: var(--soft);
+}
+
+.fact dd {
+  --L: 1.4;
+}
+
+/* ── Wide picture and the "Live site" button ──────────────── */
+.hero {
+  position: relative;
+}
+
+.cover {
+  aspect-ratio: 5 / 3;
+}
+
+/* The circle straddles the picture's top edge near the right: a sixth of it
+   above the edge, the rest on the picture. --size comes from LiveButton. */
+.live {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--size) / -6);
+  right: calc(var(--gap) * 3);
+}
+
+/* ── Story ─────────────────────────────────────────────────── */
+/* Three short columns under the picture, set in like the facts above. */
+.story {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
+  padding-inline: var(--inset);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14px + (24px - 14px) * var(--p));
+}
+
+.label {
+  --L: 1.4;
+  color: var(--soft);
+  font-size: calc(15px + (19px - 15px) * var(--p));
+  font-weight: 400;
+}
+
+.text {
+  --L: 1.4;
+  font-size: calc(15px + (19px - 15px) * var(--p));
+  text-wrap: pretty;
+}
+
+/* ── Picture bands ─────────────────────────────────────────── */
+/* Each band runs the full width of the screen (the page's side padding is
+   cancelled), and bands touch each other. */
+.scenes {
+  display: flex;
+  flex-direction: column;
+  margin-inline: calc(var(--px) * -1);
+}
+
+.scene {
+  display: flex;
+  justify-content: center;
+  /* The project's own colour, or a soft tint of the page that follows light and
+     dark mode. */
+  background-color: var(--tone, color-mix(in srgb, var(--ink) 6%, var(--canvas)));
+}
+
+/* The picture sits in the middle of the band, with room above and below. */
+.sceneFramed {
+  padding: calc(56px + (160px - 56px) * var(--p)) var(--px);
+}
+
+.sceneFramed .sceneImage {
+  width: min(100%, 68%);
+  aspect-ratio: 16 / 10;
+}
+
+/* The picture is the band: edge to edge, square corners. */
+.sceneFull .sceneImage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+
+/* ── Next project ──────────────────────────────────────────── */
+/* Centred and small: the label, the title, a modest picture, then "All work".
+   Space alone separates it from the story above (the same --section-gap as the
+   home page; --gap-y is already between the two). */
+.next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(40px + (72px - 40px) * var(--p));
+  margin-top: calc(var(--section-gap) - var(--gap-y));
+  text-align: center;
+}
+
+.nextCase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(20px + (40px - 20px) * var(--p));
+  /* Never wider than the page, so a long title wraps instead of overflowing. */
+  max-width: 100%;
+}
+
+.nextHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(16px + (28px - 16px) * var(--p));
+  /* The title is trimmed to its baseline; keep its descenders clear. */
+  padding-bottom: calc(var(--work-title) * var(--font-desc));
+}
+
+.nextLabel {
+  --L: 1.4;
+  color: var(--soft);
+  font-size: calc(15px + (20px - 15px) * var(--p));
+}
+
+.nextTitle {
+  --L: calc(var(--lh) + 0.08);
+  font-size: var(--work-title);
+  font-weight: var(--wght);
+  letter-spacing: var(--track);
+  text-wrap: balance;
+}
+
+/* Small on purpose: about 360px wide at 1280px, 470px at 1920px, and never wider
+   than the page. */
+.nextPhoto {
+  width: min(100%, calc(240px + (560px - 240px) * var(--p)));
+  aspect-ratio: 16 / 10;
+}
+
+.allWork {
+  display: flex;
+  justify-content: center;
+}
+
+.nextLink {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* ── Phones ────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* The facts and the story stack, full width. */
+  .facts,
+  .story {
+    grid-template-columns: 1fr;
+    padding-inline: 0;
+    row-gap: calc(24px + (40px - 24px) * var(--p));
+  }
+
+  .cover {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Smaller circle, kept clear of the picture's right edge. */
+  .live {
+    right: var(--gap);
+  }
+
+  .sceneFramed .sceneImage {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+
+  .sceneFull .sceneImage {
+    aspect-ratio: 4 / 3;
+  }
+}

@@ -103,12 +103,9 @@ All component-level font sizes follow the same pattern: `calc(min + (max - min) 
 
 | Component | Selector | Formula | @320px | @1024px | @2560px |
 |---|---|---|---|---|---|
-| Editorial | `.label` | `calc(26px + 22px * --p)` | 26px | 32px | 48px |
-| Editorial | `.lead` | `calc(21px + 11px * --p)` | 21px | 24px | 32px |
-| Editorial | `.sub` | `calc(16px + 8px * --p)` | 16px | 18px | 24px |
-| Services | `.heading` | `calc(26px + 22px * --p)` | 26px | 32px | 48px |
-| Services | `.title` | `calc(21px + 11px * --p)` | 21px | 24px | 32px |
-| Services | `.previewDesc` | `calc(16px + 8px * --p)` | 16px | 18px | 24px |
+| SetParagraph (About, Process intro) | `.paragraph` | `calc(26px + 34px * --p)` | 26px | 35px | 60px |
+| Process | `.title` | `calc(30px + 58px * --p)` | 30px | 45px | 88px |
+| Process | `.num`, `.desc` | `calc(15px + 4px * --p)` | 15px | 16px | 19px |
 | Hero | `.lede` | `calc(16px + 8px * --p)` | 16px | 18px | 24px |
 | Navbar | `.nav` gap | `calc(15px + 33px * --p)` | 15px | 24px | 48px |
 | All | `gap` (sections) | `calc(15px + 33px * --p)` | 15px | 24px | 48px |

@@ -23,6 +23,7 @@
   --ink: #0f0f0f;
   --soft: #777777;
   --line: rgba(17, 17, 17, 0.1);
+  --error: #b3261e;
   color-scheme: light;
 
   /* --p : 0→1 over 320→2560px (one unified engine for ALL screens)
@@ -37,13 +38,37 @@
   /* Page side padding — floors at 20px on phones, scales to --m on desktop */
   --px: clamp(20px, 5vw, var(--m));
 
-  /* Hero Typography — same --p, recalibrated min/max values
-     Produces: 32px@320 → 100px@1024 → 160px@1440 → 228px@1920 → 288px@2560
-     Mobile media query in Hero.module.css overrides with clamp() below 1024px */
-  --title: min(calc(32px + (288px - 32px) * var(--p)), 27svh);
+  /* Page frames (docs/FRAME_PLAN.md) ------------------------------------
+     The hero and the contact section are each exactly one screen tall. */
+
+  /* The one margin used at the edges of those frames. */
+  --edge: var(--px);
+
+  /* The navbar is a row of fixed height, so the hero can be exactly the rest
+     of the screen. */
+  --nav-row: calc(36px + (44px - 36px) * var(--p));
+  --bar-h: calc(var(--m) + var(--nav-row));
+
+  /* Trap's measurements, in em, used by .trim below. */
+  --font-asc: 0.75;
+  --font-desc: 0.25;
+  --font-cap: 0.703125;
+
+  /* Hero line height and tracking (the headline size is set in Hero.module.css) */
   --lh: calc(0.94 + (0.86 - 0.94) * var(--p));
   --track: calc((-0.038 - 0.027 * var(--p)) * 1em);
   --wght: 500;
+
+  /* Project titles (home page frames, case study, next project). Big, but a
+     step below the hero headline. */
+  --work-title: calc(40px + (180px - 40px) * var(--p));
+
+  /* Section rhythm (docs/FRAME_PLAN.md, "Sections"). Sections are told apart by
+     space alone: no lines, labels or boxes. --section-gap is the space above
+     each section (about 175px at 1280px wide, 13.6% of the width); --block-gap
+     is the smaller space between the parts inside one section. */
+  --section-gap: calc(96px + (288px - 96px) * var(--p));
+  --block-gap: calc(40px + (96px - 40px) * var(--p));
 }
 
 [data-theme='dark'] {
@@ -51,6 +76,7 @@
   --ink: #f4f4f3;
   --soft: #a0a0a0;
   --line: rgba(244, 244, 243, 0.15);
+  --error: #ff8a80;
   color-scheme: dark;
 }
 
@@ -90,7 +116,10 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  /* Exact (fractional) letter and word spacing, with no hinting, like the
+     font's own metrics. Keeps the tight tracking even instead of snapping each
+     letter to a whole pixel. */
+  text-rendering: geometricPrecision;
   transition:
     background-color 0.4s ease,
     color 0.4s ease;
@@ -111,6 +140,121 @@ a:focus-visible {
   outline: none;
 }
 
+/* ── Project cards (components/Work, the case study's "next project") ──
+   Hovering or focusing the card draws an underline under its title. It is a
+   background, not a transform, so the text itself is never moved. The card
+   needs data-project; the title text needs .project-underline. */
+.project-underline {
+  padding-bottom: 0.06em;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% max(2px, 0.035em);
+  /* Each line of a wrapped title gets its own full-width underline. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (hover: hover) {
+  [data-project]:hover .project-underline {
+    background-size: 100% max(2px, 0.035em);
+  }
+}
+
+[data-project]:has(:focus-visible) .project-underline {
+  background-size: 100% max(2px, 0.035em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-underline {
+    transition: none;
+  }
+}
+
+/* ── Text reveal (components/Reveal) ───────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal]:not([data-revealed]),
+  html.js [data-reveal-item]:not([data-revealed]) {
+    visibility: hidden;
+    /* If the app's JavaScript never arrives, show the text anyway. */
+    animation: reveal-fallback 0s linear 4s forwards;
+  }
+}
+@keyframes reveal-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+/* Keeps a mask's negative margin inside its own block. */
+[data-reveal] {
+  display: flow-root;
+}
+
+.reveal-line-mask {
+  overflow: clip;
+  /* Room for descenders without changing the layout. Bottom only: negative
+     margins on both sides would collapse between lines. */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+/* ── Page transition (components/PageTransition) ────────────
+   A masked window. The new page is cut to a tiny rounded window at the bottom
+   centre of the screen. The window rises and grows until it fills the screen,
+   while the old page stays still and dims behind it. Only the window moves: the
+   page inside it never scales or shifts, so it reads as opening a window onto
+   the next page. One curve for both: a slow start while the window is small,
+   a quick middle, and a long soft landing. Text on the new page starts
+   (TRANSITION_REVEAL_DELAY in lib/motion.ts) as the window nears full size.
+   A page change plays this twice: first onto the panel that names the page,
+   then onto the page itself (PageTransition.tsx). Both use these same rules. */
+html.page-transition::view-transition {
+  background: #000;
+}
+
+html.page-transition::view-transition-old(root),
+html.page-transition::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+html.page-transition::view-transition-old(root) {
+  animation: page-dim 1.1s cubic-bezier(0.5, 0, 0.1, 1) both;
+}
+
+html.page-transition::view-transition-new(root) {
+  animation: page-window 1.1s cubic-bezier(0.5, 0, 0.1, 1) both;
+}
+
+@keyframes page-dim {
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes page-window {
+  from {
+    clip-path: inset(calc(100% - 28px) calc(50% - 14px) 12px calc(50% - 14px) round 16px);
+  }
+  to {
+    clip-path: inset(0px 0px 0px 0px round 0px);
+  }
+}
+
+/* Trims the empty space above a block's first line (down to the capitals) and
+   below its last line (down to the baseline), so text can line up exactly with
+   an image's edge or the screen's edge. Set --L to the block's unitless
+   line-height. Uses Trap's measurements from :root. Don't give a trimmed block
+   margins of its own; space it with gap instead. */
+.trim {
+  line-height: var(--L);
+  margin-block: calc(
+      -1em *
+        ((var(--L) - var(--font-asc) - var(--font-desc)) / 2 + var(--font-asc) - var(--font-cap))
+    )
+    calc(-1em * ((var(--L) - var(--font-asc) - var(--font-desc)) / 2 + var(--font-desc)));
+}
+
 /* Visible to screen readers only. */
 .sr-only {
   position: absolute;
@@ -128,6 +272,12 @@ a:focus-visible {
 
 /* ── Grid Layout Architecture ──────────────────────────────── */
 .page {
+  /* Smooth grayscale text on Windows. Chrome draws small text with ClearType
+     (colour-fringed subpixel smoothing) unless its layer is composited; that is
+     the "grainy" look. Trap's own rendering hint asks for grayscale at every
+     size. Chrome ignores that hint, so we ask through compositing instead.
+     To go back to ClearType, delete this line. See AGENTS.md section 7. */
+  will-change: transform;
   min-width: 320px;
   min-height: 100vh;
   min-height: 100svh;

@@ -2,10 +2,38 @@
 
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, ScrollTrigger } from '@/lib/gsap';
 
-gsap.registerPlugin(ScrollTrigger);
+let activeLenis: Lenis | null = null;
+
+/** Jump to a position or element without animation, keeping Lenis in step. */
+export function jumpTo(target: number | HTMLElement) {
+  if (activeLenis) {
+    // The page may have just changed height.
+    activeLenis.resize();
+    activeLenis.scrollTo(target, { immediate: true, force: true });
+  } else if (typeof target === 'number') {
+    window.scrollTo(0, target);
+  } else {
+    target.scrollIntoView();
+  }
+}
+
+/**
+ * Freezes or releases page scrolling while something covers the whole screen
+ * (the phone menu). Lenis only handles the wheel, so touch scrolling is stopped
+ * with overflow on <html> as well.
+ */
+export function lockScroll(locked: boolean) {
+  const root = document.documentElement;
+  if (locked) {
+    activeLenis?.stop();
+    root.style.overflow = 'hidden';
+  } else {
+    root.style.overflow = '';
+    activeLenis?.start();
+  }
+}
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -18,6 +46,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       wheelMultiplier: 1,
       touchMultiplier: 2,
     });
+    activeLenis = lenis;
 
     // Smooth-scroll same-page links like <a href="#contact">. Lenis's own
     // `anchors` option doesn't cancel the browser's native jump, and the two
@@ -60,6 +89,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     return () => {
       document.removeEventListener('click', onAnchorClick);
+      activeLenis = null;
       lenis.destroy();
       gsap.ticker.remove(lenisRaf);
     };

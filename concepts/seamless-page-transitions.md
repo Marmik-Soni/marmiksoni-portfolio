@@ -1,3 +1,5 @@
+> **Update:** the card-rise transition described below was later replaced, first by a soft lift-and-fade and then by a masked window that opens from the bottom centre. See `docs/TEXT_REVEAL.md`, "Page transition".
+
 # Seamless Page Transitions Concept
 
 This document outlines the architectural plans for two distinct types of seamless page transitions inspired by fluid.glass.

@@ -1,17 +1,18 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import { site } from '@/content/site';
 import { useMagnetic } from '@/hooks/useMagnetic';
 import { gsap } from '@/lib/gsap';
-import { MAGNET, prefersReducedMotion } from '@/lib/motion';
+import { MAGNET, prefersReducedMotion, REVEAL } from '@/lib/motion';
 import { ThemeToggle } from '../ThemeToggle';
+import { MobileMenu } from './MobileMenu';
 import styles from './Navbar.module.css';
 
 interface NavItemProps {
-  /** A same-page hash ("#about") or a route ("/contact", "/#about"). */
+  /** A same-page hash ("#top") or a route ("/contact", "/about"). */
   href: string;
   className: string;
   current?: boolean;
@@ -23,15 +24,15 @@ function NavItem({ href, className, current, children }: NavItemProps) {
   const props = { ref, className, 'aria-current': current ? ('page' as const) : undefined };
 
   // Same-page hashes are plain <a>: SmoothScrollProvider scrolls them smoothly
-  // and they work without JavaScript. Everything else is a client navigation.
+  // and they work without JavaScript. Everything else changes page.
   return href.startsWith('#') ? (
     <a href={href} {...props}>
       {children}
     </a>
   ) : (
-    <Link href={href} {...props}>
+    <TransitionLink href={href} {...props}>
       {children}
-    </Link>
+    </TransitionLink>
   );
 }
 
@@ -44,19 +45,13 @@ export function Navbar() {
     if (prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      // Very smooth, effortless full-bar fade in. Starting state
-      // (opacity 0, -15px) comes from Navbar.module.css.
+      // A plain fade, so the only moving text on arrival is the headline.
+      // The starting opacity comes from Navbar.module.css.
       gsap.to(barRef.current, {
         opacity: 1,
-        y: 0,
-        duration: 1.5,
-        ease: 'power3.out',
+        duration: REVEAL.duration,
+        ease: REVEAL.ease,
         delay: 0.4, // Delays just enough so the eye is drawn to the Hero text first
-        onComplete: () => {
-          if (barRef.current) {
-            barRef.current.style.transform = 'none';
-          }
-        },
       });
     });
 
@@ -64,31 +59,40 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className={`grid-12 ${styles.bar}`} ref={barRef}>
+    <header className={styles.bar} ref={barRef}>
       <NavItem href={isHome ? '#top' : '/'} className={styles.name}>
         {site.name}
       </NavItem>
 
-      <nav className={styles.nav} aria-label="Primary">
-        {site.sections.map((section) => (
+      {/* The links and the theme switch sit together on the right. */}
+      <div className={styles.right}>
+        <nav className={styles.nav} aria-label="Primary">
+          {site.pages.map((page) => (
+            <NavItem
+              key={page.href}
+              href={page.href}
+              className={styles.link}
+              // Work stays marked while you read one of its case studies.
+              current={pathname === page.href || pathname.startsWith(`${page.href}/`)}
+            >
+              {page.label}
+            </NavItem>
+          ))}
+          {/* A dot under the link marks the page you are on (aria-current). */}
           <NavItem
-            key={section.id}
-            href={`${isHome ? '' : '/'}#${section.id}`}
+            href={site.contact.href}
             className={styles.link}
+            current={pathname === site.contact.href}
           >
-            {section.label}
+            {site.contact.label}
           </NavItem>
-        ))}
-        <NavItem
-          href={site.contact.href}
-          className={styles.link}
-          current={pathname === site.contact.href}
-        >
-          {site.contact.label}
-        </NavItem>
-      </nav>
+        </nav>
 
-      <ThemeToggle className={styles.theme} />
+        {/* Phones: the links are hidden, so this opens them full screen. */}
+        <MobileMenu />
+
+        <ThemeToggle className={styles.theme} />
+      </div>
     </header>
   );
 }

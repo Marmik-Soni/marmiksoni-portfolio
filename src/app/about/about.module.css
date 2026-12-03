@@ -1,0 +1,28 @@
+/* The About page: a big title, the About text with the portrait, then the
+   achievements. Sections are told apart by space alone (--section-gap above a
+   section, --block-gap inside one). Sizes come from the --p curve. */
+.main {
+  padding-top: var(--m);
+  padding-bottom: calc(var(--m) * 2);
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+}
+
+.title {
+  --L: calc(var(--lh) + 0.08);
+  font-size: var(--work-title);
+  font-weight: var(--wght);
+  letter-spacing: var(--track);
+  margin-left: -0.05em;
+  /* The title is trimmed to its baseline; keep its descenders clear. */
+  padding-bottom: calc(var(--work-title) * var(--font-desc));
+}
+
+/* The achievements follow with the usual space above a section. */
+.achievements {
+  margin-top: var(--section-gap);
+}

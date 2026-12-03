@@ -1,71 +1,92 @@
+/* Frame 2 (docs/FRAME_PLAN.md). Row 1 is the opening paragraph in large type
+   (components/SetParagraph, the same style as the Process intro). Row 2 is the
+   portrait on the right with the rest of the text beside it. The text's first
+   capitals meet the portrait's top edge, at every width. The row is as tall as
+   the taller of the two; the portrait stretches (and crops) if the text is ever
+   taller. Space alone separates the rows. */
 .editorial {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: calc(15px + (48px - 15px) * var(--p));
-  margin-top: calc(var(--m) * 2);
-  margin-bottom: calc(var(--m) * 2);
-  align-items: start;
+  column-gap: calc(15px + (48px - 15px) * var(--p));
+  row-gap: var(--block-gap);
+  margin-top: var(--section-gap);
+  align-items: stretch;
 }
 
-.imageWrapper {
-  grid-column: 7 / -1;
+/* On the About page the page itself sets the space above (under its heading). */
+.standalone {
+  margin-top: 0;
+}
+
+/* ── Row 1: the paragraph ──────────────────────────────────── */
+/* A big block of type needs more room under it than the rows between each
+   other (the same two --block-gap as under the Process intro). The paragraph is
+   not a trimmed block, so a margin is fine here. */
+.intro {
+  grid-column: 1 / -1;
   grid-row: 1;
-  aspect-ratio: 16 / 9;
+  margin-bottom: var(--block-gap);
+}
+
+/* ── Row 2: portrait and text ──────────────────────────────── */
+.imageWrapper {
+  position: relative;
+  grid-column: 7 / -1;
+  grid-row: 2;
   overflow: hidden;
   border-radius: 4px;
   margin-left: calc(-0.5 * (15px + (48px - 15px) * var(--p)));
   width: calc(100% + 0.5 * (15px + (48px - 15px) * var(--p)));
 }
 
-/* Pre-animation state for the curtain reveal in Editorial.tsx. Scoped to
-   html.js + motion allowed so the portrait is visible without JS. */
-@media (prefers-reduced-motion: no-preference) {
-  :global(html.js) .imageWrapper {
-    clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
-  }
+/* 16:9 is the shortest the portrait gets. */
+.imageWrapper::before {
+  content: '';
+  display: block;
+  padding-top: 56.25%;
 }
 
 .image {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
   object-position: center 20%;
 }
 
+/* The two text blocks are trimmed to their capitals and baselines (.trim), so
+   they are spaced with gap, never margins: one blank line between them. */
 .textWrapper {
+  --lead-size: calc(18px + (26px - 18px) * var(--p));
+
   grid-column: 1 / 6;
-  grid-row: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--lead-size) * 1.45);
 }
 
 .lead {
-  font-size: calc(21px + (32px - 21px) * var(--p));
-  line-height: 1.3;
-  margin-bottom: calc(24px + (40px - 24px) * var(--p));
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
+  --L: 1.45;
+  font-size: var(--lead-size);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
 }
 
-.sub {
+/* The closing line, one line down and in the lighter grey. */
+.aside {
   color: var(--soft);
-  font-size: calc(16px + (24px - 16px) * var(--p));
-  line-height: 1.6;
-  margin-top: 0;
-  margin-bottom: 32px;
 }
 
-@media (max-width: 1024px) {
+/* Phones: the paragraph, then the portrait, then the text, all at the page
+   margins. */
+@media (max-width: 768px) {
   .imageWrapper {
     grid-column: 1 / -1;
-    grid-row: auto;
-    margin-bottom: 40px;
-    margin-top: 0;
-    aspect-ratio: 16 / 9;
     margin-left: 0;
     width: 100%;
   }
+
   .textWrapper {
     grid-column: 1 / -1;
-    grid-row: auto;
+    grid-row: 3;
   }
 }

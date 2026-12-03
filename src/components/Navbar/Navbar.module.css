@@ -1,7 +1,12 @@
+/* The name is on the left; the links and the theme switch are together on the
+   right. Everything is centred on one line. */
 .bar {
+  display: flex;
   align-items: center;
-  padding-top: calc(var(--m) * 1);
-  margin-bottom: calc(var(--m) * 1.8);
+  justify-content: space-between;
+  /* Fixed height (see --bar-h in globals.css): the hero is the rest of the screen. */
+  height: var(--bar-h);
+  padding-top: var(--m);
   font-size: calc(17px + (20px - 17px) * var(--p));
 }
 
@@ -11,17 +16,13 @@
 @media (prefers-reduced-motion: no-preference) {
   :global(html.js) .bar {
     opacity: 0;
-    transform: translateY(-15px);
   }
 }
 
-/* Magnetic items (name, links, theme toggle): the 8px padding enlarges the
+/* Magnetic items (name, links, theme switch): the 8px padding enlarges the
    hover area and the -8px margin keeps the text where it would be without it.
    None of them may transition `transform` — GSAP drives that. */
 .name {
-  grid-column: 1 / 4;
-  /* Hug the text, so the magnetic centre is the text, not three columns. */
-  justify-self: start;
   padding: 8px;
   margin: -8px;
   font-weight: 500;
@@ -33,15 +34,21 @@
   opacity: 0.5;
 }
 
-.nav {
-  grid-column: 4 / 10;
+.right {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: calc(28px + (44px - 28px) * var(--p));
+}
+
+.nav {
+  display: flex;
+  align-items: center;
   gap: calc(15px + (48px - 15px) * var(--p));
   font-weight: 500;
 }
 
 .link {
+  position: relative;
   display: inline-block;
   padding: 8px;
   margin: -8px;
@@ -52,21 +59,44 @@
   opacity: 0.5;
 }
 
+/* Current page: a dot under the link. The transform is on an empty dot, never
+   on text (AGENTS.md section 2). It grows in when you arrive on the page. */
+.link::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(0);
+  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.link[aria-current='page']::after {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link::after {
+    transition: none;
+  }
+}
+
+/* Theme switch: just the icon, sized with the text beside it. */
 .theme {
-  grid-column: 10 / 13;
-  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 8px;
   padding: 8px;
   margin: -8px;
   cursor: pointer;
   background: none;
   border: none;
   color: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: 500;
+  /* Buttons don't inherit the font size by default; the icon is sized in em. */
+  font: inherit;
   transition: opacity 0.25s ease;
 }
 
@@ -74,11 +104,14 @@
   opacity: 0.5;
 }
 
-@media (max-width: 1024px) {
+.theme svg {
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+@media (max-width: 768px) {
   .nav {
     display: none;
-  }
-  .name {
-    grid-column: 1 / 6;
   }
 }

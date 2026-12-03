@@ -21,6 +21,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## 2. GSAP & CSS Transforms (Windows ClearType Bug)
 - NEVER leave elements with inline `transform` styles after a GSAP animation finishes. On Windows Chrome/Edge, this forces the browser to keep the text in a GPU composite layer, destroying ClearType subpixel antialiasing and causing noticeably fuzzy/pixelated font rendering.
 - Always add `onComplete: () => { el.style.transform = 'none' }` to GSAP animations to explicitly strip the inline transform when the element comes to rest. If relying on CSS for initial state (to avoid FOUC), do NOT use `clearProps: 'transform'` as it will cause the element to snap back to its hidden CSS state.
+- Text reveals are meant to feel weightless: short drift plus a quick fade, long soft landing. The values live in `REVEAL` (`src/lib/motion.ts`); read `docs/TEXT_REVEAL.md` before changing them. Do not add far travel, blur or a hard mask edge, and do not lengthen the fade: a slow fade leaves text and photos pale and washed-out (a "whitewash flash", worst on the light theme).
 
 ## 3. Fonts
 - Do NOT declare unused `@font-face` weights in CSS. Only declare the exact weights used (currently 400 and 500) to avoid unnecessary network polling.
@@ -28,7 +29,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Always prefer `.woff2` format over `.otf` for better file compression and superior hinting on Windows displays.
 
 ## 4. CSS Animations & GPU Leaks
-- Avoid using `will-change: transform` permanently in CSS. It leads to GPU memory bloat and causes the same blurry rendering issues as lingering GSAP transforms. If needed, apply it dynamically and remove it after the animation.
+- Avoid using `will-change: transform` permanently in CSS (the one exception is the `.page` wrapper, which uses it on purpose: see section 7). It leads to GPU memory bloat and causes the same blurry rendering issues as lingering GSAP transforms. If needed, apply it dynamically and remove it after the animation.
 - Clean up dead CSS: When tearing down complex layouts, audit and remove orphaned state classes, unused React state variables, and stale overrides.
 
 ## 5. Bezier Fluid Scaling Engine (`--p`)
@@ -44,3 +45,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **No Dual Engines or Workarounds**: Never introduce duplicate `--p-mobile` / `--p-desktop` variables, arbitrary breakpoint jumps, or raw `vw` typography overrides that break curve continuity.
 - **Side Padding (`--px`) Decoupling**: Page gutter `--px` is clamped as `clamp(20px, 5vw, var(--m))` to guarantee a comfortable 20px edge margin on mobile without collapsing to zero.
 - **Detailed Reference**: Read [`docs/BEZIER_FLUID_SCALING.md`](file:///c:/MarmikSoni/marmiksoni-portfolio/docs/BEZIER_FLUID_SCALING.md) for full derivations, breakpoint matrices, and component formula charts.
+
+## 6. Page frames & alignment
+- The home page is a sequence of frames with rules that hold at every screen size: the hero and the contact section are each exactly one screen tall, the About text lines up with its portrait's top edge, and the About intro and the Process intro share one set-paragraph style (`SetParagraph`). The Process section is text only: a small step label, a big title and a description per row, on one top line. Read [`docs/FRAME_PLAN.md`](docs/FRAME_PLAN.md) before changing spacing, breakpoints or those components.
+- Use the `.trim` helper (with `--L`) to align text to an edge exactly; space trimmed blocks with `gap`, not margins.
+- Work projects scroll normally: no pinning, sticky stacking or scroll snapping. Project text lives in `src/content/projects.ts` (currently placeholders; projects three to nine are generated stand-ins for the grid).
+- About and Work are also pages of their own (`/about` with the achievements bento, `/work` with the project grid and "Show more"); the navbar links to them, and on phones (768px and below) a "Menu" button opens them full screen (`MobileMenu`: a portal outside `.page`, hidden through `TransitionLink`'s `onCovered` so the transition's first snapshot is the menu). Every page change plays the masked-window transition twice (first onto a panel with the destination's name, then onto the new page; one animation, no other wipe): pass `label` to `TransitionLink` when the name is not the address. Read the "Pages" part of [`docs/FRAME_PLAN.md`](docs/FRAME_PLAN.md) and "Page transition" in [`docs/TEXT_REVEAL.md`](docs/TEXT_REVEAL.md) before changing them.
+- Home-page layout breakpoints are 768px (stack) and 1023px (hero lede and Process descriptions drop under their titles). Sizes still come from `--p`.
+- Sections are separated by space alone, never by lines, number labels or boxes (the owner dislikes them). Space above a section is `--section-gap`; space inside one is `--block-gap`; sections have no bottom margin. See the "Sections" part of `docs/FRAME_PLAN.md`.
+
+## 7. Text rendering: grayscale on purpose
+- Text is meant to look like Dennis-style smooth grayscale, not Windows ClearType. On Windows, Chrome draws small text with colour-fringed ClearType unless its layer is composited, and that reads as "grainy". Large text (over about 48px) is already grayscale, so without this the page mixes both looks.
+- `.page` has `will-change: transform` (globals.css) so all text inside it is smoothed in grayscale. This **replaces the old reasoning** in sections 2 and 4, which tried to keep ClearType. Still clean up leftover transforms (they can soften text at fractional positions), but a leftover transform no longer changes the smoothing style.
+- `body` uses `text-rendering: geometricPrecision` for exact letter spacing. Trap's own `gasp` rendering hint already asks for grayscale at every size.
+- To go back to ClearType, remove `will-change: transform` from `.page`.

@@ -1,0 +1,30 @@
+/* The Work page: a big title with the project count, then the grid. Sections are
+   told apart by space alone. Sizes come from the --p curve. */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+  padding-top: var(--m);
+  padding-bottom: calc(var(--m) * 2);
+}
+
+.title {
+  --L: calc(var(--lh) + 0.08);
+  font-size: var(--work-title);
+  font-weight: var(--wght);
+  letter-spacing: var(--track);
+  margin-left: -0.05em;
+  /* The title is trimmed to its baseline; keep its descenders clear. */
+  padding-bottom: calc(var(--work-title) * var(--font-desc));
+}
+
+/* How many projects there are, small and raised, after the word. */
+.count {
+  margin-left: 0.15em;
+  vertical-align: top;
+  font-size: calc(15px + (24px - 15px) * var(--p));
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--soft);
+}

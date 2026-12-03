@@ -1,52 +1,30 @@
 'use client';
 
-import { useRef } from 'react';
-import Link from 'next/link';
+import { TransitionLink } from '@/components/PageTransition/PageTransition';
+import pill from '@/components/PillButton/pill.module.css';
+import { Reveal } from '@/components/Reveal/Reveal';
 import { site } from '@/content/site';
 import { useMagnetic } from '@/hooks/useMagnetic';
-import { gsap, SplitText, useGSAP } from '@/lib/gsap';
-import { MAGNET, prefersReducedMotion } from '@/lib/motion';
+import { MAGNET } from '@/lib/motion';
 import styles from './Footer.module.css';
 
 function FooterCta() {
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const buttonRef = useMagnetic(MAGNET.strong);
-
-  useGSAP(() => {
-    const heading = headingRef.current;
-    if (!heading || prefersReducedMotion()) return;
-
-    // Word-by-word rise out of a mask. SplitText keeps the full sentence
-    // readable for screen readers while the words are split.
-    SplitText.create(heading, {
-      type: 'words',
-      mask: 'words',
-      wordsClass: 'split-word',
-      autoSplit: true,
-      onSplit(self) {
-        return gsap.from(self.words, {
-          yPercent: 110,
-          duration: 0.9,
-          stagger: 0.02,
-          ease: 'power4.out',
-          scrollTrigger: { trigger: heading, start: 'top 85%', once: true },
-          // Restore the plain text: no masks or transforms left behind.
-          onComplete: () => {
-            self.revert();
-          },
-        });
-      },
-    });
-  });
 
   return (
     <div className={styles.cta}>
-      <h2 ref={headingRef} className={styles.heading}>
-        {site.footerHeading}
-      </h2>
-      <Link ref={buttonRef} href={site.contact.href} className={styles.button}>
+      <Reveal>
+        <h2 className={styles.heading} data-reveal="">
+          {site.footerHeading}
+        </h2>
+      </Reveal>
+      <TransitionLink
+        ref={buttonRef}
+        href={site.contact.href}
+        className={`${pill.pill} ${styles.button}`}
+      >
         {site.contact.label}
-      </Link>
+      </TransitionLink>
     </div>
   );
 }

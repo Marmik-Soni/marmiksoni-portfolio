@@ -1,0 +1,29 @@
+/* The frame for a picture: rounded and clipped, with the grey of --line behind
+   it while the picture loads. */
+.picture {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.picture img {
+  object-fit: cover;
+  display: block;
+}
+
+/* Pre-animation state for Picture.tsx: invisible. Only with JS running
+   (html.js) and motion allowed, so the picture is simply visible otherwise. If
+   the script never arrives, the safety net shows it after 4 seconds. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) .picture:not([data-open]) {
+    opacity: 0;
+    animation: picture-fallback 0s linear 4s forwards;
+  }
+}
+
+@keyframes picture-fallback {
+  to {
+    opacity: 1;
+  }
+}

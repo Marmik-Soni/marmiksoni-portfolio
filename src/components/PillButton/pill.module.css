@@ -1,0 +1,41 @@
+/* The site's one button: used by the footer call to action and the contact
+   form. Works on <a> and <button>. Sizing comes from the --p curve. */
+.pill {
+  display: inline-block;
+  padding: calc(15px + (20px - 15px) * var(--p)) calc(36px + (52px - 36px) * var(--p));
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 999px;
+  background-color: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: calc(17px + (20px - 17px) * var(--p));
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  /* No transition on transform: GSAP drives the magnetic movement. */
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Only with a real pointer, so the fill can't stick after a tap on touch. */
+@media (hover: hover) {
+  .pill:hover {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--canvas);
+  }
+}
+
+.pill:focus-visible {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
+  /* Keep the pill shape; the global a:focus-visible rule squares it off. */
+  border-radius: 999px;
+}
+
+.pill[aria-disabled='true'] {
+  cursor: progress;
+}

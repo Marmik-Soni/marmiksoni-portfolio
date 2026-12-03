@@ -1,0 +1,31 @@
+/* The rest of the screen under the navbar, with the content at the bottom like
+   the hero. */
+.main {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(100svh - var(--bar-h));
+  padding-bottom: var(--edge);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(24px + (40px - 24px) * var(--p));
+}
+
+.heading {
+  --L: calc(var(--lh) + 0.08);
+  font-size: var(--work-title);
+  font-weight: var(--wght);
+  letter-spacing: var(--track);
+  margin-left: -0.05em;
+  text-wrap: balance;
+}
+
+.text {
+  --L: 1.4;
+  color: var(--soft);
+  font-size: calc(17px + (24px - 17px) * var(--p));
+}

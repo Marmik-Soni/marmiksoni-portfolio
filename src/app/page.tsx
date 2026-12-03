@@ -1,6 +1,7 @@
 import { Hero } from '@/components/Hero/Hero';
 import { Editorial } from '@/components/Editorial/Editorial';
-import { Services } from '@/components/Services/Services';
+import { Process } from '@/components/Process/Process';
+import { Work } from '@/components/Work/Work';
 import { Footer } from '@/components/Footer/Footer';
 
 export default function Home() {
@@ -9,7 +10,8 @@ export default function Home() {
       <main>
         <Hero />
         <Editorial />
-        <Services />
+        <Process />
+        <Work />
       </main>
       <Footer />
     </>
