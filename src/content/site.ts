@@ -13,9 +13,6 @@ export const site = {
     { href: 'https://linkedin.com/in/marmiksoni', label: 'LinkedIn' },
     { href: 'https://bsky.app/profile/marmiksoni.co', label: 'Bluesky' },
   ],
-  /** The choices in the contact form ("Where can I help?"), in this order. The
-   *  home page shows the process (content/process.ts), not these. */
-  services: ['Design', 'Creative Development', 'Search & AI Visibility'],
   /** Where the "local time" on the contact page comes from. */
   timeZone: { id: 'Asia/Kolkata', place: 'India' },
   /** The pages in the navbar, in order (the contact link follows them). */

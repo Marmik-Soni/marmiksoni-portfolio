@@ -110,8 +110,7 @@ export function ContactForm() {
   const errors: ContactErrors = clientErrors ?? state.errors ?? {};
   const problem = !pending && (state.status === 'failed' || state.status === 'unavailable');
 
-  const check = (form: HTMLFormElement) =>
-    validateContact(readContactForm(new FormData(form), site.services));
+  const check = (form: HTMLFormElement) => validateContact(readContactForm(new FormData(form)));
 
   // With JavaScript we validate first and submit ourselves, which also stops
   // React clearing the fields afterwards. Without it, `action` still works.
@@ -183,30 +182,45 @@ export function ContactForm() {
           <FieldError id="email-error" message={errors.email} />
         </Row>
 
-        <Row number="03">
-          <div role="group" aria-labelledby="services-question">
-            <p id="services-question" className={styles.question} data-reveal="">
-              {copy.fields.services.question}{' '}
-              <span className={styles.optional}>{copy.fields.services.optional}</span>
-            </p>
-            <div className={styles.chips}>
-              {site.services.map((service) => (
-                <label key={service} className={styles.chip}>
-                  <input
-                    type="checkbox"
-                    name="services"
-                    value={service}
-                    className={styles.chipInput}
-                    defaultChecked={state.values.services.includes(service)}
-                  />
-                  <span>{service}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+        <Row number="03" invalid={Boolean(errors.organization)}>
+          <label htmlFor="organization" className={styles.question} data-reveal="">
+            {copy.fields.organization.question}{' '}
+            <span className={styles.optional}>{copy.fields.organization.optional}</span>
+          </label>
+          <input
+            id="organization"
+            name="organization"
+            type="text"
+            className={styles.input}
+            placeholder={copy.fields.organization.placeholder}
+            autoComplete="organization"
+            maxLength={LIMITS.organization}
+            defaultValue={state.values.organization}
+            {...describe('organization')}
+          />
+          <FieldError id="organization-error" message={errors.organization} />
         </Row>
 
-        <Row number="04" invalid={Boolean(errors.message)}>
+        <Row number="04" invalid={Boolean(errors.services)}>
+          <label htmlFor="services" className={styles.question} data-reveal="">
+            {copy.fields.services.question}{' '}
+            <span className={styles.optional}>{copy.fields.services.optional}</span>
+          </label>
+          <input
+            id="services"
+            name="services"
+            type="text"
+            className={styles.input}
+            placeholder={copy.fields.services.placeholder}
+            autoComplete="off"
+            maxLength={LIMITS.services}
+            defaultValue={state.values.services}
+            {...describe('services')}
+          />
+          <FieldError id="services-error" message={errors.services} />
+        </Row>
+
+        <Row number="05" invalid={Boolean(errors.message)}>
           <Question htmlFor="message">{copy.fields.message.question}</Question>
           <textarea
             id="message"

@@ -89,9 +89,10 @@ more room than the rows have between each other (`--step-gap`, 1.25 x
 - All the text is in `src/content/process.ts`, and it is **draft copy**: the
   descriptions are written to be technical (Figma, stack, accessibility, SEO,
   structured data for search and AI visibility) and have not been reviewed.
-- The three services (`site.services`: Design, Creative Development, Search & AI
-  Visibility) are no longer shown on the home page. They are still the choices in
-  the contact form.
+- The old three-service list is gone from the site, including the contact form.
+  The form's "Where can I help?" is now a simple optional text field where people
+  answer in their own words (all the form's wording is in
+  `src/content/contactCopy.ts`).
 - The `service-*.jpg` pictures are not used here any more. They are still the
   placeholder project pictures in `src/content/projects.ts`.
 

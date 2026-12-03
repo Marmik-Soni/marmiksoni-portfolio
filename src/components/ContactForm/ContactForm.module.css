@@ -91,57 +91,6 @@
   font-size: calc(13px + (16px - 13px) * var(--p));
 }
 
-/* ── Service choices ───────────────────────────────────────── */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(8px + (14px - 8px) * var(--p));
-  padding-top: calc(14px + (22px - 14px) * var(--p));
-}
-
-.chip {
-  position: relative;
-  cursor: pointer;
-}
-
-/* Visually hidden but still focusable and announced as a checkbox. */
-.chipInput {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.chip span {
-  display: inline-block;
-  font-family: var(--font-2);
-  padding: 0.6em 1.2em;
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-  border-radius: 999px;
-  font-size: calc(15px + (18px - 15px) * var(--p));
-  line-height: 1.2;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.3s ease;
-}
-
-@media (hover: hover) {
-  .chip:hover span {
-    border-color: var(--ink);
-  }
-}
-
-.chipInput:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--canvas);
-}
-
-.chipInput:focus-visible + span {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
 /* ── Messages ──────────────────────────────────────────────── */
 .error {
   padding-top: 8px;

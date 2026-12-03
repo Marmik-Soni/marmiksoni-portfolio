@@ -9,7 +9,16 @@ export const contactCopy = {
   fields: {
     name: { question: 'First, who am I talking to?', placeholder: 'Your name' },
     email: { question: 'Where should my reply go?', placeholder: 'you@company.com' },
-    services: { question: 'Where can I help?', optional: 'Pick any, or skip' },
+    organization: {
+      question: 'Who’s this for?',
+      optional: 'Skip if it’s just you',
+      placeholder: 'Company or team name',
+    },
+    services: {
+      question: 'Where can I help?',
+      optional: 'A few words, or skip',
+      placeholder: 'Design, development, something else…',
+    },
     message: {
       question: 'So, what’s the idea?',
       placeholder: 'Goals, timing, links. Whatever helps.',

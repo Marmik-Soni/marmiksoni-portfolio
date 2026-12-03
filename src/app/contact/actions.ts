@@ -15,7 +15,7 @@ export async function submitContact(
   _previous: ContactState,
   formData: FormData
 ): Promise<ContactState> {
-  const values = readContactForm(formData, site.services);
+  const values = readContactForm(formData);
 
   // Send nothing for a bot, but never claim success either: if a real person's
   // autofill ever filled the hidden field, they still get the email fallback.
