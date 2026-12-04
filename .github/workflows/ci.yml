@@ -36,8 +36,12 @@ jobs:
       - name: Run linter
         run: pnpm lint
 
-      - name: Run type check
-        run: pnpm exec tsc --noEmit
-
+      # The build comes before the type check on purpose. `next-env.d.ts` (which
+      # tells TypeScript what a `.jpg` or `.css` import is) is git-ignored and is
+      # written by `next build`, so a type check on a fresh checkout fails on every
+      # image import ("Cannot find module ... .jpg").
       - name: Build Next.js app
         run: pnpm build
+
+      - name: Run type check
+        run: pnpm exec tsc --noEmit
