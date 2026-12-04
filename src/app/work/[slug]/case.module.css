@@ -1,6 +1,6 @@
 /* A case study, laid out in the order of Dennis Snellenberg's (format only): a
-   big title, the facts in three columns, one wide picture with a round "Live
-   site" button on its edge, then a stack of full-width bands each holding a
+   big title, the facts in three columns with the "Live site" button at the end of
+   that row, one wide picture, then a stack of full-width bands each holding a
    picture, then the next project. Sections are told apart by space and by the
    bands' own colour: no lines. Sizes come from the --p curve. */
 .main {
@@ -14,7 +14,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--gap-y);
-  padding-top: var(--m);
+  /* The title's capitals start --page-title-top down the page, as on every page,
+     so take off the bar above. */
+  padding-top: calc(var(--page-title-top) - var(--bar-h));
   padding-bottom: calc(var(--m) * 2);
 }
 
@@ -25,23 +27,51 @@
   gap: calc(40px + (96px - 40px) * var(--p));
 }
 
-.title {
-  --L: calc(var(--lh) + 0.08);
-  font-size: var(--work-title);
-  font-weight: var(--wght);
-  letter-spacing: var(--track);
-  margin-left: -0.05em;
+/* The title is every page's (`.page-title`, globals.css): the same edge and the
+   same place. A project's name is set a step larger, 1.143 times, as on the
+   reference (its project titles are 100.8px where its page titles are 88.2px).
+   `.header .title` so the size wins over `.page-title`'s whichever file the
+   browser reads last. */
+.header .title {
+  font-size: calc(var(--page-title) * 1.143);
+  /* `.page-title` shifts the first letter's side bearing by 0.05em of its own size;
+     here the size is larger, so take the shift from the page-title size instead,
+     and the edge stays exactly where every other page's is. */
+  margin-left: calc(var(--e) - var(--px) - 0.05 * var(--page-title));
   text-wrap: balance;
   /* The title is trimmed to its baseline; keep its descenders clear. */
-  padding-bottom: calc(var(--work-title) * var(--font-desc));
+  padding-bottom: calc(1em * var(--font-desc));
 }
 
-.facts {
+/* The facts and the "Live site" button share one row, set in from both sides by
+   --inset. The facts take its three columns (the story below has the same three,
+   so their left edges line up) and the button sits in the last one, at its right
+   end, centred on the facts' height: the same space at its right as the first fact
+   has at its left. */
+.factsRow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: var(--gap);
+  align-items: center;
   padding-inline: var(--inset);
+}
+
+.facts {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
   font-size: calc(15px + (19px - 15px) * var(--p));
+}
+
+/* Above the facts' own box, so the button takes the clicks where they overlap. */
+.live {
+  position: relative;
+  z-index: 1;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
 }
 
 .fact {
@@ -59,22 +89,9 @@
   --L: 1.4;
 }
 
-/* ── Wide picture and the "Live site" button ──────────────── */
-.hero {
-  position: relative;
-}
-
+/* ── Wide picture ──────────────────────────────────────────── */
 .cover {
   aspect-ratio: 5 / 3;
-}
-
-/* The circle straddles the picture's top edge near the right: a sixth of it
-   above the edge, the rest on the picture. --size comes from LiveButton. */
-.live {
-  position: absolute;
-  z-index: 2;
-  top: calc(var(--size) / -6);
-  right: calc(var(--gap) * 3);
 }
 
 /* ── Story ─────────────────────────────────────────────────── */
@@ -205,7 +222,8 @@
 
 /* ── Phones ────────────────────────────────────────────────── */
 @media (max-width: 768px) {
-  /* The facts and the story stack, full width. */
+  /* The facts and the story stack, full width, and the button goes under the
+     facts, on their left edge, one fact-gap below the last. */
   .facts,
   .story {
     grid-template-columns: 1fr;
@@ -213,13 +231,20 @@
     row-gap: calc(24px + (40px - 24px) * var(--p));
   }
 
-  .cover {
-    aspect-ratio: 4 / 3;
+  .factsRow {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline: 0;
+    row-gap: calc(24px + (40px - 24px) * var(--p));
   }
 
-  /* Smaller circle, kept clear of the picture's right edge. */
-  .live {
-    right: var(--gap);
+  .facts {
+    width: 100%;
+  }
+
+  .cover {
+    aspect-ratio: 4 / 3;
   }
 
   .sceneFramed .sceneImage {

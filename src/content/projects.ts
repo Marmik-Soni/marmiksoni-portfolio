@@ -48,7 +48,13 @@ export interface Project {
   /** Shown very large, so one short word reads best. */
   title: string;
   year: string;
+  /** What you did on it. Shown as "Role" on /work. */
   role: string;
+  /**
+   * Where the client is, for the Location column on /work. Every project below
+   * says "Placeholder": put the real city or country there.
+   */
+  location: string;
   /** A short description (two or three lines), beside the title on the home page. */
   tagline: string;
   stack: string[];
@@ -78,6 +84,7 @@ export const projects: Project[] = [
     title: 'Project One',
     year: '2026',
     role: 'Design and development',
+    location: 'Placeholder',
     tagline:
       'A placeholder description of this project: what it is, who it was for and what I did, in two or three short lines.',
     stack: ['Next.js', 'GSAP'],
@@ -109,6 +116,7 @@ export const projects: Project[] = [
     title: 'Project Two',
     year: '2025',
     role: 'Design',
+    location: 'Placeholder',
     tagline:
       'Another placeholder description, a little shorter than the first, to see how the layout copes.',
     stack: ['Figma'],
@@ -151,6 +159,7 @@ export const projects: Project[] = [
       title,
       year,
       role,
+      location: 'Placeholder',
       tagline: 'A placeholder description of this project, in two or three short lines.',
       stack: ['Placeholder'],
       image: { src: image, alt: `Placeholder image for ${title}` },

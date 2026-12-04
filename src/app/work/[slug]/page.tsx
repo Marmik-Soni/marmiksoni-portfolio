@@ -6,9 +6,9 @@ import { Picture } from '@/components/Picture/Picture';
 import { Footer } from '@/components/Footer/Footer';
 import { LiveButton } from '@/components/LiveButton/LiveButton';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
-import pill from '@/components/PillButton/pill.module.css';
+import { PillLink } from '@/components/PillButton/PillLink';
 import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
-import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
+import { Reveal } from '@/components/Reveal/Reveal';
 import { getNextProject, getProject, projects } from '@/content/projects';
 import styles from './case.module.css';
 
@@ -36,48 +36,48 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
   return (
     <>
       <main id="top" className={styles.main}>
-        {/* Title, then the facts in three columns. */}
+        {/* Title, then the facts in three columns, with the "Live site" button at the
+            right end of that row. The button is not text, so it is not marked for
+            the reveal (its mask would clip the lean); it comes in on its own. */}
         <Reveal when="load" className={styles.header}>
-          <h1 className={`${styles.title} trim`} data-reveal="">
+          <h1 className={`page-title trim ${styles.title}`} data-reveal="">
             {project.title}
           </h1>
-          <dl className={styles.facts}>
-            <div className={styles.fact}>
-              <dt className="trim sans" data-reveal="">
-                Role
-              </dt>
-              <dd className="trim sans" data-reveal="">
-                {project.role}
-              </dd>
-            </div>
-            <div className={styles.fact}>
-              <dt className="trim sans" data-reveal="">
-                Built with
-              </dt>
-              <dd className="trim sans" data-reveal="">
-                {project.stack.join(', ')}
-              </dd>
-            </div>
-            <div className={styles.fact}>
-              <dt className="trim sans" data-reveal="">
-                Year
-              </dt>
-              <dd className="trim sans" data-reveal="">
-                {project.year}
-              </dd>
-            </div>
-          </dl>
+          <div className={styles.factsRow}>
+            <dl className={styles.facts}>
+              <div className={styles.fact}>
+                <dt className="trim sans" data-reveal="">
+                  Role
+                </dt>
+                <dd className="trim sans" data-reveal="">
+                  {project.role}
+                </dd>
+              </div>
+              <div className={styles.fact}>
+                <dt className="trim sans" data-reveal="">
+                  Built with
+                </dt>
+                <dd className="trim sans" data-reveal="">
+                  {project.stack.join(', ')}
+                </dd>
+              </div>
+              <div className={styles.fact}>
+                <dt className="trim sans" data-reveal="">
+                  Year
+                </dt>
+                <dd className="trim sans" data-reveal="">
+                  {project.year}
+                </dd>
+              </div>
+            </dl>
+            {project.liveUrl && <LiveButton href={project.liveUrl} className={styles.live} />}
+          </div>
         </Reveal>
 
-        {/* The first picture, with the round "Live site" button on its top edge.
-            The button is a sibling of the picture, not inside it, because the
-            picture clips whatever overflows it. */}
-        <div className={styles.hero}>
-          <Picture when="load" className={styles.cover}>
-            <ProjectPreview project={project} sizes="100vw" priority />
-          </Picture>
-          {project.liveUrl && <LiveButton href={project.liveUrl} className={styles.live} />}
-        </div>
+        {/* The first picture. */}
+        <Picture when="load" className={styles.cover}>
+          <ProjectPreview project={project} sizes="100vw" priority />
+        </Picture>
 
         <section className={styles.story} aria-label="Case study">
           {project.story.map((part) => (
@@ -120,13 +120,13 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
           <section className={styles.next} aria-label="Next project">
             {/* One link over the label, title and picture. "All work" sits outside
                 it, so the two never overlap. */}
-            <div className={styles.nextCase} data-project="">
+            <div className={styles.nextCase}>
               <Reveal className={styles.nextHeader}>
                 <p className={`${styles.nextLabel} trim sans`} data-reveal="">
                   Next project
                 </p>
                 <h2 className={`${styles.nextTitle} trim`} data-reveal="">
-                  <span className="project-underline">{next.title}</span>
+                  {next.title}
                 </h2>
               </Reveal>
               <Picture className={styles.nextPhoto}>
@@ -139,14 +139,9 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
               />
             </div>
 
-            <Reveal className={styles.allWork}>
-              {/* Not split: it is a link, and splitting rewrites the text. */}
-              <RevealItem>
-                <TransitionLink href="/work" className={pill.pill}>
-                  All work
-                </TransitionLink>
-              </RevealItem>
-            </Reveal>
+            <div className={styles.allWork}>
+              <PillLink href="/work">All work</PillLink>
+            </div>
           </section>
         )}
       </main>

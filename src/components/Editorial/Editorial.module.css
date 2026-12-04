@@ -13,11 +13,6 @@
   align-items: stretch;
 }
 
-/* On the About page the page itself sets the space above (under its heading). */
-.standalone {
-  margin-top: 0;
-}
-
 /* ── Row 1: the paragraph ──────────────────────────────────── */
 /* A big block of type needs more room under it than the rows between each
    other (the same two --block-gap as under the Process intro). The paragraph is

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
+import { GLIDE, prefersReducedMotion } from '@/lib/motion';
 
 let activeLenis: Lenis | null = null;
 
@@ -17,6 +18,48 @@ export function jumpTo(target: number | HTMLElement) {
   } else {
     target.scrollIntoView();
   }
+}
+
+/**
+ * Slides the page to an element, gently (see GLIDE in lib/motion.ts), and calls
+ * `onArrive` once it is there. Nothing moves if the element is already well inside
+ * the screen. With reduced motion, or no smooth scroller, the element is simply
+ * brought into view at once and `onArrive` runs straight away.
+ *
+ * `onArrive` also runs if the visitor takes over the scroll before it finishes (a
+ * timer covers that), so whatever waits for it (focus) is never lost.
+ */
+export function glideTo(el: HTMLElement, onArrive?: () => void) {
+  const height = window.innerHeight;
+  const rect = el.getBoundingClientRect();
+  const edge = height * GLIDE.margin;
+
+  if (rect.top >= edge && rect.bottom <= height - edge) {
+    onArrive?.();
+    return;
+  }
+
+  if (!activeLenis || prefersReducedMotion()) {
+    el.scrollIntoView({ block: 'center' });
+    onArrive?.();
+    return;
+  }
+
+  // Land with the element's top a share of the free space down the screen, but
+  // never closer to the top edge than the margin (a tall element starts there).
+  const wanted = Math.max(edge, (height - rect.height) * GLIDE.place);
+  const duration = GLIDE.duration(Math.abs(rect.top - wanted));
+
+  let arrived = false;
+  const arrive = () => {
+    if (arrived) return;
+    arrived = true;
+    window.clearTimeout(timer);
+    onArrive?.();
+  };
+  const timer = window.setTimeout(arrive, duration * 1000 + 150);
+
+  activeLenis.scrollTo(el, { offset: -wanted, duration, easing: GLIDE.ease, onComplete: arrive });
 }
 
 /**

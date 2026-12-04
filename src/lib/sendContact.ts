@@ -4,13 +4,13 @@ export interface MailSettings {
   apiKey?: string;
   /** A sender on a domain verified with the email service. */
   from?: string;
-  to: string;
 }
 
 export interface OutgoingEmail {
+  to: string;
   subject: string;
   text: string;
-  /** The visitor, so "Reply" goes straight to them. */
+  /** Where "Reply" goes: the visitor for the note to me, me for the note to them. */
   replyTo: string;
 }
 
@@ -32,7 +32,7 @@ export async function sendEmail(
       },
       body: JSON.stringify({
         from: settings.from,
-        to: [settings.to],
+        to: [email.to],
         reply_to: email.replyTo,
         subject: email.subject,
         // Plain text only, so nothing a visitor types is read as HTML.

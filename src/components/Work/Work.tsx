@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { ArrowIcon } from '@/components/Chip/ArrowIcon';
+import chip from '@/components/Chip/chip.module.css';
 import { Picture } from '@/components/Picture/Picture';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
-import pill from '@/components/PillButton/pill.module.css';
+import { PillLink } from '@/components/PillButton/PillLink';
 import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import { featured, type Project } from '@/content/projects';
@@ -69,63 +71,58 @@ function ProjectFrame({ project }: { project: Project }) {
   }, []);
 
   return (
-    <li ref={frameRef} className={styles.frame} data-project="">
-      <Reveal className={styles.header}>
-        <h3 className={`${styles.title} trim`} data-reveal="">
-          <span className="project-underline">{project.title}</span>
-        </h3>
+    <li ref={frameRef} className={styles.frame}>
+      {/* The photo at the left, the text column at its right: the title at the top,
+          level with the photo's top edge, the description and buttons at the bottom,
+          level with its bottom edge. The text comes first in the markup (title,
+          then the rest, then the picture), and the grid puts the photo first. */}
+      <div className={styles.body}>
         <div className={styles.aside}>
-          <p className={`${styles.tagline} trim sans`} data-reveal="">
-            {project.tagline}
-          </p>
-          {/* Not split: they are links, and splitting rewrites the text. The holder
-              sits above the cover link so the buttons stay clickable. */}
-          <RevealItem className={styles.actions}>
-            <div className={styles.buttons}>
-              <TransitionLink
-                href={`/work/${project.slug}`}
-                className={styles.chip}
-                aria-label={`Case study: ${project.title}`}
-              >
-                Case study
-              </TransitionLink>
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.chip}
-                >
-                  <span>Live site</span>
-                  <svg
-                    viewBox="0 0 16 16"
-                    aria-hidden="true"
-                    focusable="false"
-                    className={styles.arrow}
-                  >
-                    <path
-                      d="M4 12 12 4M5.5 4H12v6.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <span className="sr-only"> ({project.title}, opens in a new tab)</span>
-                </a>
-              )}
-            </div>
-          </RevealItem>
-        </div>
-      </Reveal>
+          <Reveal className={styles.header}>
+            <h3 className={`${styles.title} trim`} data-reveal="">
+              {project.title}
+            </h3>
+          </Reveal>
 
-      <Picture className={styles.photo} data-photo="">
-        <ProjectPreview project={project} sizes="100vw" />
-        <span ref={labelRef} className={styles.label} aria-hidden="true">
-          See more
-        </span>
-      </Picture>
+          <Reveal className={styles.details}>
+            <p className={`${styles.tagline} trim sans`} data-reveal="">
+              {project.tagline}
+            </p>
+            {/* Not split: they are links, and splitting rewrites the text. The holder
+                sits above the cover link so the buttons stay clickable. */}
+            <RevealItem className={styles.actions}>
+              <div className={styles.buttons}>
+                <TransitionLink
+                  href={`/work/${project.slug}`}
+                  className={chip.chip}
+                  aria-label={`Case study: ${project.title}`}
+                >
+                  Case study
+                </TransitionLink>
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={chip.chip}
+                  >
+                    <span>Live site</span>
+                    <ArrowIcon />
+                    <span className="sr-only"> ({project.title}, opens in a new tab)</span>
+                  </a>
+                )}
+              </div>
+            </RevealItem>
+          </Reveal>
+        </div>
+
+        <Picture className={styles.photo} data-photo="">
+          <ProjectPreview project={project} sizes="(max-width: 768px) 100vw, 67vw" />
+          <span ref={labelRef} className={styles.label} aria-hidden="true">
+            See more
+          </span>
+        </Picture>
+      </div>
 
       {/* Clicking anywhere on the frame opens the case study, for the mouse. It
           repeats the "Case study" button, so it is left out of the tab order and
@@ -152,14 +149,10 @@ export function Work() {
           <ProjectFrame key={project.slug} project={project} />
         ))}
       </ul>
-      {/* Not split: it is a link, and splitting rewrites the text. */}
-      <Reveal className={styles.all}>
-        <RevealItem>
-          <TransitionLink href="/work" className={pill.pill}>
-            All work
-          </TransitionLink>
-        </RevealItem>
-      </Reveal>
+      {/* Magnetic and not revealed, like the footer's button. */}
+      <div className={styles.all}>
+        <PillLink href="/work">All work</PillLink>
+      </div>
     </section>
   );
 }

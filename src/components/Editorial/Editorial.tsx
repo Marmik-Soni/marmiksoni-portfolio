@@ -7,26 +7,17 @@ import { aboutAside, aboutIntro, aboutLead } from '@/content/about';
 import styles from './Editorial.module.css';
 
 /**
- * The About text and portrait. On the home page it is a section (with a hidden
- * heading and the space above every section). On the About page (`standalone`)
- * the page supplies the visible heading and the space above, and the text, which
- * is on screen as the page opens, reveals on load.
+ * The About text and portrait on the home page: a section with a hidden heading
+ * and the space above every section. (The About page has its own layout, in
+ * app/about.)
  */
-export function Editorial({ standalone = false }: { standalone?: boolean }) {
+export function Editorial() {
   return (
-    <section
-      className={`${styles.editorial} ${standalone ? styles.standalone : ''}`}
-      id={standalone ? undefined : 'about'}
-      aria-label="About"
-    >
-      {!standalone && <h2 className="sr-only">About</h2>}
+    <section className={styles.editorial} id="about" aria-label="About">
+      <h2 className="sr-only">About</h2>
 
       {/* Row 1: the opening paragraph, set in large type. */}
-      <SetParagraph
-        text={aboutIntro}
-        className={styles.intro}
-        when={standalone ? 'load' : 'scroll'}
-      />
+      <SetParagraph text={aboutIntro} className={styles.intro} />
 
       {/* Row 2: the portrait, with the rest of the text beside it. */}
       <Picture className={styles.imageWrapper}>

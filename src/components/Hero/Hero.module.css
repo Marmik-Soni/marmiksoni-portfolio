@@ -18,6 +18,12 @@
   position: relative;
   min-height: calc(100svh - var(--bar-h));
   align-content: end;
+  /* The headline takes the room it needs (its widest line), the lede the rest. */
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  /* At least a gap, and a clear space that grows with the headline: 0.4 of its size
+     (the lede wraps into more lines to keep it, instead of crowding the headline). */
+  column-gap: max(var(--gap), calc(var(--title) * 0.4));
   /* The headline is trimmed to its baseline, so the p's descender hangs below
      its box. This keeps that descender one margin above the screen edge. */
   padding-bottom: calc(var(--edge) + var(--title) * var(--font-desc));
@@ -25,7 +31,7 @@
 
 .title {
   --L: calc(var(--lh) + 0.08);
-  grid-area: 1 / 1 / 2 / -1;
+  grid-area: 1 / 1;
   font-size: var(--title);
   font-weight: var(--wght);
   letter-spacing: var(--track);
@@ -35,25 +41,30 @@
 }
 
 /* Trimmed the same way as the headline, so the last baseline of both sits on
-   the same line at every size. */
+   the same line at every size. It is the right-hand column's width at most, and
+   no wider than two comfortable lines (15em), so on a wide screen it is the two
+   lines it always was and on a narrower one it wraps into three or four, balanced,
+   instead of dropping away from the headline. */
 .lede {
   --L: calc(var(--lh) + 0.08);
-  grid-area: 1 / 7 / 2 / 13;
+  grid-area: 1 / 2;
   align-self: end;
+  justify-self: end;
+  max-width: 15em;
   color: var(--soft);
   font-size: var(--lede);
   font-weight: 400;
   text-align: right;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
-/* Under 1024px the lede does not fit beside the headline with room to spare:
-   the clear space between them falls under half the headline size, and below
-   about 950px they would overlap. So it goes under the headline, as on phones.
-   This covers phones, tablets and small laptop windows. */
-@media (max-width: 1023px) {
+/* Under 900px even a lede of four short lines does not fit beside the headline
+   (the headline is 100px from about 670px up, and takes 566px of the width), so it
+   goes under the headline, as on phones. This covers phones and small tablets. */
+@media (max-width: 899px) {
   .hero {
-    /* Room for the line of text under the headline. */
+    grid-template-columns: minmax(0, 1fr);
+    /* Room for the lede under the headline. */
     --hero-extra: calc(var(--m) * 3 + 110px);
     /* The last thing in the frame is now the text, not the headline. */
     padding-bottom: calc(var(--edge) + var(--lede) * var(--font-desc));
@@ -61,15 +72,12 @@
 
   .title {
     grid-area: auto;
-    grid-column: 1 / -1;
   }
 
+  /* Still at the right and still no wider than two comfortable lines (15em), so a
+     tablet keeps two lines and a narrow phone wraps to three, balanced. */
   .lede {
     grid-area: auto;
-    grid-column: 1 / -1;
     margin-top: calc(24px + var(--m) * 3);
-    /* Too wide for the narrowest phones on one line. */
-    white-space: normal;
-    text-wrap: balance;
   }
 }

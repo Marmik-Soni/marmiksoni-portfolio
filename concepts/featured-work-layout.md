@@ -10,8 +10,8 @@ closer to the "Tennis" reference: a huge title over one wide photo. The build is
 - Each project is a block: the title and a small year/role and tagline on top, one wide
   photo (5:2) below.
 - The projects scroll normally, one after another. Nothing pins or steps.
-- Hovering the photo shows a "See more" label that follows the pointer. Hovering anywhere on
-  the project draws an underline under the title. Clicking opens `/work/<slug>`.
+- Hovering the photo shows a "See more" label that follows the pointer. The title is not
+  underlined on hover (the owner removed that). Clicking opens `/work/<slug>`.
 - On touch screens and with reduced motion, "See more" stays visible in the photo's corner.
 
 ## Case study page (`/work/[slug]`)

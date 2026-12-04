@@ -1,10 +1,7 @@
-/* The holder takes the place the page gives it (and the reveal). Its size is the
-   circle's, so a page can centre the circle on an edge with the same token. */
+/* The holder takes the place the page gives it (and the reveal). It is only as big
+   as the chip inside, so the page can align it like any other item. */
 .holder {
-  --size: calc(104px + (168px - 104px) * var(--p));
-
-  width: var(--size);
-  height: var(--size);
+  display: inline-flex;
 }
 
 /* Pre-animation state for LiveButton.tsx: invisible. Only with JS running and
@@ -18,52 +15,5 @@
 @keyframes live-fallback {
   to {
     opacity: 1;
-  }
-}
-
-/* A solid circle in the page's ink colour with the canvas colour for its text,
-   so it works in light and dark. About 150px at 1440px wide, 110px on a phone.
-   No transition on transform: GSAP drives the magnetic movement. */
-.button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: calc(4px + (8px - 4px) * var(--p));
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background-color: var(--ink);
-  color: var(--canvas);
-  font-family: var(--font-2);
-  font-size: calc(15px + (19px - 15px) * var(--p));
-  font-weight: 500;
-  line-height: 1;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-}
-
-.arrow {
-  width: 1em;
-  height: 1em;
-  transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) {
-  .button:hover .arrow {
-    translate: 0.15em -0.15em;
-  }
-}
-
-.button:focus-visible {
-  /* Keep the circle; the global a:focus-visible rule squares it off. */
-  border-radius: 50%;
-  outline-offset: 6px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .arrow {
-    transition: none;
   }
 }

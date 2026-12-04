@@ -1,30 +1,17 @@
-/* The Work page: a big title with the project count, then the grid. Sections are
-   told apart by space alone. Sizes come from the --p curve. */
+/* The Work page: a two-line title, then the layout switch and the list
+   (components/WorkIndex). Sizes come from the --p curve.
+
+   Where things sit (docs/FRAME_PLAN.md, "/work"): measured on a reference Work
+   page at 1064, 1440 and 1920px wide and fitted to `min + (max - min) * --p`.
+   The title is the one every page has (`.page-title`, globals.css); --e (the
+   text) and --c (the table's hairlines and the cards) are the shared edges in
+   globals.css too. The title is also placed by its top: the same height below
+   the bar as on every page. */
 .main {
   display: flex;
   flex-direction: column;
-  gap: var(--block-gap);
-  padding-top: var(--m);
+  /* The title's capitals start --page-title-top down the page (the same on every
+     page), so take off the bar above. */
+  padding-top: calc(var(--page-title-top) - var(--bar-h));
   padding-bottom: calc(var(--m) * 2);
-}
-
-.title {
-  --L: calc(var(--lh) + 0.08);
-  font-size: var(--work-title);
-  font-weight: var(--wght);
-  letter-spacing: var(--track);
-  margin-left: -0.05em;
-  /* The title is trimmed to its baseline; keep its descenders clear. */
-  padding-bottom: calc(var(--work-title) * var(--font-desc));
-}
-
-/* How many projects there are, small and raised, after the word. */
-.count {
-  margin-left: 0.15em;
-  vertical-align: top;
-  font-size: calc(15px + (24px - 15px) * var(--p));
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1;
-  color: var(--soft);
 }

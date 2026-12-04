@@ -3,6 +3,7 @@ import { ContactForm } from '@/components/ContactForm/ContactForm';
 import { EmailLink } from '@/components/EmailLink/EmailLink';
 import { Footer } from '@/components/Footer/Footer';
 import { LocalTime } from '@/components/LocalTime/LocalTime';
+import { MagneticLink } from '@/components/MagneticLink/MagneticLink';
 import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import { contactCopy as copy } from '@/content/contactCopy';
 import { site } from '@/content/site';
@@ -13,21 +14,18 @@ export const metadata: Metadata = {
   description: 'Send Marmik Soni a message, email directly or book an intro call.',
 };
 
+/** A link to another site that leans a little toward the pointer. */
 function ExternalLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={styles.underline}>
-      {label}
-    </a>
-  );
+  return <MagneticLink href={href} label={label} className={styles.underline} />;
 }
 
 export default function ContactPage() {
   return (
     <>
       {/* Order matters on phones: heading, then the form, then the details. */}
-      <main id="top" className={`grid-12 ${styles.main}`}>
+      <main id="top" className={styles.main}>
         <Reveal when="load" className={styles.header}>
-          <h1 className={styles.heading} data-reveal="">
+          <h1 className={`page-title trim ${styles.heading}`} data-reveal="">
             {copy.heading}
           </h1>
         </Reveal>
@@ -52,20 +50,13 @@ export default function ContactPage() {
 
           <section>
             <h2 className={styles.label} data-reveal="">
-              {copy.details.elsewhere}
+              {copy.details.socials}
             </h2>
             {site.socials.map((social) => (
               <RevealItem key={social.href}>
                 <ExternalLink {...social} />
               </RevealItem>
             ))}
-          </section>
-
-          <section>
-            <h2 className={styles.label} data-reveal="">
-              {copy.details.now}
-            </h2>
-            <p data-reveal="">{copy.details.availability}</p>
           </section>
 
           <section>

@@ -1,39 +1,66 @@
-/* Layout: a large headline, the form in a wide column and a quiet column of
-   details beside it. Sizing comes from the --p curve (AGENTS.md §5). */
+/* Layout: a large headline, the form in a column and a quiet column of details
+   beside it. Sizing comes from the --p curve (AGENTS.md §5).
+
+   Where the columns sit (docs/FRAME_PLAN.md, "Contact page"): the form and the
+   headline share a left edge, the form ends further in than the page grid would
+   put it, and the details start a little after it. These three edges were
+   measured on a reference contact page at 1064, 1440 and 1920px wide and fitted
+   to `min + (max - min) * --p` (within 12px of the measurements). They are
+   distances from the screen edge, so the first two columns subtract the page's
+   own side padding (--px). Below 768px everything stacks (see the end). */
 .main {
+  --form-l: var(--e);
+  --form-r: calc(383.3px + 1032.5px * var(--p));
+  --aside-l: calc(394.45px + 1216.1px * var(--p));
   flex: 1;
+  display: grid;
+  grid-template-columns:
+    calc(var(--form-l) - var(--px)) calc(var(--form-r) - var(--form-l))
+    calc(var(--aside-l) - var(--form-r)) minmax(0, 1fr);
   align-content: start;
-  row-gap: calc(48px + (112px - 48px) * var(--p));
-  padding-top: calc(48px + (144px - 48px) * var(--p));
-  padding-bottom: calc(32px + (80px - 32px) * var(--p));
+  row-gap: calc(48px + 170px * var(--p));
+  /* The title's capitals start --page-title-top down the page, as on the work
+     page, so take off the bar above. */
+  padding-top: calc(var(--page-title-top) - var(--bar-h));
+  /* The space under the closing line and its button, before the small print. */
+  padding-bottom: calc(60px + 108px * var(--p));
 }
 
+/* The headline starts on the page's text edge (its own margin, `.page-title`) and
+   may run on into the gap before the details, so a longer line still breaks in
+   two. */
 .header {
-  grid-column: 2 / 10;
+  grid-column: 1 / 4;
+  /* The headline is trimmed to its baseline, so this is the whole distance from
+     that baseline to the form's first line: `57px + 199.5px * --p`, which is what
+     it was measured to be on the reference (the row gap plus the room that used
+     to sit under the headline's last line). */
+  padding-bottom: calc(9.1px + 29.5px * var(--p));
 }
 
+/* The title is every page's (`.page-title`, globals.css), trimmed to its capitals
+   and baseline (.trim) so it is placed by them; this is only its width. */
 .heading {
   max-width: 12.5em;
-  font-size: calc(44px + (112px - 44px) * var(--p));
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
   text-wrap: balance;
 }
 
 .form {
-  grid-column: 2 / 9;
+  grid-column: 2;
 }
 
+/* The details hang from the same line the form starts on: the first label's
+   capitals sit on it, so the aside is pulled up by the space above them. */
 .aside {
-  grid-column: 10 / -1;
+  --label-fs: max(10px, calc(8.51px + 3.75px * var(--p)));
+  grid-column: 4;
   align-self: start;
   display: flex;
   flex-direction: column;
   gap: calc(28px + (48px - 28px) * var(--p));
-  padding-top: calc(22px + (40px - 22px) * var(--p));
+  margin-top: calc(var(--label-fs) * -0.366);
   font-family: var(--font-2);
-  font-size: calc(16px + (20px - 16px) * var(--p));
+  font-size: max(16px, calc(14.19px + 6.25px * var(--p)));
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -41,23 +68,32 @@
 .label {
   margin-bottom: calc(8px + (14px - 8px) * var(--p));
   color: var(--soft);
-  font-size: calc(12px + (14px - 12px) * var(--p));
+  font-size: var(--label-fs);
   font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   line-height: 1.4;
   text-transform: uppercase;
 }
 
-/* Room inside the reveal masks for the 1px underline below each link. */
+/* Room inside the reveal masks (which clip) for what the links do: the 1px underline
+   below each one, and the gentle lean toward the pointer (at most about 15px to
+   either side and 3px up or down). Padding with a matching negative margin leaves
+   the layout as it was; the top has none, since negative margins on both sides of a
+   line would collapse between lines. */
 .aside :global(.reveal-line-mask) {
-  padding-bottom: 4px;
-  margin-bottom: -4px;
+  padding: 0 16px 6px;
+  margin: 0 -16px -6px;
 }
 
 /* Underline slide-in, same as the Coming Soon page. The transform is on a 1px
-   pseudo-element, not on text, so ClearType is unaffected. */
+   pseudo-element, not on text, so ClearType is unaffected. The links lean toward the
+   pointer (MagneticLink, EmailLink), so they are boxes of their own: inline-block,
+   with a line as tall as the text itself (1.25em for Satoshi) so the underline stays
+   where it was when the link was a plain inline one. */
 .underline {
   position: relative;
+  display: inline-block;
+  line-height: 1.25;
 }
 
 .underline::after {
@@ -79,14 +115,34 @@
   transform-origin: bottom left;
 }
 
-@media (max-width: 1024px) {
-  .header,
-  .form,
-  .aside {
-    grid-column: 1 / -1;
+/* The details stay in their column beside the form down to 768px, as on the
+   reference (it keeps them on the right on a tablet too): at 768px the column is
+   about 160px wide, just enough for the email address. Below that, on a phone,
+   everything stacks. The form keeps the text edge the headline is on (nothing at all
+   on a phone, where it is the page padding), and the details leave this column: they
+   become the top row of the footer below ("Reach me" beside the socials, the time
+   under the line), so nothing is said twice and there is no lone block. */
+@media (max-width: 767px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    /* The space from the form to the footer's first label is the same as the row
+       gap, as it was between the form and the details. The footer's own top padding
+       is `32px + 32px * --p` and the row gap is `48px + 170px * --p`; this makes up
+       the difference. */
+    padding-bottom: calc(16px + 138px * var(--p));
   }
 
+  .header,
+  .form {
+    grid-column: 1;
+  }
+
+  .form {
+    margin-left: calc(var(--e) - var(--px));
+  }
+
+  /* `display: none` also takes this copy out of the reading order. */
   .aside {
-    padding-top: 0;
+    display: none;
   }
 }

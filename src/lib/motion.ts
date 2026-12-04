@@ -68,12 +68,78 @@ export const TRANSITION_REVEAL_DELAY = 0.45;
 export const TRANSITION_CLASS = 'page-transition';
 
 /**
+ * Swapping the Work list and the Work cards (components/WorkIndex), in three
+ * beats studied from a reference recording (see docs/TEXT_REVEAL.md). Seconds.
+ */
+export const VIEW_SWITCH = {
+  /** The text fades out where it stands. */
+  out: 0.18,
+  /** Each picture glides and resizes to its new place (GSAP Flip)... */
+  move: 0.6,
+  ease: 'power2.inOut',
+  /** ...one after another, so the pictures cascade instead of jumping together. */
+  stagger: 0.035,
+  /** The new layout's text fades in as the pictures settle. */
+  in: 0.3,
+  inDelay: 0.42,
+  inStagger: 0.02,
+} as const;
+
+/**
+ * When the page has to move for the visitor (a form field that needs attention),
+ * it slides there instead of jumping: slow, easing in and out like a breath.
+ * `glideTo` (SmoothScrollProvider) reads these.
+ */
+export const GLIDE = {
+  /** Where the target lands: this share of the free space above it (0.5 is the middle). */
+  place: 0.38,
+  /** A target already this far inside the screen's edges (a share of the height) stays put. */
+  margin: 0.14,
+  /** Seconds. Even a short hop is slow; a long one is capped. `distance` is in px. */
+  duration: (distance: number) => Math.min(1.9, 0.9 + distance / 1700),
+  /**
+   * Quart in and out (the "expo-ish" curve big portfolio sites use for page moves):
+   * it sets off slowly, rushes through the middle at about four times the average
+   * speed, then takes a long soft landing. Sine was too even and felt flat.
+   */
+  ease: (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2),
+} as const;
+
+/**
+ * The contact form's Send button keeps its size and changes what is inside it (the
+ * morph itself is CSS, `ContactForm.module.css`). A delivered message stays on the
+ * button until the form is edited; this is how long (ms) a failure stays on it before
+ * the button can be pressed again.
+ */
+export const SEND = {
+  failedHold: 2800,
+} as const;
+
+/**
+ * Copying the email address (components/EmailLink): the address gives way to
+ * "Copied to clipboard" and, after this long (ms, counted from the click and
+ * including the 0.4s morph in), comes back, over another 0.4s. The morph is CSS.
+ * The note is fully on show for about 1.4s: long enough to read three words, short
+ * enough not to linger (it was 2.8s with a 0.7s morph until the owner asked for
+ * both shorter, 2026-12-04).
+ */
+export const COPY = {
+  hold: 1800,
+} as const;
+
+/**
  * Magnetic hover strength: the share of the pointer's distance from the
- * element's centre that the element moves. Only two levels, on purpose.
+ * element's centre that the element moves. Three levels, on purpose.
  */
 export const MAGNET = {
   /** The one primary call to action. */
   strong: 0.5,
   /** Text links and small controls. */
   soft: 0.3,
+  /**
+   * The links in the contact details (email, intro call, socials): a lean you
+   * notice only when you look for it. Also small enough (at most about 15px at the
+   * end of the email address) to stay inside the room their reveal mask leaves.
+   */
+  gentle: 0.2,
 } as const;

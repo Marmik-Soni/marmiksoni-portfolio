@@ -1,28 +1,181 @@
-/* The About page: a big title, the About text with the portrait, then the
-   achievements. Sections are told apart by space alone (--section-gap above a
-   section, --block-gap inside one). Sizes come from the --p curve. */
-.main {
-  padding-top: var(--m);
-  padding-bottom: calc(var(--m) * 2);
-}
+/* The About page: a two-line title, a hairline with a round mark, the text on the
+   left of a tall portrait, then the achievements on a band (components/
+   Achievements). Sizes come from the --p curve.
 
-.top {
+   Where things sit (docs/FRAME_PLAN.md, "/about"): measured on a reference About
+   page at 1064, 1440 and 1920px wide and fitted to `min + (max - min) * --p`,
+   the same way as the work and contact pages. --e (globals.css) is the distance
+   from the screen edge to the text (the title, the paragraphs and the hairline's
+   ends are all on it), --c to the portrait's right side and the band's content,
+   --photo-l to the portrait's left side. The page stacks at 768px and below; on
+   phones --e and --c are the page padding. */
+.main {
+  --photo-l: calc(195.7px + 684.5px * var(--p));
+  /* The room between the text and the portrait. */
+  --text-gap: calc(8.1px + 90.8px * var(--p));
+  /* The body size, as on the contact page's details. */
+  --bf: max(16px, calc(14.19px + 6.25px * var(--p)));
+  /* The round mark: 173px at 1440 (0.12 of the width in the reference), never
+     smaller than 120px. */
+  --ball: max(120px, calc(105.2px + 135.3px * var(--p)));
+  /* Baseline of the title to the hairline, and hairline to the portrait's top. */
+  --rule-gap: max(
+    min(calc(100.4px + 74.9px * var(--p)), calc(61.6px + 210px * var(--p))),
+    calc(var(--ball) * 0.5 + 24px)
+  );
+  --story-top: min(calc(107.9px + 65.3px * var(--p)), calc(69.7px + 196px * var(--p)));
+  /* 1 when the page is stacked (read by the spaces below). */
+  --stack: 0;
+
   display: flex;
   flex-direction: column;
-  gap: var(--block-gap);
+  /* The title's capitals start --page-title-top down the page, as on the work
+     and contact pages, so take off the bar above. */
+  padding-top: calc(var(--page-title-top) - var(--bar-h));
 }
 
+/* The title is every page's (`.page-title`, globals.css); this is only its width. */
 .title {
-  --L: calc(var(--lh) + 0.08);
-  font-size: var(--work-title);
-  font-weight: var(--wght);
-  letter-spacing: var(--track);
-  margin-left: -0.05em;
-  /* The title is trimmed to its baseline; keep its descenders clear. */
-  padding-bottom: calc(var(--work-title) * var(--font-desc));
+  max-width: 13em;
+  text-wrap: balance;
 }
 
-/* The achievements follow with the usual space above a section. */
-.achievements {
-  margin-top: var(--section-gap);
+/* ── The hairline and the mark ─────────────────────────────── */
+/* It runs from the text edge to the same distance from the right. The line is a
+   pseudo-element so it can be drawn in without scaling the mark. */
+.rule {
+  position: relative;
+  height: 1px;
+  margin: var(--rule-gap) calc(var(--e) - var(--px)) 0;
+}
+
+.rule::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--rule);
+  transform-origin: left center;
+  animation: draw 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) 0.5s backwards;
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Centred on the line, half its width in from the right end (a fifth of it on
+   phones). `.rule .ball` so it wins over Picture's own box. The mark is a
+   Picture, so it rises in like the other pictures; it has no transform of its
+   own for that to fight. */
+.rule .ball {
+  position: absolute;
+  top: calc(var(--ball) / -2 + 0.5px);
+  right: calc(var(--ball) * (0.5 - 0.3 * var(--stack)));
+  display: grid;
+  place-items: center;
+  width: var(--ball);
+  height: var(--ball);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+.ballIcon {
+  width: calc(var(--ball) * 0.3);
+  height: calc(var(--ball) * 0.3);
+}
+
+/* ── The text and the portrait ─────────────────────────────── */
+/* Five columns: the room left of the text, the text, the room between, the
+   portrait, the room to its right. The portrait's top edge is the line the
+   text's first capitals sit on. */
+.story {
+  display: grid;
+  grid-template-columns:
+    calc(var(--e) - var(--px)) calc(var(--photo-l) - var(--e) - var(--text-gap))
+    var(--text-gap) minmax(0, 1fr) calc(var(--c) - var(--px));
+  margin-top: var(--story-top);
+}
+
+.text {
+  grid-column: 2;
+  position: relative;
+  /* The paragraphs are trimmed to their capitals and baselines (.trim), so they
+     are spaced with gap, never margins. */
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--bf) * 2.1);
+  align-self: start;
+  font-size: var(--bf);
+}
+
+.para {
+  --L: 1.66;
+  text-wrap: pretty;
+}
+
+/* The closing line, in the lighter grey. */
+.aside {
+  color: var(--soft);
+}
+
+/* A small arrow to the left of the first line, centred on its capitals. */
+.arrow {
+  position: absolute;
+  top: calc(var(--bf) * 0.36 - var(--bf) * 0.575);
+  left: calc(var(--c) - var(--e));
+  width: calc(var(--bf) * 1.15);
+  height: calc(var(--bf) * 1.15);
+  color: var(--ink);
+  animation: arrow-in 0.9s ease-out 0.6s backwards;
+}
+
+@keyframes arrow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The portrait is 20:27, the reference's; the frame crops the square photo, with
+   the person a little right of centre in it. */
+.photo {
+  grid-column: 4;
+  aspect-ratio: 20 / 27;
+}
+
+.image {
+  object-fit: cover;
+  object-position: 75% 50%;
+}
+
+/* ── Smaller screens ───────────────────────────────────────── */
+/* Phones and small tablets: the text, then the portrait. The text keeps its
+   indent and the portrait its margin, as on the reference at 768px. */
+@media (max-width: 768px) {
+  .main {
+    --stack: 1;
+  }
+
+  .story {
+    grid-template-columns: calc(var(--e) - var(--px)) minmax(0, 1fr) calc(var(--e) - var(--px));
+    row-gap: var(--block-gap);
+  }
+
+  .text {
+    grid-column: 2;
+  }
+
+  .photo {
+    grid-column: 1 / -1;
+    margin-inline: calc(var(--c) - var(--px));
+    aspect-ratio: 4 / 5;
+  }
+
+  /* The arrow sits above the text, in line with it. */
+  .arrow {
+    position: static;
+    margin-bottom: calc(var(--bf) * 0.2);
+    margin-left: -0.15em;
+  }
 }

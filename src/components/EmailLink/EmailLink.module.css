@@ -1,0 +1,65 @@
+/* The address and "Copied to clipboard" trade places, like the Send button's
+   words: one ease in and out, quick (0.4s; it was 0.7s until the owner asked for
+   it quicker, 2026-12-04). The box (`.swap`) changes width
+   from one text's width to the other's (the link's underline is as wide as it, so
+   it follows), and the two texts cross: one drifts up a little and fades while
+   the other comes in from below. The address stays in the flow, so before any
+   script runs the link is exactly as wide as the address; the note is out of the
+   flow and takes no room. */
+.swap {
+  --dur: 0.4s;
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  transition: width var(--dur) var(--ease);
+}
+
+.word {
+  display: inline-block;
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+/* The one on show: it waits a moment for the other to start leaving, so the two
+   overlap a little instead of both being faint at once. At rest it has no
+   transform at all. */
+.word[data-show='true'] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.09s;
+}
+
+.word[data-show='false'] {
+  opacity: 0;
+}
+
+/* The address leaves upward and returns from above; the note comes from below. */
+.email[data-show='false'] {
+  transform: translateY(-0.22em);
+}
+
+.note {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Out of sight must also be out of reach: not selectable, not clickable. */
+  user-select: none;
+  pointer-events: none;
+}
+
+.note[data-show='false'] {
+  transform: translateY(0.22em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap,
+  .word {
+    transition: none;
+  }
+
+  .word[data-show='true'] {
+    transition-delay: 0s;
+  }
+}

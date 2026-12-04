@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { Footer } from '@/components/Footer/Footer';
 import { Reveal } from '@/components/Reveal/Reveal';
-import { WorkGrid } from '@/components/WorkGrid/WorkGrid';
-import { projects } from '@/content/projects';
+import { WorkIndex } from '@/components/WorkIndex/WorkIndex';
 import styles from './work.module.css';
 
 export const metadata: Metadata = {
@@ -15,12 +14,13 @@ export default function WorkPage() {
     <>
       <main id="top" className={styles.main}>
         <Reveal when="load">
-          <h1 className={`${styles.title} trim`} data-reveal="">
-            Work<sup className={styles.count}>({String(projects.length).padStart(2, '0')})</sup>
+          <h1 className="page-title trim" data-reveal="">
+            Creating next level <br />
+            digital products
           </h1>
         </Reveal>
 
-        <WorkGrid />
+        <WorkIndex />
       </main>
 
       <Footer />

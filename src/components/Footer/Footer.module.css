@@ -1,6 +1,6 @@
 /* Frame 4: the contact section is exactly one screen tall, so when the page is
    scrolled to the end nothing from the section above shows. The call to action
-   is centred in the space above the links row, which sits on the same margin
+   is centred in the space above the bottom row, which sits on the same margin
    (--edge) as the bottom of the hero. All sizing comes from the --p curve; the
    media query below only changes the layout (AGENTS.md §5). */
 .footer {
@@ -10,8 +10,20 @@
   padding-top: calc(var(--m) * 2);
 }
 
+/* The contact page: only the bottom row, no call to action (the page itself is it). */
 .footerCompact {
   padding-top: calc(32px + (64px - 32px) * var(--p));
+}
+
+/* Where the page is stacked (below 768px) the form and the details sit on the
+   headline's left edge (`--e`, indented from the page padding between about 560px
+   and 768px; the same as the padding on a phone). The footer joins them, so the
+   page has one left edge and the line above Copyright starts where the form's lines
+   do. The right edge stays on the page padding, as the form's does. */
+@media (max-width: 767px) {
+  .footerCompact {
+    padding-left: calc(var(--e) - var(--px));
+  }
 }
 
 /* ── Call to action ────────────────────────────────────────── */
@@ -45,24 +57,58 @@
 }
 
 /* ── Bottom row ────────────────────────────────────────────── */
+/* Small grey label over a value, in groups (the format of a reference footer;
+   the words are ours): copyright and local time at the left, socials at the right,
+   all sitting on the bottom margin. On a phone the socials come first, then a line,
+   then the other two side by side, one at each edge. */
 .bottom {
+  --space: calc(28px + (48px - 28px) * var(--p));
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: calc(16px + (32px - 16px) * var(--p));
-  color: var(--soft);
-  /* The same size as the navbar text. */
+  align-items: flex-end;
+  gap: var(--space);
+  /* The values are the same size as the navbar text. */
   font-size: calc(17px + (20px - 17px) * var(--p));
   /* Puts the descenders of this row (the lowest ink) on the margin. The line's
      own spacing puts the baseline (line-height 1.5 - 1) / 2 em above its box. */
   padding-bottom: calc(var(--edge) - 0.25em);
 }
 
+.meta {
+  display: flex;
+  column-gap: calc(32px + (66px - 32px) * var(--p));
+  margin: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10px + (24px - 10px) * var(--p));
+}
+
+.label {
+  color: var(--soft);
+  font-size: max(11px, calc(9.6px + 4.2px * var(--p)));
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* The line height is set, and kept as a minimum, so the local time (empty until
+   the browser fills it in) does not push the row when it appears. */
+.value {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
 .socials {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(24px + (48px - 24px) * var(--p));
+  column-gap: calc(20px + (41px - 20px) * var(--p));
+  padding: 0;
   list-style: none;
 }
 
@@ -77,12 +123,104 @@
 
 .link:hover,
 .link:focus-visible {
-  color: var(--ink);
+  color: var(--soft);
 }
 
+/* What sits at the right of the row: the socials, and on the contact page's stacked
+   layout "Reach me" beside them. On a wide screen it takes no box of its own, so the
+   socials are one of the row's items, as ever. */
+.connect {
+  display: contents;
+}
+
+/* "Reach me" is beside the form on a wide contact page; only the stacked one shows it
+   here (see the end). Its links are one under the other. */
+.reach {
+  display: none;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+
+/* Phones and small tablets: the socials on top, a line, then the other two groups
+   at either edge. */
 @media (max-width: 768px) {
   .bottom {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .connect {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space);
+  }
+
+  .meta {
+    justify-content: space-between;
+  }
+
+  .meta:not(:only-child) {
+    padding-top: var(--space);
+    border-top: 1px solid var(--rule);
+  }
+}
+
+/* The contact page, stacked (below 768px, where its details column is gone): two
+   rows of two groups in two shared columns, so what is above lines up with what is
+   below. Row one is "Reach me" and "Socials", each with its links one under the
+   other (the owner's idea, replacing a lone "Reach me" with the socials far below
+   it); then a line; row two is Copyright and Local time. The second column is as
+   wide as the wider of its two groups and its groups start on one edge. The line is
+   drawn by the row-two groups themselves, with no gap between them, so it is whole. */
+@media (max-width: 767px) {
+  .footerCompact .bottom {
+    display: grid;
+    /* The first column never gets narrower than the email address; on the narrowest
+       phone the second gives way instead (the time breaks onto two lines). */
+    grid-template-columns: minmax(min-content, 1fr) minmax(min-content, auto);
+    align-items: start;
+    /* No gap of the grid's own: the space between the columns is the second
+       column's padding (so the line runs through it) and the space between the rows
+       is the line's margin and padding. */
+    gap: 0;
+  }
+
+  .footerCompact .meta,
+  .footerCompact .connect {
+    display: contents;
+  }
+
+  .footerCompact .reach {
+    display: flex;
+  }
+
+  .footerCompact .socials {
     flex-direction: column;
-    text-align: center;
+  }
+
+  .footerCompact .first {
+    grid-column: 1;
+  }
+
+  .footerCompact .second {
+    grid-column: 2;
+    padding-left: var(--space);
+  }
+
+  .footerCompact .connect .group {
+    grid-row: 1;
+  }
+
+  .footerCompact .meta .group {
+    grid-row: 2;
+    margin-top: var(--space);
+    padding-top: var(--space);
+    border-top: 1px solid var(--rule);
   }
 }

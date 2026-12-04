@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { submitContact } from '@/app/contact/actions';
 import pill from '@/components/PillButton/pill.module.css';
+import { glideTo } from '@/components/providers/SmoothScrollProvider';
 import { Reveal } from '@/components/Reveal/Reveal';
 import { contactCopy as copy } from '@/content/contactCopy';
 import { site } from '@/content/site';
@@ -25,43 +26,117 @@ import {
   validateContact,
   type ContactErrors,
   type ContactField,
+  type ContactState,
   type ContactValues,
 } from '@/lib/contact';
-import { MAGNET } from '@/lib/motion';
+import { MAGNET, SEND } from '@/lib/motion';
 import styles from './ContactForm.module.css';
 
+/** What the Send button is doing: what it shows changes for each, never its size. */
+type SendPhase = 'idle' | 'sending' | 'sent' | 'failed';
+
+/** One state of the button: laid over the others and faded in only while it is the one. */
+function SendLayer({ on, icon, children }: { on: boolean; icon?: ReactNode; children: ReactNode }) {
+  return (
+    <span className={styles.layer} data-on={on} aria-hidden={!on}>
+      {icon}
+      {/* A new key (the words changing in place) fades the new ones in. */}
+      <span key={String(children)} className={styles.word}>
+        {children}
+      </span>
+    </span>
+  );
+}
+
+function Spinner() {
+  return (
+    <svg
+      className={`${styles.icon} ${styles.spinner}`}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="9" />
+    </svg>
+  );
+}
+
+function Tick() {
+  return (
+    <svg
+      className={`${styles.icon} ${styles.draw}`}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M6.5 12.5l3.5 3.5 7.5-8.5" pathLength="1" />
+    </svg>
+  );
+}
+
+function Cross() {
+  return (
+    <svg
+      className={`${styles.icon} ${styles.draw}`}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M7.5 7.5l9 9M16.5 7.5l-9 9" pathLength="1" />
+    </svg>
+  );
+}
+
+/** One question under a line. `closing` marks the last row, which has the Send button below it. */
 function Row({
   number,
-  invalid,
+  closing,
   children,
 }: {
   number: string;
-  invalid?: boolean;
+  closing?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className={styles.row} data-invalid={invalid || undefined}>
-      <span className={styles.number} aria-hidden="true">
+    <div className={closing ? `${styles.row} ${styles.rowLast}` : styles.row} data-row="">
+      <span className={`${styles.number} trim sans`} aria-hidden="true">
         {number}
       </span>
-      <div>{children}</div>
+      <div className={styles.body}>{children}</div>
     </div>
   );
 }
 
 /** The question above an answer. Static text only: the reveal splits it. */
-function Question({ htmlFor, children }: { htmlFor: string; children: string }) {
+function Question({
+  htmlFor,
+  optional,
+  children,
+}: {
+  htmlFor: string;
+  /** For a question that can be skipped: says so, instead of the required star. */
+  optional?: string;
+  children: string;
+}) {
   return (
-    <label htmlFor={htmlFor} className={styles.question} data-reveal="">
+    <label htmlFor={htmlFor} className={`${styles.question} trim`} data-reveal="">
       {children}
-      <span aria-hidden="true"> *</span>
+      {optional ? (
+        <>
+          {' '}
+          <span className={styles.optional}>{optional}</span>
+        </>
+      ) : (
+        <span aria-hidden="true"> *</span>
+      )}
     </label>
   );
 }
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
-    <p id={id} className={styles.error}>
+    <p id={id} className={`${styles.error} trim sans`}>
       {message}
     </p>
   ) : null;
@@ -73,42 +148,51 @@ function mailtoFor(values: ContactValues) {
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 }
 
-function Sent({ name }: { name: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Move focus (and screen readers) to the confirmation that replaced the form.
-  useEffect(() => ref.current?.focus(), []);
-
-  return (
-    <div ref={ref} className={styles.sent} tabIndex={-1} role="status">
-      <Reveal when="load">
-        <h2 className={styles.sentHeading} data-reveal="">
-          {copy.sent.heading}
-        </h2>
-        <p className={styles.sentText} data-reveal="">
-          {copy.sent.body(name)}
-        </p>
-      </Reveal>
-    </div>
-  );
-}
-
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(submitContact, INITIAL_CONTACT_STATE);
   const [clientErrors, setClientErrors] = useState<ContactErrors | null>(null);
+  // The last failed result whose time on the button is over. A result that came with
+  // the page itself (a send without JavaScript) starts out over, so it shows at once.
+  const [shown, setShown] = useState<ContactState>(state);
+  // The delivered result the visitor has since started editing after, which gives the
+  // button back to them.
+  const [edited, setEdited] = useState<ContactState | null>(null);
   const sendRef = useMagnetic(MAGNET.strong);
   // `pending` only updates on the next render, so a fast double submit could
   // send the same message twice. This lock closes immediately.
   const sending = useRef(false);
 
+  const problem = !pending && (state.status === 'failed' || state.status === 'unavailable');
+  // The form stays as it is after a send: only the button says it was delivered, and
+  // it keeps saying so (and cannot be pressed, so nothing goes out twice) until
+  // something in the form is changed.
+  const delivered = !pending && state.status === 'sent' && edited !== state;
+
   useEffect(() => {
     if (!pending) sending.current = false;
   }, [pending]);
 
-  if (state.status === 'sent') return <Sent name={state.values.name} />;
+  // A failure stays on the button for a moment (the cross) before it can be pressed
+  // again.
+  useEffect(() => {
+    if (!problem) return;
+    const timer = window.setTimeout(() => setShown(state), SEND.failedHold);
+    return () => window.clearTimeout(timer);
+  }, [problem, state]);
+
+  const failedShowing = problem && shown !== state;
+  const phase: SendPhase = pending
+    ? 'sending'
+    : delivered
+      ? 'sent'
+      : failedShowing
+        ? 'failed'
+        : 'idle';
+
+  // What the button says at rest: after a failed try, the invitation to press it again.
+  const restLabel = problem ? copy.retry : copy.send;
 
   const errors: ContactErrors = clientErrors ?? state.errors ?? {};
-  const problem = !pending && (state.status === 'failed' || state.status === 'unavailable');
 
   const check = (form: HTMLFormElement) => validateContact(readContactForm(new FormData(form)));
 
@@ -116,7 +200,8 @@ export function ContactForm() {
   // React clearing the fields afterwards. Without it, `action` still works.
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending || sending.current) return;
+    // Also while a result is still on the button, so it cannot be sent twice.
+    if (pending || sending.current || phase !== 'idle') return;
 
     const form = event.currentTarget;
     const found = check(form);
@@ -124,7 +209,13 @@ export function ContactForm() {
     setClientErrors(first ? found : null);
 
     if (first) {
-      (form.elements.namedItem(first) as HTMLElement).focus();
+      // Slide to the row of the first answer that is missing, then put the cursor
+      // in it. Focusing first would make the browser jump there; focusing on
+      // arrival also keeps a phone's keyboard from opening mid-slide.
+      const field = form.elements.namedItem(first) as HTMLElement;
+      glideTo(field.closest<HTMLElement>('[data-row]') ?? field, () =>
+        field.focus({ preventScroll: true })
+      );
       return;
     }
 
@@ -133,8 +224,10 @@ export function ContactForm() {
     startTransition(() => formAction(data));
   };
 
-  // Once a message has been shown, clear it as soon as the field is fixed.
+  // Changing anything after a delivery makes the button a Send button again. And once
+  // an error has been shown, clear it as soon as the field is fixed.
   const handleInput = (event: FormEvent<HTMLFormElement>) => {
+    if (delivered) setEdited(state);
     const field = (event.target as HTMLInputElement).name as ContactField;
     if (!errors[field]) return;
     setClientErrors({ ...errors, [field]: check(event.currentTarget)[field] });
@@ -147,14 +240,20 @@ export function ContactForm() {
 
   return (
     <Reveal when="load">
-      <form action={formAction} onSubmit={handleSubmit} onInput={handleInput} noValidate>
-        <Row number="01" invalid={Boolean(errors.name)}>
+      <form
+        action={formAction}
+        onSubmit={handleSubmit}
+        onInput={handleInput}
+        noValidate
+        className={styles.form}
+      >
+        <Row number="01">
           <Question htmlFor="name">{copy.fields.name.question}</Question>
           <input
             id="name"
             name="name"
             type="text"
-            className={styles.input}
+            className={`${styles.input} trim`}
             placeholder={copy.fields.name.placeholder}
             autoComplete="name"
             required
@@ -165,13 +264,13 @@ export function ContactForm() {
           <FieldError id="name-error" message={errors.name} />
         </Row>
 
-        <Row number="02" invalid={Boolean(errors.email)}>
+        <Row number="02">
           <Question htmlFor="email">{copy.fields.email.question}</Question>
           <input
             id="email"
             name="email"
             type="email"
-            className={styles.input}
+            className={`${styles.input} trim`}
             placeholder={copy.fields.email.placeholder}
             autoComplete="email"
             required
@@ -182,16 +281,15 @@ export function ContactForm() {
           <FieldError id="email-error" message={errors.email} />
         </Row>
 
-        <Row number="03" invalid={Boolean(errors.organization)}>
-          <label htmlFor="organization" className={styles.question} data-reveal="">
-            {copy.fields.organization.question}{' '}
-            <span className={styles.optional}>{copy.fields.organization.optional}</span>
-          </label>
+        <Row number="03">
+          <Question htmlFor="organization" optional={copy.fields.organization.optional}>
+            {copy.fields.organization.question}
+          </Question>
           <input
             id="organization"
             name="organization"
             type="text"
-            className={styles.input}
+            className={`${styles.input} trim`}
             placeholder={copy.fields.organization.placeholder}
             autoComplete="organization"
             maxLength={LIMITS.organization}
@@ -201,16 +299,15 @@ export function ContactForm() {
           <FieldError id="organization-error" message={errors.organization} />
         </Row>
 
-        <Row number="04" invalid={Boolean(errors.services)}>
-          <label htmlFor="services" className={styles.question} data-reveal="">
-            {copy.fields.services.question}{' '}
-            <span className={styles.optional}>{copy.fields.services.optional}</span>
-          </label>
+        <Row number="04">
+          <Question htmlFor="services" optional={copy.fields.services.optional}>
+            {copy.fields.services.question}
+          </Question>
           <input
             id="services"
             name="services"
             type="text"
-            className={styles.input}
+            className={`${styles.input} trim`}
             placeholder={copy.fields.services.placeholder}
             autoComplete="off"
             maxLength={LIMITS.services}
@@ -220,14 +317,14 @@ export function ContactForm() {
           <FieldError id="services-error" message={errors.services} />
         </Row>
 
-        <Row number="05" invalid={Boolean(errors.message)}>
+        <Row number="05" closing>
           <Question htmlFor="message">{copy.fields.message.question}</Question>
           <textarea
             id="message"
             name="message"
-            className={`${styles.input} ${styles.textarea}`}
+            className={`${styles.input} ${styles.textarea} trim`}
             placeholder={copy.fields.message.placeholder}
-            rows={3}
+            rows={1}
             required
             maxLength={LIMITS.message}
             defaultValue={state.values.message}
@@ -245,26 +342,56 @@ export function ContactForm() {
           </label>
         </div>
 
-        {problem && (
-          <div className={styles.notice} role="alert">
-            <p>{state.status === 'unavailable' ? copy.notices.unavailable : copy.notices.failed}</p>
-            <a href={mailtoFor(state.values)} className={styles.noticeLink}>
-              {copy.notices.emailLink}
-            </a>
-          </div>
-        )}
-
+        {/* The note on the answers' edge, the button on the form's right edge. The
+            button is the site's pill and never changes size: what is inside changes
+            (a spinner while it works, then a tick or a cross), each state a layer
+            over the same place. The hidden `ghost` copy of "Send message" is the only
+            thing in the flow, so it also keeps the width. It is aria-disabled, not
+            disabled, so keyboard focus stays on it. */}
         <div className={styles.send}>
+          <p className={styles.hint}>{copy.requiredNote}</p>
           <button
             ref={sendRef}
             type="submit"
             className={`${pill.pill} ${styles.sendButton}`}
-            aria-disabled={pending}
+            data-phase={phase}
+            aria-disabled={phase !== 'idle'}
           >
-            {pending ? copy.sending : copy.send}
+            <span className={styles.ghost} aria-hidden="true">
+              {copy.send}
+            </span>
+            <SendLayer on={phase === 'idle'}>{restLabel}</SendLayer>
+            <SendLayer on={phase === 'sending'} icon={<Spinner />}>
+              {copy.sending}
+            </SendLayer>
+            <SendLayer on={phase === 'sent'} icon={<Tick />}>
+              {copy.delivered}
+            </SendLayer>
+            <SendLayer on={phase === 'failed'} icon={<Cross />}>
+              {copy.notDelivered}
+            </SendLayer>
           </button>
         </div>
-        <p className={styles.hint}>{copy.requiredNote}</p>
+        <span className="sr-only" role="status">
+          {phase === 'sending'
+            ? copy.sending
+            : phase === 'sent'
+              ? `${copy.sent.heading} ${copy.sent.body(state.values.name)}`
+              : ''}
+        </span>
+
+        {problem && (
+          <div className={styles.after}>
+            <div className={styles.notice} role="alert">
+              <p>
+                {state.status === 'unavailable' ? copy.notices.unavailable : copy.notices.failed}
+              </p>
+              <a href={mailtoFor(state.values)} className={styles.noticeLink}>
+                {copy.notices.emailLink}
+              </a>
+            </div>
+          </div>
+        )}
       </form>
     </Reveal>
   );

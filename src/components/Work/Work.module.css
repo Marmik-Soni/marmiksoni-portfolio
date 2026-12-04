@@ -1,6 +1,8 @@
 /* Work: the projects, one after another, in normal scroll (nothing pins or
-   steps). Each is a title on the left with a short description and two small
-   buttons on the right, then one wide photo. */
+   steps). Each is one wide photo on the left (the first eight of twelve columns) and
+   a text column at its right: the title at the top, level with the photo's top edge,
+   then the short description and two small buttons at the bottom, level with the
+   photo's bottom. */
 .work {
   margin-top: var(--section-gap);
 }
@@ -20,7 +22,8 @@
 }
 
 .frame {
-  /* Space between the title block and the photo. */
+  /* The least space between the title and the description (at the text column's two
+     ends), and between the text and the photo when they stack on a phone. */
   --stack: calc(20px + (40px - 20px) * var(--p));
 
   /* The link below covers the whole project. */
@@ -29,37 +32,57 @@
   flex-direction: column;
 }
 
-/* ── Title and details ─────────────────────────────────────── */
-/* One top line: the title and the description both start on their capitals (each
-   is trimmed, like the Process rows), and the buttons follow the description in
-   the same column. Whichever is taller (a one-line title, or the description and
-   buttons) sets the height of the header. */
-.header {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
-  align-items: start;
-  margin-bottom: var(--stack);
-}
+/* ── Title ─────────────────────────────────────────────────── */
+/* The title is trimmed to its capitals and baseline (.trim), with a descender's room
+   under it so the "j" in Project stays clear. It is the top of the text column, so its
+   capitals sit on the photo's top edge. */
 
+/* A step below the other project titles (--work-title, which the case study's next
+   project and the 404 still use): the owner found the first size too big for this
+   layout (2026-12-04), then a step smaller again (0.75 to 0.7) when the layout still
+   looked top-heavy. 77px at 1440px wide, 29px on a phone. */
 .title {
   --L: calc(var(--lh) + 0.08);
-  grid-column: 1 / 9;
-  font-size: var(--work-title);
+  font-size: calc(var(--work-title) * 0.7);
   font-weight: var(--wght);
   letter-spacing: var(--track);
   margin-left: -0.05em;
   /* Trimmed to its baseline: keep descenders (the "j" in Project) clear. */
   padding-bottom: calc(1em * var(--font-desc));
-  /* A long name wraps onto a second line instead of running into the details. */
   text-wrap: balance;
 }
 
-/* The last four columns: the description, then the buttons under it, all on one
-   left edge. Spaced with gap, never margins (trimmed blocks, see .trim in
-   globals.css). */
+/* ── Photo and text column ─────────────────────────────────── */
+/* The 12-column grid: the photo in the first eight columns, the text in the last four.
+   The text column is as tall as the photo (stretch): the title hangs from the photo's
+   top edge and the description and buttons rest on its bottom edge, so the column has
+   the photo's height instead of a void under a short block of text (the owner found
+   the title-over-photo layouts unbalanced twice, 2026-12-04, and chose this one from
+   four sketches). The markup has the text first (the heading before the picture); the
+   grid puts the photo first. */
+.body {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: stretch;
+}
+
+/* The title at the top, the description and buttons at the bottom, on one left edge.
+   Spaced with `gap` (the least space between them on a short photo), never margins
+   (trimmed blocks, see .trim in globals.css). The left padding is one more gutter
+   between the photo and the text. */
 .aside {
   grid-column: 9 / -1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--stack);
+  padding-left: var(--gap);
+}
+
+.details {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -68,6 +91,7 @@
 
 .tagline {
   --L: 1.4;
+  max-width: 26em;
   font-size: calc(15px + (20px - 15px) * var(--p));
   text-wrap: pretty;
 }
@@ -85,50 +109,17 @@
   gap: calc(6px + (10px - 6px) * var(--p));
 }
 
-/* Small, tinted pills: the quiet cousins of the shared pill button. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  padding: 0.6em 1.1em;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--ink) 9%, transparent);
-  color: inherit;
-  font-family: var(--font-2);
-  font-size: calc(13px + (16px - 13px) * var(--p));
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-}
-
-/* Only with a real pointer, so the fill can't stick after a tap on touch. */
-@media (hover: hover) {
-  .chip:hover {
-    background-color: var(--ink);
-    color: var(--canvas);
-  }
-}
-
-.chip:focus-visible {
-  background-color: var(--ink);
-  color: var(--canvas);
-  /* Keep the pill shape; the global a:focus-visible rule squares it off. */
-  border-radius: 999px;
-}
-
-.arrow {
-  width: 0.85em;
-  height: 0.85em;
-  flex: none;
-}
+/* The buttons are chips (components/Chip): small tinted pills, the quiet cousins of
+   the shared pill button. */
 
 /* ── Photo ─────────────────────────────────────────────────── */
-/* Wide on screens (5:2); on phones it is 3:2, still landscape (below). */
+/* One wide photo, the two pictures of the reference taken as one: 16:10 (the
+   reference's pair measures 518 by 325), the first eight columns. 3:2 on phones, the
+   shape of the pictures themselves (below). */
 .photo {
-  aspect-ratio: 5 / 2;
+  grid-column: 1 / 9;
+  grid-row: 1;
+  aspect-ratio: 16 / 10;
 }
 
 /* ── "See more" ────────────────────────────────────────────── */
@@ -191,24 +182,29 @@
 }
 
 /* ── Phones ────────────────────────────────────────────────── */
-/* Title, then the description and the buttons, then the photo. */
+/* Title, then the description and the buttons, then the photo across the page. */
 @media (max-width: 768px) {
-  .header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--stack);
-    margin-bottom: 0;
-  }
-
-  /* The gap above the description is already the title's baseline to its capitals. */
   .title {
     padding-bottom: 0;
   }
 
-  /* Still landscape, the shape of the pictures themselves (3:2): a tall crop
-     threw most of each picture away. */
+  .body {
+    display: flex;
+    flex-direction: column;
+    /* The photo has no width of its own: it must stretch across the page. */
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--stack);
+  }
+
+  /* One --stack from the title's baseline to the description's capitals, as on a
+     desktop's shortest photo. */
+  .aside {
+    justify-content: flex-start;
+    padding-left: 0;
+  }
+
   .photo {
     aspect-ratio: 3 / 2;
-    margin-top: var(--stack);
   }
 }

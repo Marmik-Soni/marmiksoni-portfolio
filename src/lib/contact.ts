@@ -87,6 +87,31 @@ export function validateContact({
   return errors;
 }
 
+/**
+ * What the visitor is greeted with in the confirmation: their first name, unless it
+ * looks like anything but a name (a link, an address, markup), in which case "there".
+ * Plain text, but the note comes from my own address, so nothing odd goes into it.
+ */
+export function firstNameOf(name: string): string {
+  const first = name.split(/\s+/)[0] ?? '';
+  return first && first.length <= 30 && !/[:/@\\<>\d]/.test(first) ? first : 'there';
+}
+
+/**
+ * A stricter test than the form's own, for the one address the server writes to on a
+ * visitor's word: a single plain address, nothing a mail service could read as
+ * several recipients or a display name.
+ */
+export function isPlainAddress(email: string): boolean {
+  return /^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(email);
+}
+
+/** The visitor's copy: fixed words, so their message is never repeated back. */
+export function composeConfirmation({ name }: ContactValues) {
+  const { subject, body } = contactCopy.emails.confirmation;
+  return { subject, text: body(firstNameOf(name)) };
+}
+
 export function composeEmail({ name, email, organization, services, message }: ContactValues) {
   return {
     // One line only: a subject must never contain line breaks.

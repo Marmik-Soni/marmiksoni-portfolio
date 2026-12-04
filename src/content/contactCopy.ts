@@ -26,8 +26,12 @@ export const contactCopy = {
   },
 
   requiredNote: '* Required',
+  /** The Send button's words: at rest, after a failed try, while working, and the two results. */
   send: 'Send message',
+  retry: 'Try again',
   sending: 'Sending…',
+  delivered: 'Delivered',
+  notDelivered: 'Couldn’t send',
 
   errors: {
     nameMissing: 'I’ll need a name to reply to.',
@@ -46,16 +50,37 @@ export const contactCopy = {
   },
 
   sent: {
-    heading: 'Message sent.',
-    body: (name: string) => `Thanks, ${name}. It’s on its way to me.`,
+    heading: 'Message delivered.',
+    body: (name: string) => `Thanks, ${name}. I’ll respond soon.`,
+  },
+
+  /**
+   * The note the visitor gets in their own inbox once their message has reached me.
+   * Fixed words only: it never repeats what they wrote, so the form can't be used to
+   * make this address send someone else's text.
+   */
+  emails: {
+    confirmation: {
+      subject: 'Got your message',
+      body: (firstName: string) =>
+        [
+          `Hi ${firstName},`,
+          '',
+          'Thanks for getting in touch. Your message has reached me and I’ll reply as soon as I can.',
+          '',
+          'There’s nothing more you need to do. If you think of something to add, just reply to this email.',
+          '',
+          'Marmik',
+        ].join('\n'),
+    },
   },
 
   /** The column beside the form. */
   details: {
     reach: 'Reach me',
-    elsewhere: 'Elsewhere',
-    now: 'Right now',
-    availability: 'Available for new opportunities.',
+    socials: 'Socials',
     time: 'My time',
+    /** Shown in place of the email address for a moment after it is copied. */
+    copied: 'Copied to clipboard',
   },
 } as const;

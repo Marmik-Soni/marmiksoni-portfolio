@@ -1,0 +1,17 @@
+import chip from './chip.module.css';
+
+/** The small up-and-right arrow of a chip that opens another site. */
+export function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" className={chip.arrow}>
+      <path
+        d="M4 12 12 4M5.5 4H12v6.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

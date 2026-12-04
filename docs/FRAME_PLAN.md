@@ -7,10 +7,10 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 
 | # | Frame | Rule |
 |---|---|---|
-| 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (1024px and up) the lede's last baseline is on the headline's last baseline. Under it (1023px and below) the lede's last line is one `--edge` above the screen edge, right-aligned. The two never overlap. |
+| 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede's last line is one `--edge` above the screen edge, right-aligned, two lines on a tablet and three on a narrow phone. The two never overlap. |
 | 2 | **About** | An opening paragraph in large type (the set-paragraph style, see "About and the set paragraph"), then a row with smaller text on the left and the portrait on the right. The text's first capitals meet the portrait's top edge. |
 | 3 | **Process** | An intro line, then five steps, text only (no photos). Each row is a small step label, a big title and the description, all starting on the same top line (each is trimmed to its capitals). See "Process" below. |
-| 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The links row's lowest ink is one `--edge` above the screen edge, the same margin as the hero. |
+| 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
 
 Between frames the page flows normally.
 
@@ -36,6 +36,65 @@ Page order on the home page: Hero (`#top`), About (`#about`), Process
 (`#process`), Work (`#work`), then the footer (the contact frame). The navbar links
 to the About page, the Work page and Let's talk (all routes, each with the
 page transition: see "Pages" below and docs/TEXT_REVEAL.md).
+
+### The footer's bottom row
+
+Redone on 2026-12-04 after a reference footer the owner shared (two screenshots, a
+wide one and a phone one; the format only, the words are ours). Small grey capitals
+over a value, in groups (`Footer.module.css`, `.bottom`):
+
+- **Desktop (769px and up)**: one row on the bottom margin. At the left, Copyright
+  (`© 2026 Marmik Soni`) and Local time (`LocalTime`, the contact page's clock),
+  `32px + 34px * --p` apart; at the right, Socials (LinkedIn, Bluesky, from
+  `site.socials`), `20px + 21px * --p` between links. The three groups share one
+  top and one bottom (measured: label tops equal and value bottoms equal at 1440,
+  1920, 769px). Labels are `max(11px, 9.6px + 4.2px * --p)`, uppercase, 0.05em,
+  `--soft`; values are the navbar's size (`17px + 3px * --p`), weight 500, `--ink`;
+  a link goes `--soft` on hover (it used to be the other way round: the whole row
+  was grey). The links keep their soft magnetic lean. The gap from label to value is
+  `10px + 14px * --p`.
+- **Phone and small tablet (768px and below)**: the socials come first, full width,
+  then a hairline (`--rule`, as in the reference), then Copyright at the left edge
+  and Local time at the right edge, each text left-aligned inside its group. Done
+  with `flex-direction: column-reverse`, so the markup stays in the desktop order.
+  The space above and below the line is one `--space` (`28px + 20px * --p`). Checked
+  at 768, 390 and 320px: no overflow, and the two lower groups are 32px apart at
+  320px.
+- **The contact page** has the same bottom row (Copyright, Local time, Socials),
+  with the same phone layout and line, but no headline or button (`<Footer
+  compact />`: the page itself is the call to action). It first had only Copyright;
+  the owner asked for the full row (2026-12-04), as on the reference's contact page.
+  The details column beside the form repeats the time and the socials (the reference
+  does the same); the owner chose to keep both (2026-12-04). **Stacked (below 768px)
+  the page has one left edge**: the form and the footer both sit on the headline's
+  edge (`--e`; `.footerCompact` has `padding-left: --e - --px`, as `.form` has a
+  margin), and the space from the form to the footer's first label equals the old
+  form-to-details gap (`.main` bottom padding `16px + 138px * --p`, which with the
+  footer's top padding of `32px + 32px * --p` makes the row gap of `48px + 170px *
+  --p`). The owner called the footer "awkward and out of place" at 700px, where it was
+  49px left of everything above it and the gap was double.
+- **Stacked, the details column moves into the footer** (owner's idea, 2026-12-04:
+  "move the reach me section horizontally next to the socials ... links stacked
+  vertically"). Below 768px `.aside` is `display: none`, and the compact footer gets a
+  "Reach me" group (the email address, `EmailLink`, and Intro Call, `MagneticLink`,
+  one under the other) that is hidden at every other width (`.reach`). `.bottom`
+  becomes a grid of two shared columns, `minmax(min-content, 1fr)` and `minmax(
+  min-content, auto)`, with `.meta` and `.connect` as `display: contents`: row one is
+  Reach me | Socials (its links also stacked), then the hairline, then Copyright |
+  Local time, so each pair lines up with the one above. The hairline is drawn by the
+  two row-two groups' `border-top` (no grid gap: the column space is the second
+  column's `padding-left: --space`), so it is one unbroken line from edge to edge.
+  The first column never goes narrower than the email address; at 320px the second
+  gives way and the time breaks onto two lines. From 768px up, nothing changed: the
+  details stay beside the form and the footer is as before. Checked at 700 (all edges
+  69px, line 69 to 680px), 390 and 320px (no overflow), 768, 1440, and the home page
+  footer, which is unchanged. The page has one Reach me at every width.
+- The local time is empty until the browser fills it in (the page is prerendered),
+  so `.value` has a minimum height of one line and the row does not jump when it
+  appears.
+- Labels' words live in `site.footerLabels` (`site.ts`). "Version" and "2022 ©
+  Edition" in the reference had no equivalent here, so the first group says
+  Copyright.
 
 ### About and the set paragraph
 
@@ -99,29 +158,57 @@ more room than the rows have between each other (`--step-gap`, 1.25 x
 ### Work (after Process, before the contact frame)
 
 One block per featured project (the first two in `src/content/projects.ts`),
-one after another in normal scroll: nothing pins, steps or snaps. Each is a
-header (the title on the left, a short description and two small buttons on the
-right, after the owner's "Korr" reference image: format only), then one wide photo
-(5:2 on larger screens, so about 2.5:1, and 3:2 on phones: still landscape, the shape of the pictures themselves). The gap between projects follows the `--p` curve, and
-the section keeps a `--m * 2` margin before the contact frame. The photo is
-cropped to that shape, so use wide images with the subject near the middle.
+one after another in normal scroll: nothing pins, steps or snaps. **Redone on
+2026-12-04** (the owner's proposal after a reference page with a text column at
+the left and its two pictures at the right, "consider the two photos as one"; then
+twice rejected as "not balanced" in its title-on-top forms; the owner picked this
+one from four sketches): **one wide photo at the left, across the first eight of
+the twelve columns, and a text column at its right, in the last four: the title at
+the top, its capitals level with the photo's top edge, and the description with the
+two buttons at the bottom, the buttons' bottom edge level with the photo's bottom
+edge**. Before it was a header (title at the left, description and buttons at the
+right) over a photo as wide as the page (5:2), then the title over a photo at the
+right with the text at its left. The photo is **16:10** (the reference's pair
+measures 518 by 325, 1.59:1) on screens, and 3:2 (the shape of the pictures
+themselves) on phones. The gap between projects follows the `--p` curve, and the
+section keeps a `--m * 2` margin before the contact frame. Use landscape images
+with the subject near the middle.
 
-- The header has one top line: the title and the description (`tagline` in
-  projects.ts, written to run two or three lines) both start on their capitals
-  (each is trimmed, like the Process rows; within 0.5px at 1920 and 1216px), and
-  the buttons ("Case study", and "Live site" when the project has a `liveUrl`)
-  follow the description in the same column, on its left edge. Whichever is taller
-  (a one-line title, or the description and buttons) sets the header's height; the
-  title has a descender's room under it (`padding-bottom`), so the photo is always
-  one `--stack` below the taller of the two. Year and role are no longer on the
-  home page (they are still on the case study).
+- **Title**: `--work-title * 0.7` (77px at 1440px wide, 103px at 1920px, 42px at 770px,
+  29px on a phone; 0.75 for the first version), trimmed to its capitals and baseline
+  with a descender's room under it. `--work-title` itself is unchanged: the case
+  study's next-project link and the 404 still use it at full size, so the home page's
+  version is a ratio of it in `Work.module.css`, not a new token. It is the first
+  thing in the text column, so a short title like "Project One" fits one line down to
+  about 770px and a longer one wraps (balanced) rather than overflowing.
+- **Body**: a 12-column grid (`.body`, `align-items: stretch`). The photo is columns 1
+  to 8 (`grid-row: 1`); the text column (`.aside`) is columns 9 to 12 with one more
+  gutter of left padding between it and the photo. The markup has the text first, then
+  the picture, so a screen reader reads the heading before the image and a phone
+  stacks title, text, photo with no reordering; the grid places the photo first on
+  wider screens. The column is as tall as the photo and `justify-content:
+  space-between` puts the title (its own `Reveal`) at the top and the description and
+  buttons (`.details`, a second `Reveal`) at the bottom; `gap: var(--stack)` is the least
+  space between them. The title is trimmed, so its capitals sit on the photo's top
+  edge, and the chips' bottom edge is the photo's bottom edge (measured at 770, 1006,
+  1440 and 1920px: equal; the photo stays 16:10 at all of them). The description
+  (`tagline` in projects.ts, written to run two or three lines, at most 26em wide) is
+  trimmed too. **Why the text is anchored at both ends**: with the text in one block
+  at the top, the column was 140px of text beside a 500px photo and a void under it
+  (the owner: "still" not balanced, 2026-12-04). If a title ever wraps to three lines
+  at 770px and the column outgrows the photo, the photo grows taller than 16:10
+  rather than the text overflowing; use short titles.
 - Tried and rejected: pinning the buttons to the title's baseline (title
   bottom-aligned) as in the Korr reference. That only works when the title is two
   lines tall; with a one-line title the description sat 40px or more above the
   title's capitals, and title, description and buttons read as unrelated.
-- The buttons are small tinted pills (`.chip` in Work.module.css), quieter than
-  the shared pill button; they fill with the ink colour on hover and focus. They
-  are links inside the revealed header (`RevealItem`, not split), and their holder
+- The buttons are tinted pills (`.chip` in Work.module.css), quieter than the shared
+  pill button; they fill with the ink colour on hover and focus. Made bigger at the
+  owner's request (2026-12-04): text `14.5px + 5.5px * --p` (17px and 43px tall at
+  1440px, was 14.5px and 35px), padding .65em 1.2em. In the narrow band just above the
+  stacking point (about 770px) the two pills no longer fit on one line in the 222px
+  column and sit one under the other; the column still ends at the photo's bottom. They
+  are links inside the revealed description block (`RevealItem`, not split), and their holder
   sits above the cover link (`z-index`) so they stay clickable.
 - The whole frame is also a link for the mouse (`/work/<slug>`): clicking the
   photo or the title opens the case study. That cover link repeats the "Case
@@ -129,11 +216,26 @@ cropped to that shape, so use wide images with the subject near the middle.
   real link for keyboard and screen readers. The cover is not inside the revealed
   text, because the text is rewritten while it animates.
 - Hover (mouse only): "See more" follows the pointer over the photo, the photo
-  pushes in slightly, and the title gets an underline (the title underline also
-  shows on keyboard focus). On touch or with reduced motion, "See more" sits in
-  the photo's corner all the time.
-- Phones: title, description and buttons (left-aligned), then the photo.
-- Under the last project, an "All work" pill (centred) opens the Work page.
+  pushes in slightly. The title does nothing on hover: the owner found the underline
+  that used to draw under it "super ugly" and had it removed (2026-12-04), here and
+  on the case study's next-project teaser, so `.project-underline` and `data-project`
+  are gone; don't bring either back. On touch or with reduced motion, "See more" sits
+  in the photo's corner all the time.
+- Tried and rejected on the same day: the title over a photo at the right with the
+  description at its left, first with the buttons at the top and then at the bottom
+  (the owner: not balanced, twice). The two other sketches they saw and did not
+  pick: all text in one block at the left with the photo at the right (B), and the
+  photo first with the title and description underneath (C).
+- Phones (768px and below): title, description and buttons (left-aligned), then the
+  photo across the page, each one `--stack` apart (the title's baseline to the
+  description's capitals is one `--stack`, the same as the desktop minimum). The body
+  is a column there and must have `align-items: stretch`: the photo has no width of
+  its own, and with the desktop `start` it collapsed to nothing (caught at 700px).
+  `.aside` also drops its left padding there.
+- Under the last project, an "All work" pill (centred) opens the Work page. It is
+  a `PillLink`: it leans toward the pointer like the footer's "Let's talk" and has
+  no reveal of its own (a masked reveal clipped the pill's top edge as it rose, and
+  would clip the lean).
 - The "photo" can be a pastel panel instead. A project with
   `preview: { tone, brand }` in projects.ts (projects one and two have it) shows a
   flat soft colour with a made-up brand name faint in the exact middle, like a
@@ -150,7 +252,7 @@ cropped to that shape, so use wide images with the subject near the middle.
   because the same panel is a wide band on the home page and a small card in the grid.
   The panel is `aria-hidden` (the project's real title is in the heading or caption
   beside it; the brand name is decoration).
-  Hover: "See more" and the underline still work; the photo's push-in has nothing
+  Hover: "See more" still works; the photo's push-in has nothing
   to push on a flat panel. The case study's picture bands (`scenes`) are still
   photos.
 
@@ -161,11 +263,21 @@ case studies (format only; the wording and look are ours):
    with, Year. A soft label above each value, no lines. The facts and the story
    are set in from both sides by one column of the 12-column grid
    (`--inset` in case.module.css), so they read as a caption under the title.
-2. One wide picture (5:3; 4:3 on phones) inside the page gutters, with a round
-   "Live site" button (`LiveButton`) on its top edge near the right: a sixth of
-   the circle above the edge. It is only drawn when the project has a `liveUrl`,
-   leans toward the pointer (`useMagnetic`) and arrives a beat after the picture.
-   It is a sibling of the picture, because the picture clips what overflows it.
+   **The "Live site" button (`LiveButton`) is at the right end of that row**, in
+   the third column: its right edge is the story's third column's right edge (so
+   the space at its right equals the first fact's at its left: 115px each side at
+   1440px) and its centre is the facts' vertical centre (measured: equal). It is
+   the site's small chip (`components/Chip`, shared with the home page's Work
+   frames), not the big round ink circle that sat on the picture's top edge before
+   (the owner: "not what we are looking for, use our buttons", 2026-12-04). It is
+   only drawn when the project has a `liveUrl`, leans gently toward the pointer
+   (`useMagnetic`, `MAGNET.gentle`) and arrives after the facts' lines. It is not
+   marked for the text reveal (its mask would clip the lean). At 770px it still
+   fits beside "Year" with room to spare (no overlap down to there); on phones the
+   facts stack and the chip goes under them on the same left edge, one fact-gap
+   below the last.
+2. One wide picture (5:3; 4:3 on phones) inside the page gutters, with nothing on
+   its edge.
 3. The story, as three short columns set in like the facts (stacked on phones).
 4. The picture bands (`scenes` in projects.ts): one full-width band per picture,
    edge to edge of the screen (the page's side padding is cancelled), touching
@@ -176,10 +288,11 @@ case studies (format only; the wording and look are ours):
    and dark mode. The bands are the one place a colour block is used: they are
    the project's backdrop, not a divider.
 5. A small, centred "Next project" teaser and the contact frame. The teaser is
-   a label, the next project's title (underlined on hover), a modest picture
+   a label, the next project's title, a modest picture
    (about 360px wide at 1280px, never wider than the page) and an "All work"
    button back to the Work section. One link covers the label, title and
-   picture; the button sits outside it (it opens the Work page, `/work`). The
+   picture; the button (a magnetic `PillLink`, not revealed) sits outside it and
+   opens the Work page, `/work`. The
    next project wraps around to the first. Only space (one `--section-gap`)
    separates the teaser from the bands above: no line.
 
@@ -188,47 +301,404 @@ The project data is placeholder text until the real projects go in.
 ## Pages
 
 Two pages of their own, after Dennis Snellenberg's About and Work pages (format
-only). Both open with a big title in the case study's title style
-(`--work-title`, trimmed to its capitals) and end with the footer; the title and
-the first text reveal on load.
+only). Both open with the shared page title (see "Titles" next) and end with the
+footer; the title and the first text reveal on load.
 
-### `/work`: the grid
+### Titles: one for every page
 
-- Title "Work" with the number of projects small and raised after it, in the
-  lighter grey (`Work(09)`, from `projects.length`).
-- A grid of every project in `src/content/projects.ts`: picture (5:4, 3:2 on
-  phones: always landscape), then the title with the year in brackets and in the lighter grey under
-  it. Three columns, two at 1023px and below, one at 768px and below. Row gap
-  follows the `--p` curve. Hovering a card pushes the picture in and underlines the
-  title (the shared `.project-underline`). One link wraps the picture and the text
-  (one tab stop); the revealed text is inside it, never the other way round.
+The owner noticed that on the reference every page's title has the same size, the
+same left edge and the same top, and asked for the same here (2026-12-04). So the
+title is one class, `.page-title` in `globals.css`, used by `/work`, `/about`,
+`/contact` and the case study's name; a page adds only its own wrapping width
+(`max-width`, `text-wrap: balance`), never a size, margin or `--L`.
+
+- **Size**: `--page-title`, about 80% of the reference's headline curve. Held between
+  28px (320px wide) and 34px (from about 375px) so "Creating next level" is one
+  line on a phone. Weight is `--wght`, `letter-spacing: -0.035em`.
+- **Top**: `--page-title-top` (`180.47px + 184.34px * --p`) is where the capitals
+  start. Each page's `padding-top` is that minus `--bar-h`, so the capitals land
+  on it however tall the bar is. The title is `.trim`med (`--L: 1.04`), so what is
+  placed is the capitals and the baseline, not the line box.
+- **Left edge**: `--e` (`24.85px + 384.51px * --p`, within 12px of the measured
+  reference at 1064, 1440 and 1920px) is the text edge. `.page-title` pulls the
+  title in by `--e - --px` and out by `0.05em` (the "T" and "I" side bearing, so
+  the letters, not the box, are on the line). On the reference the indent is
+  `0.16vw` from about 1100px, `0.12vw` on tablets, 20px on phones: here the one
+  curve is used from 561px up. **At 560px and below `--e` and `--c` are `--px`**
+  (20px), as on the reference's phones.
+- **Cards and hairlines** sit at `--c` (`8.46px + 203.1px * --p`), outside the text
+  edge, as on the reference (its cards at 46px and its title at 92px at 768px).
+  `--c` and `--e` are global, so `/work`, `/about` and `/contact` no longer define
+  their own.
+- **The case study's name** is the same title a step larger: `--page-title * 1.143`
+  (the reference's project titles are 100.8px where its page titles are 88.2px).
+  Its left margin takes the `0.05em` from the page-title size, not its own, so the
+  edge is exactly the other pages'. Its top is the same `--page-title-top`. (Before,
+  it was far larger and started higher.)
+- **Left alone on purpose**: the home page's hero headline and the 404 page's title.
+  Both sit at the bottom of a screen, like a hero, so they are not page titles.
+- Measured (cap top / baseline / left, 1440x900): Work, About and Contact are all
+  `267.9 / 395.0 / 213.6`; at 1920 `315.6 / 485.4 / 315.2`; at 1064 `229.8 / 323.9 /
+  132.5`; at 768 `204.1 / 275.5 / 77.7`; at 375 `180.3 / 241.1 / 18.3` (About's
+  baseline is lower on a phone only because its title wraps to three lines). The
+  case study's name has exactly the same left edge (213.6 at 1440, 77.7 at 768,
+  18.3 at 375) and its capitals are within 1px of the others' (267.2 at 1440).
+
+### `/work`: the list and the cards
+
+Laid out like the reference Work page, measured the same way as `/contact`: at
+1064, 1440 and 1920px and fitted to `min + (max - min) * --p`. Its text edge and
+its headline fit are the same as the contact page's (`--e` is `24.85px + 384.5px *
+--p`, the headline `33.8px + 109.1px * --p`), which is why the two pages line up.
+
+- **Title** "Creating next level / digital products": two lines, with an explicit
+  line break. **It is the contact page's title too**: one size and one place, the
+  tokens `--page-title` and `--page-title-top` in `globals.css` (the two pages used
+  to differ: the contact headline was the reference's full size and started about
+  90px higher; the owner found the Work title's place "super clean" and asked for
+  the same on the contact page). `--page-title` is about 80% of the reference's
+  headline curve (`27px + 87.3px * --p`; the reference's was `33.8px + 109.1px *
+  --p`). Under that curve the size is held between 28px (320px wide) and 34px (from
+  about 375px), so "Creating next level" is one line at every width: at 320px
+  34px would wrap it to three lines with "level" alone.
+  Its capitals start `--page-title-top` = `180px + 184px * --p` down the page
+  (measured), so each page's `padding-top` takes the bar off that. The `{' '}`
+  before the `<br />` keeps the
+  accessible name "Creating next level digital products" (a break alone joins the
+  words).
+- **Two distances from the screen edge** (global, see "Titles"): `--e` to the text
+  and `--c` (`8.5px + 203px * --p`) to the table's hairlines and the cards. The
+  hairlines run wider than the text by `--inset` (= `--e - --c`) on each side; the
+  thumbnails sit in that band. On phones (560px and below) both are the page
+  padding; on tablets they follow the curve, so the title is indented there as on
+  the reference.
+- **Layout buttons** (two round buttons, list and grid; `--pill-h`: 68 / 73 / 81px
+  at 1064 / 1440 / 1920, and 54px at 375). The one in use is filled, like a hovered
+  pill. They show **at every screen size**. (The reference hides them on a phone,
+  where it shows only its cards and filter pills; ours were hidden below 1024px
+  until the owner asked for them everywhere.) The reference has them at the right
+  end of a row under the title, opposite its filter pills (All, Design,
+  Development), which were taken out on request (there is nothing to filter yet).
+  Alone, that row left them floating between the title and the table, so they now
+  sit **on the title's row**: their bottom edge on the title's last baseline, their
+  right edge on the table's right text edge (`--e` from the right, as in the
+  reference). The title is trimmed to its baseline, so the bar's margin-top of
+  `-var(--pill-h)` lifts the buttons onto it (measured: within 1px of the baseline
+  at 800, 1064, 1440 and 1920).
+- **On a phone (560px and below)** the title fills its row, so the buttons go
+  under it, at the left, `56px + 58px * --p` below its baseline (the reference's
+  distance for its row of pills), with `32px + 60px * --p` between them and the
+  first card or row. `--stack` is the flag that switches this (1 on a phone, 0
+  otherwise; the rest is still sized from `--p`).
+- **The years end on that same line**: in the list, the Year column and its
+  header are right-aligned (`justify-self: end`), so the years, the "YEAR" label
+  and the layout buttons all end at the same x (1223px at 1440, measured). The
+  column is still 5.5% wide. This moves the years about 11px right of the
+  reference, where they are left-aligned.
+- **Gaps from the baseline**: the switch keeps the reference's distance to what it
+  controls, now measured from the title's baseline: `84px + 69px * --p` down to
+  the table's labels (116px at 1440) and `119px + 85px * --p` down to the first
+  card (these are the desktop fit, kept as the curve runs down to tablet widths, so
+  nothing jumps at 1024px).
+- **Which layout opens**: `data-view` on the index is `auto` until the visitor
+  chooses, then `list` or `grid`. `auto` is the list from 1024px and the cards
+  below it, as on the reference, decided by CSS so the first paint is right on every
+  screen (no jump after the page loads). Which button looks pressed comes from
+  `useSyncExternalStore` on the same media query (the server says desktop; the
+  browser corrects it as it loads).
+- **List** (1024px and up, the default): a header row (small capitals in the
+  lighter grey: Project, Location, Role, Year), then one row per project between
+  hairlines: a small picture in the band left of the text, the name large, and the
+  rest in the secondary typeface. The columns are 42.6%, 24.7%, 27.2% and 5.5% of
+  the width between the two insets (the same fractions at every width measured).
+  A row is `76px + 67px * --p` tall with its text centred. With a real pointer the
+  row under it stays dark and the others step back to the lighter grey.
+- **Compact list** (below 1024px, once the list is chosen): no header row and no
+  location, as there is no room for columns. A row is a picture
+  (`64px + 100px * --p` wide, 4:3), the name with the role under it, and the year
+  at the right (flush with the buttons above), between hairlines, with
+  `14px + 14px * --p` above and below. Measured: 77px tall at 375, 92px at 800.
+- **Cards**: two across (the reference's size: each picture about 40% of the
+  screen wide with a fitted gap, `15 / 16` tall), the name under each, then the role and the year on one
+  line (the year starts 70% across). One column and 3:2 landscape at 768px and
+  below (no tall photos on phones). The cards open first on phones and tablets.
+- **Same markup for both**: one `li` per project, whose `data-view` parent decides
+  how it is laid out, so the pictures are the same elements in both layouts and can
+  be moved between them (see "Layout switch" in `docs/TEXT_REVEAL.md`). The
+  Location column reads "Placeholder" for every project and the "Role" column is
+  the `role` field: the reference's "Client" and "Services" columns have no data
+  here, so they are not invented.
+- One link wraps each row or card (one tab stop); the revealed text is inside it,
+  never the other way round. The row itself is the reveal's root, so each row's
+  text rises as it scrolls into view.
 - Six projects show first; "Show more" (the shared pill) adds six more and goes
-  away when all are shown. Focus moves to the first new card (without scrolling),
-  a screen-reader status says "Showing N of M projects", and ScrollTrigger is
-  refreshed because the page got taller.
-- Projects three to nine in `projects.ts` are generated placeholders, so the grid
+  away when all are shown. Focus moves to the first new row (without scrolling), a
+  screen-reader status says "Showing N of M projects", and ScrollTrigger is
+  refreshed because the page got taller (not on first render: refreshing while the
+  reveals are still being set up threw).
+- Projects three to nine in `projects.ts` are generated placeholders, so the list
   and the button have something to show. Replace them.
 
-### `/about`: who I am, then the achievements
+### `/about`: a title, a portrait, the achievements
 
-- Title "About", then the same text and portrait as the home page's About
-  (`<Editorial standalone />`: the page supplies the heading and the space above,
-  and the large paragraph reveals on load).
-- Then "Achievements", a bento grid (`Achievements`, tiles defined in
-  `src/content/achievements.ts`): soft coloured cards with dark text (kind, title,
-  description, a line icon in a chip), dark tiles with abstract pictures, and plain
-  grey tiles for rhythm. Twelve columns, three rows of equal height (a row is
-  `100cqw / 4.6`, from the grid's own container, so every tile keeps its shape).
-  Each tile is a `Picture`, so it rises in with the rest. The art and grey tiles
-  are decorative (`aria-hidden`).
-- At 1023px and below it is two columns (cards full width, pictures and grey tiles
-  in pairs); at 768px and below only the cards remain, one per row.
-- The card colours are fixed light tones with fixed dark text in both themes, like
-  a printed card. The dark tile is lifted a little on the dark theme so its edge
-  still reads.
+Rebuilt on 2026-12-04 after Dennis Snellenberg's About page (format and
+proportions only; the wording is the owner's and the photo is theirs). It
+replaced the first version, which had the home page's About text and a bento
+grid of achievements. Measured on the reference at 1064, 1440 and 1920px wide
+(and looked at in between, at 900, 768, 375) and fitted to `min + (max - min) *
+--p` by least squares, like `/work` and `/contact`; the CSS comments carry the
+numbers. `about.module.css` and `components/Achievements`.
+
+- **Title**: two lines, the owner's first sentence ("I help brands stand out / in
+  the digital era", `aboutTitle` in `src/content/about.ts`; `aboutIntro` on the
+  home page is built from it, so the two never drift apart). The same size and
+  place as the work and contact titles (`--page-title`, `--page-title-top`).
+  Measured, its last baseline is where theirs is (485.4px at 1920).
+- **Hairline and mark**: under the title, a hairline from the text edge (`--e`) to
+  the same distance from the right, with a solid circle (ink on the canvas; the
+  reference has a blue globe, we have no accent colour, so an arrow pointing down)
+  centred on it, its right edge half its width in from the line's end (a fifth on
+  phones). The circle is `0.12 x` the screen width in the reference: 173px at 1440
+  (`105.2px + 135.3px * --p`, never under 120px). The line draws in from the left
+  (a CSS animation on a pseudo-element, no transform left behind), and the circle
+  is a `Picture`, so it rises with the others. Baseline to hairline is
+  `100.4px + 74.9px * --p` (139px at 1440), but never less than half the circle
+  plus 24px, so the circle clears the title on a phone.
+- **Text and portrait**: a grid of five columns (room, text, room, portrait,
+  room). The text starts at `--e` (the same edge as the title), the portrait runs
+  from `--photo-l` (`195.7px + 684.5px * --p`) to `--c` from the right edge
+  (`8.46px + 203.1px * --p`), 20:27 (the reference's 1:1.35: 786 x 1061px at
+  1440). The text's first capitals meet the portrait's top edge (within 1px at
+  1440). The hairline-to-portrait space is `107.9px + 65.3px * --p` (141px at
+  1440). A small arrow sits left of the first line, on the capitals' middle, at
+  `--c`. The paragraphs are Satoshi at the body size (`14.19px + 6.25px * --p`,
+  the contact details' size), `1.66` leading, trimmed and spaced with `gap`
+  (2.1em): the intro's second sentence, the lead and, in the lighter grey, the
+  aside (`aboutIntroRest`, `aboutLead`, `aboutAside`; all the owner's words).
+- **The portrait** is the square photo, cropped to 20:27 (4:5 when stacked) with
+  the person a little right of centre in the frame (`object-position: 75% 50%`),
+  so he has room on the side he looks to. The file is 1024px square: at 1920px the
+  frame is 1397px tall, so the photo is enlarged (about 1.4x) and a bigger original
+  would be sharper there. The reference's photo also drifts as it scrolls
+  (parallax); this one does not.
+- **The photo ends where the band begins**, with no space between, as in the
+  reference.
+- **Achievements band**: a full-width band (`--band`: `#e8e8e6`, `#1c1c1c` on the
+  dark theme) with the heading "Achievements" at `--c` and three columns. Each
+  column is a small line (what kind of recognition it is), a hairline (`--rule`),
+  a title and a description. The reference numbers its columns "01 02 03"; the
+  owner dislikes number labels, so the line says "Professional Certificate" (or
+  "Placeholder"). Spaces were measured against the reference's *height* (it sets
+  them in vh): top `107.9px + 65.3px * --p`, heading to columns `71.9px + 43.5px *
+  --p`, bottom `143.9px + 87px * --p`; the columns' gap is `10.9px + 121px *
+  --p`. Heading is 80% of the reference's (like the title): `21.5px + 39.8px *
+  --p`, never under 24px.
+- **Stacking**: the text and portrait stack at 768px and below (text, then the
+  portrait full width, 4:5; the text keeps its indent, the portrait its margin, as
+  on the reference at 768px). The achievements go to one column at 560px and
+  below. On phones (560px and below) `--e` and `--c` are the page padding.
 - The two Google certificates (UX Design, Data Analytics) are real; their
-  descriptions are a first draft. The third card says "Placeholder" on its face.
-  No dates, grades or IDs are shown because none were given.
+  descriptions are a first draft. The third column says "Placeholder" on its face.
+  No dates, grades or IDs are shown because none were given. The bento grid
+  (cards, dark art tiles, grey tiles) is gone, but it is in git history (commit
+  `ca649c8`) if the owner wants it back.
+
+### `/contact`: the form and the details
+
+Positions and sizes were measured on a reference contact page (Dennis
+Snellenberg's; method only, the look and wording are ours) at five widths, then
+fitted to `min + (max - min) * --p` by least squares. Everything below follows
+from those fits; the CSS comments carry the numbers.
+
+- **Columns** (`contact.module.css`): a grid of its own. The headline and the form
+  share a left edge (`--form-l`, which is the global text edge `--e`: 217px at
+  1440), the form ends at `--form-r` (900px), the details start at `--aside-l`
+  (1116px). All three are distances from the screen edge, so the first two columns
+  subtract `--px`. The fits are within 12px of the measurements. The headline may
+  run on into the gap before the details (`grid-column: 2 / 4`). **The details
+  stay in their column on the right down to 768px**, as on the reference, which
+  keeps them there on a tablet too (the owner pointed this out, 2026-12-04; a
+  first version stacked them at 1024px, as a row of four). At 768px the column is
+  180px wide at the grid's 1fr and the email address (about 150px) fits; at about
+  745px and below it would not, so below 768px (a phone, and the 700px width
+  checked) everything is one column: headline, form, details. Stacked, the form
+  and the details keep the headline's indent (`--e - --px`; nothing on a phone)
+  and (until the same day's footer change, see "Stacked, the details column moves
+  into the footer") the details lay in two columns instead of one tall column. The
+  details are three: the "Right now / Available
+  for new opportunities" block was removed at the owner's request (2026-12-04). Note the emulated viewport reads a
+  pixel off, so 767px still shows the side-by-side layout in the preview; real
+  browsers switch at 767. The labels are the `details` keys in `contactCopy.ts`
+  ("Elsewhere" was renamed "Socials").
+- **The details links lean gently toward the pointer** (`MagneticLink`, and
+  `EmailLink` for the address; `MAGNET.gentle` = 0.2, the owner asked for "a gentler
+  magnetism"; about 15px at the end of the email address). Their reveal masks clip,
+  so `.aside .reveal-line-mask` has 16px of room at each side and 6px under (padding
+  with a matching negative margin, so nothing moves; none at the top, where negative
+  margins would collapse between lines). The links are `inline-block` with
+  `line-height: 1.25` so the underline stays where it was. The footer's copies of the
+  email and Intro Call lean the same way (`.link` is the footer's own class). On a
+  phone the whole column is gone: the footer shows all of it, once (see above). From
+  768px up (the column beside the form) it stays, as chosen.
+- **Copying the email address morphs** (`EmailLink`, `EmailLink.module.css`; the
+  owner's request, 2026-12-04): a click copies the address (without the clipboard,
+  or if it fails, the `mailto:` opens) and the address trades places with "Copied to
+  clipboard", then trades back after `COPY.hold` (1.8s, `lib/motion.ts`, so the note is fully
+  on show for about 1.4s). One curve, the Send button's `cubic-bezier(.65, 0, .35, 1)`,
+  **0.4s each way** (first 0.7s and 2.8s; the owner asked for both quicker and
+  shorter, 2026-12-04): the box (and so
+  the underline) eases from one text's width to the other's (150px to 140px at 768px;
+  set in pixels by a layout effect for the move, kept while the note shows, then back
+  to `auto`); the address drifts up 0.22em and fades while the note rises into place,
+  its fade starting 0.09s later so they overlap. The address is the only text in the
+  flow (the note is absolutely placed, not selectable, `aria-hidden`; a live region
+  announces the copy), so with no script the link is exactly the address's width. At
+  rest neither text has a transform. With reduced motion it swaps at once. Checked by
+  pausing the transitions and setting `currentTime` (the preview page is hidden, so
+  they do not run on their own): at 200ms the address is at 0.50 and the note at 0.09
+  opacity, at 300ms 0.07 and 0.57, and by 400ms the note is at 0.95 (full by 490ms);
+  the box goes 150px, 145px at 200ms, 140px at 400ms. In a real run it switched back
+  1.81s after the copy and the box returned to `auto` width.
+- **The headline is the work page's title** (`--page-title`, `--page-title-top`:
+  see "/work"): the same size and the same place, trimmed (`.trim`, `--L: 1.04`)
+  to its capitals and baseline. Measured, its last baseline is where the work
+  page's is at 800, 1064, 1440 and 1920px (323.9px at 1064, 485.4px at 1920) and
+  the capitals are within 1px of `--page-title-top`. The form keeps the distance
+  from the headline's baseline to its first line that the reference gave:
+  `57px + 199.5px * --p` (114px at 1064, 158px at 1440, 210px at 1920; the header's
+  `padding-bottom` makes up the part that was the room under the old, untrimmed
+  headline), so the form and the details start about 59px lower at 1440 than they
+  did.
+- **The details hang from the form's first line**: the first label's capitals sit on
+  that line (the aside is pulled up by the space above them), so the label and the
+  top hairline start together.
+- **One unit, `--u`** (`ContactForm.module.css`): the size of the question and of
+  the answer, `18.45px + 8.97px * --p` (18.5px on a phone, 21.0px at 1064px, 22.9px
+  at 1440px, 25.3px at 1920px; within 0.3px of the reference). Everything else is
+  a multiple of it, as measured: a row is 7.2u tall, the question's baseline to
+  the answer's capitals 1.36u, the step number 0.6u (Satoshi, `letter-spacing
+  .05em`) in a 2.75u column, the Send button the site's pill (see below), the
+  message box 1.6u when empty (one line at line-height 1.6; the reference's is
+  12.8u, eight lines; see below).
+- **Equal space above and below every row**: the step number, the question, the
+  answer and the error text are all `.trim`med (`trim`, plus `sans` on the Satoshi
+  ones), so the space from a line to the capitals under it is exactly the row's
+  padding (2.2u), and so is the space from the last baseline to the next line.
+  The number's capitals are on the question's capitals (both columns start at the
+  row's content edge). `.body` is a flex column because trims are negative
+  margins, and a block parent would collapse them between siblings. The error's
+  gap is `padding-top`, since a trimmed block takes no margins of its own.
+  Measured at 1064, 1440 and 1920px, with and without error messages: top and
+  bottom padding within 0.2px of each other, rows 7.2u (8.6u with an error line).
+- **The lines never react.** Focus does not draw, thicken or colour a line, and
+  errors only colour their own text. The one sign of where you are is the step
+  number going from the lighter grey to full ink; and once an answer is typed its
+  question steps back to the lighter grey so the answer stands out
+  (`:has(.input:not(:placeholder-shown))`; every input has a placeholder for this).
+- **The Send button is the site's pill, magnetic, and never changes size**
+  (the owner's requests, 2026-12-04, after several tries). It first hung on a
+  closing line at the right; then a small pill centred under the form ("super
+  imbalanced"); then a full-width pill ("wide and not magnetic"); then a big round
+  ink circle with a progress ring, which the owner "absolutely hated" while liking
+  its position. A first pill version also changed width as it worked (closing to a
+  round spinner, opening wider for the result); the owner said: "we do not increase
+  the width of the button... the text and loading state inside it may change". Now it
+  is the shared pill (`pill.pill`: outline, fills with ink on hover and focus,
+  `useMagnetic(MAGNET.strong)`) on the form's right edge, with the "* Required" note
+  opposite it on the answers' left edge and centred on it (measured at 1440: the
+  button's right edge is the form's, 900px, and its middle and the note's middle are
+  the same y). No closing line. The space from the last answer's baseline to the top
+  of the button is `--send-gap` = 2.4u. A send-failure notice, when there is one, sits
+  under the row on the answers' edge (`.after`).
+  **What is inside changes** (`data-phase` on the button, from `ContactForm.tsx`; CSS
+  in `ContactForm.module.css`, one ease `cubic-bezier(.65, 0, .35, 1)`, 0.5s). Each
+  state is a `SendLayer`: laid over the same place, centred, crossfaded (the one
+  coming in waits 0.14s so they overlap). The width and height come from a hidden copy
+  of "Send message" (`.ghost`, the only thing in the flow), so no state can change
+  them (measured at 1006px: 198 x 55px in all four states, in the real flow too; at
+  390px 186px).
+  - `idle`: "Send message", or "Try again" after a failed try. The outline pill.
+  - `sending`: a small spinner (a faint ring with a short arc turning) and "Sending…";
+    the button fills with ink. It is `aria-disabled` (not `disabled`, so focus stays
+    on it) and `handleSubmit` ignores it.
+  - `sent`: still filled; a tick drawn in (`stroke-dashoffset` on a `pathLength="1"`
+    path) and "Delivered". **That is all the page does** (owner, 2026-12-04: "I do not
+    like this message delivered state of the page ... keep the state on the button
+    only and keep the full form"): the form is not replaced by a thank-you, so
+    nothing on the page moves (page height identical before and after, 1409px at
+    1440 wide), and the answers stay where they were typed. The button keeps saying
+    "Delivered" and cannot be pressed (so nothing goes out twice) until the visitor
+    changes something in the form (`handleInput` sets `edited`), when it is "Send
+    message" again. There is no timer on it. Don't bring the thank-you page back.
+  - `failed`: the error colour (outline), a cross drawn in and "Couldn't send"; the
+    notice with the email fallback shows at the same time. After `SEND.failedHold`
+    (2.8s) it goes back to idle, reading "Try again". It cannot be pressed during the
+    hold.
+  The result comes from `useActionState` (`pending`, then `state.status`); for a
+  failure, `shown` remembers which result's hold is over, so a result that came with
+  the page (a send without JavaScript) skips the hold. Words changing in place fade in (`key`). Layers
+  that are off are `aria-hidden`. A visually hidden `role="status"` announces
+  "Sending…" and "Message delivered. Thanks, name. I'll respond soon." (the words the
+  owner did not want to see are still said, but only to a screen reader; "Message
+  sent" over "on its way to me" said two things); the failure is announced by its notice
+  (`role="alert"`). With reduced motion nothing is animated and the spinner pulses
+  instead of turning. The success path was first checked by faking a sent result on
+  the server for two runs (not left in the code); it has since been run for real
+  against a local stand-in for Resend (see the next point).
+- **What a send does on the server** (`app/contact/actions.ts`, `lib/sendContact.ts`,
+  `lib/contact.ts`; setup in `.env.example`, values in the git-ignored `.env.local`
+  and, online, in Vercel's environment variables). Two emails, both plain text,
+  through the Resend REST API, from `CONTACT_FROM` (`Marmik Soni <hello@marmiksoni.co>`,
+  a real mailbox on a verified domain; defaults to `site.name <site.email>`):
+  1. **To the owner** (`CONTACT_TO`, default `site.email`): the visitor's answers,
+     with Reply going to the visitor. The visitor sees "Delivered" only if Resend
+     accepted this one. With no `RESEND_API_KEY` the form says it can't send yet and
+     offers the `mailto:` fallback, as before.
+  2. **To the visitor**, only after 1 succeeded (owner's request, 2026-12-04: "send an
+     email to the prospect that my message is sent too"): "Got your message", Reply
+     going to the owner. It runs in `after()` (`next/server`; on Vercel it uses
+     `waitUntil`), so the visitor never waits for it, and if it fails nothing changes
+     for them: their message has already arrived. Its words are `emails.confirmation`
+     in `contactCopy.ts`, fixed, and **never repeat what the visitor wrote**; the
+     greeting is their first name, or "there" if that looks like a link, address,
+     markup or contains a digit (`firstNameOf`), and it is sent only to a plain
+     single address (`isPlainAddress`, stricter than the form's own check).
+  Staging (`staging.marmiksoni.co`, Vercel Preview) and production (`marmiksoni.co`)
+  read the same variable names, so the key is added to each environment. Checked with
+  a local stand-in for Resend (the URL swapped for a run, restored after): two
+  requests in order, with the right `to`, `reply_to` and subject; a link-like name
+  became "Hi there"; an address with an apostrophe and a plus was accepted.
+  **Not done yet, on purpose (the owner: "we do proper spam protection later")**: any
+  rate limiting, a CAPTCHA or Turnstile. Until then a script can make the form email
+  its fixed note to any address, so add it before the site is announced.
+- **The message box starts one line tall**, like the answers above it, and grows
+  with what is typed up to fourteen lines (`field-sizing: content`; where a browser
+  lacks it, it starts five lines tall with a drag handle). It was eight lines in the
+  reference, then six, then two; each time its error message ("Add a line or two
+  about your idea.") sat far below the placeholder it belongs to, because the error
+  comes after the box and the box was mostly empty space. At one line its error is
+  as close as every other row's (measured at 1440px: the error sits 16px inside the
+  email box's trimmed bottom edge and 18px inside the message box's, within 2px of
+  each other; the trimmed boxes overlap their error by their descender room).
+- **A missing answer is slid to, never jumped to** (`glideTo` in
+  `SmoothScrollProvider`, values in `GLIDE`, `lib/motion.ts`): on a send with a
+  missing or invalid answer, the page glides to that answer's row, the row landing
+  38% of the free height down the screen. The motion is **quart in and out**
+  (`8t^4` then `1 - (2 - 2t)^4 / 2`, about the curve big portfolio sites use for
+  page moves), over `0.9s + distance / 1700px`, at most 1.9s (1.3s for 650px). The
+  first two versions used sine in and out, which the owner called "boring": it was
+  too even. Quart sets off slowly, rushes through the middle at about four times the
+  average speed and takes a long soft landing (measured at 390px, 694px to 42px,
+  every 140ms: 694, 691, 664, 581, 390, 169, 78, 48, 43, 42). Focus goes into the
+  field only once the glide has arrived (browsers jump to a focused field, and a
+  phone's keyboard would open mid-slide), with a timer so it is never lost if the
+  visitor scrolls away. A row already well inside the screen does not move the page
+  at all. With reduced motion it is brought into view at once.
+- **Where we differ from the reference on purpose**: the Send button is the
+  site's outlined pill that morphs, not a coloured circle, with no line;
+  the details labels never go below 10px (the reference's are smaller); "* Required"
+  stays as a legend; the placeholder ends in an ellipsis on a phone instead of being
+  cut.
 
 ## The phone menu
 
@@ -293,18 +763,29 @@ scrolls away with the page).
 
 | Width | Layout |
 |---|---|
-| 1024px and up | Hero lede beside the headline. Process: label, title and description in one row |
-| 769 to 1023px | Hero lede drops under the headline, right-aligned. Process: the description drops under the title |
+| 1024px and up | Process: label, title and description in one row |
+| 900px and up | Hero lede beside the headline, level with its last baseline, in two or three lines |
+| 899px and below | Hero lede drops under the headline, right-aligned |
+| 769 to 1023px | Process: the description drops under the title |
 | 768px and below | Everything stacks, photo first. Process: label, title and description one under the other. Navbar links are replaced by a "Menu" button (the phone menu, above). |
 
-Why the hero breaks at 1023px: the headline is 100px from about 670px up to
-1024px, while the room beside it shrinks with the screen. At 1024px the clear
-space between the headline and the lede is about half the headline size (52px).
-Below that it gets tighter (34px at 1003px) and under about 950px the two
-overlap. If the headline or lede copy changes length, re-measure that gap.
+Why the hero breaks at 900px (it was 1023px): the headline is 100px from about
+670px up to 1024px and takes 566px of the width, while the room beside it shrinks
+with the screen. The owner shot a window about 946px wide (a laptop at 125% display
+scaling), where the lede had dropped under the headline in two lines, and asked for
+it to stay level with the headline and be allowed more lines. The hero is now a
+two-column grid: the headline's widest line, then the rest for the lede, with a
+column gap of 0.4 of the headline's size (at least `--gap`). The lede has no forced
+line break: it wraps (balanced) to the column's width and is never wider than 15em
+(two comfortable lines), so the two-line look of wide screens is unchanged and a
+narrower one gets three lines (946px: 3 lines, 95px clear; 900px: 3 lines, 52px
+clear; 1024px: 2 lines, 89px clear). Below about 900px even four short lines do not
+fit beside it, so it goes under. If the headline or lede copy changes length,
+re-measure those gaps.
 
-The `/contact` page keeps its own 1024px breakpoint because its details column
-is narrow.
+The `/contact` page keeps its own breakpoint, 768px (see "`/contact`"), because its
+columns (form and details) are fitted to the reference's proportions and the
+details column would be too narrow for the email address below it.
 
 ## Checked
 
@@ -316,10 +797,38 @@ height; nothing scrolls sideways at 375px.
 Work, re-checked at 1280x720, 1003x728 and 375x812: projects scroll normally,
 and each fits within one screen at laptop sizes (title row plus photo).
 
-The /work and /about pages, checked at 1064x728, 900x1000 and 375x812: the grid has
-three, two and one columns; "Show more" adds the last three and moves focus to the
-first; the bento keeps its shape at every width, its phone layout shows only the
-cards, and nothing scrolls sideways.
+The /about page (the 2026-12-04 rebuild), checked at 375x812, 768x1024, 900x1000,
+1440x900 and 1920x1000, light and dark: at 1440 the title's baseline to the
+hairline is 138.7px (the reference: 138.8px), the portrait is 792 x 1069px at
+x=538 (786 x 1061 at 538.5), the text's first capitals are within 1px of the
+portrait's top edge, and the portrait's bottom meets the band's top. At 1920 the
+title's last baseline is at 485.4px (the same as the work page's), the portrait is
+1035 x 1397px at x=721 (1037 x 1400 at 720.6) and the circle's left edge is
+1287px (1292.5). The text and portrait stack at 768 and the columns at 375;
+nothing scrolls sideways at any of the five. No inline transform is left on the
+circle or the portrait after the reveals, and the text above the fold has been
+put back together (SplitText reverted).
+
+The /work page, checked at 1064x800, 1440x900, 1920x1080, 768x1000 and 375x812, light
+and dark: header row and rows land within a few pixels of the reference's
+measurements at each width (the text edge and the hairlines within 13px, the rest
+within 5px); "Show more" adds the last three rows and moves focus to the first; the
+list-to-cards switch ends with no inline width, height or transform left on a
+picture. After the filters were taken out and the title became two lines: the title
+is 70.65px at 1440, 33.8px at 375 and 28.3px at 320 (two lines at all three,
+inside the page padding), and no page scrolls sideways at 320, 375, 600, 800 or
+1440. The layout buttons show at every size: stacked under the title at 320 and 375
+(53 to 54px tall), on the title's row from 600 (their left edge 137px clear of the
+title's first line at 600); the compact list is 77px a row at 375 and 92px at 800,
+with its years flush with the buttons (800: both end at 780px), and at 320 a long
+role or name wraps instead of overlapping the year. The cards open first below
+1024px and the list from 1024px; the switch works both ways at 320, 375, 800 and
+1440. The
+layout buttons' bottom is within 1px of the title's last baseline and their right
+edge equals the years' and the "YEAR" label's right edge (1064: 928.9px, 1440:
+1222.9px, 1920: 1600.1px); the button under the pointer is the one hit, and a
+click switches the layout. The "All work" pills (home and case study) lean 25 to 30px toward
+the pointer and return to `none` when it leaves.
 
 Measured in the browser at 1908x967, 1536x864, 1440x900, 1280x720, 1100x800,
 1024x768, 800x1000, 768x1024, 375x812, 320x700 and 812x375.
@@ -331,3 +840,10 @@ size, the headline and lede never overlap, and stacked, the lede ends 20 to 24px
 above the screen edge. Every alignment
 above is within 1px, the hero and the contact frame equal the screen height, and
 nothing scrolls sideways at 320px.
+
+Hero lede beside the headline, re-measured on 2026-12-05 for the flexible lede at
+2560x1250, 1920x950, 1182x916, 1024x768, 946x733, 900x650, 820x700, 390x844 and
+320x700: the hero equals the screen height at each, the lede's last baseline is
+within 1px of the headline's where it is beside it, it is two lines at 1024px and up
+and three at 946px and 900px, two lines stacked at 820px and 390px and three at
+320px, and nothing scrolls sideways.

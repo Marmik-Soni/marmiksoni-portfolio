@@ -1,0 +1,44 @@
+/* The site's small button: a tinted pill that fills with the ink colour on hover and
+   focus, the quiet cousin of the shared outlined pill (PillButton). Used for "Case
+   study" and "Live site" on the home page's Work frames and for "Live site" beside a
+   case study's facts. Works on <a>. Sizing comes from the --p curve. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.65em 1.2em;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: inherit;
+  font-family: var(--font-2);
+  /* The owner asked for them bigger (2026-12-04): 17px at 1440px wide, was 14.5px. */
+  font-size: calc(14.5px + (20px - 14.5px) * var(--p));
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  /* No transition on transform: a magnetic chip is moved by GSAP. */
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Only with a real pointer, so the fill can't stick after a tap on touch. */
+@media (hover: hover) {
+  .chip:hover {
+    background-color: var(--ink);
+    color: var(--canvas);
+  }
+}
+
+.chip:focus-visible {
+  background-color: var(--ink);
+  color: var(--canvas);
+  /* Keep the pill shape; the global a:focus-visible rule squares it off. */
+  border-radius: 999px;
+}
+
+.arrow {
+  width: 0.85em;
+  height: 0.85em;
+  flex: none;
+}

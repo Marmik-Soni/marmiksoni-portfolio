@@ -47,6 +47,12 @@
   --ink: #0f0f0f;
   --soft: #777777;
   --line: rgba(17, 17, 17, 0.1);
+  /* A hairline between parts of a page (the About page's rule and the lines
+     over its achievements): a little stronger than --line, which is the grey
+     behind a picture while it loads. */
+  --rule: rgba(15, 15, 15, 0.176);
+  /* The band of the About page the achievements sit on: a step off the canvas. */
+  --band: #e8e8e6;
   --error: #b3261e;
   color-scheme: light;
 
@@ -87,6 +93,24 @@
      step below the hero headline. */
   --work-title: calc(40px + (180px - 40px) * var(--p));
 
+  /* The title of the Work and Contact pages: one size and one place on both
+     (docs/FRAME_PLAN.md, "/work"). --page-title is about 80% of the reference's
+     headline curve (`27px + 87.3px * --p`), held between 28px (320px wide) and
+     34px so "Creating next level" is one line at every width. --page-title-top is
+     how far down the page its capitals start (measured on the reference). */
+  --page-title: max(min(34px, calc(28.3px + 478px * var(--p))), calc(27px + 87.3px * var(--p)));
+  --page-title-top: calc(180.47px + 184.34px * var(--p));
+
+  /* The two edges every page is set on, measured on the reference's pages at
+     1064, 1440 and 1920px wide (docs/FRAME_PLAN.md, "Titles"): --e is the
+     distance from the screen edge to the text (the title of every page, the
+     About text, the contact form, the Work table's text), --c to the cards, the
+     hairlines and the pictures' outer edges. They are distances from the screen
+     edge, so a block inside the page padding subtracts --px. Phones sit on the
+     page padding (see the end of this block). */
+  --e: calc(24.85px + 384.51px * var(--p));
+  --c: calc(8.46px + 203.1px * var(--p));
+
   /* Section rhythm (docs/FRAME_PLAN.md, "Sections"). Sections are told apart by
      space alone: no lines, labels or boxes. --section-gap is the space above
      each section (about 175px at 1280px wide, 13.6% of the width); --block-gap
@@ -95,11 +119,21 @@
   --block-gap: calc(40px + (96px - 40px) * var(--p));
 }
 
+/* Phones: the text and the cards both sit on the page padding. */
+@media (max-width: 560px) {
+  :root {
+    --e: var(--px);
+    --c: var(--px);
+  }
+}
+
 [data-theme='dark'] {
   --canvas: #121212;
   --ink: #f4f4f3;
   --soft: #a0a0a0;
   --line: rgba(244, 244, 243, 0.15);
+  --rule: rgba(244, 244, 243, 0.2);
+  --band: #1c1c1c;
   --error: #ff8a80;
   color-scheme: dark;
 }
@@ -162,38 +196,6 @@ a:focus-visible {
    shouldn't draw a page-sized focus ring. */
 [tabindex='-1']:focus {
   outline: none;
-}
-
-/* ── Project cards (components/Work, the case study's "next project") ──
-   Hovering or focusing the card draws an underline under its title. It is a
-   background, not a transform, so the text itself is never moved. The card
-   needs data-project; the title text needs .project-underline. */
-.project-underline {
-  padding-bottom: 0.06em;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 0% max(2px, 0.035em);
-  /* Each line of a wrapped title gets its own full-width underline. */
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  transition: background-size 0.7s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-@media (hover: hover) {
-  [data-project]:hover .project-underline {
-    background-size: 100% max(2px, 0.035em);
-  }
-}
-
-[data-project]:has(:focus-visible) .project-underline {
-  background-size: 100% max(2px, 0.035em);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .project-underline {
-    transition: none;
-  }
 }
 
 /* ── Text reveal (components/Reveal) ───────────────────────── */
@@ -291,6 +293,20 @@ html.page-transition::view-transition-new(root) {
         ((var(--L) - var(--font-asc) - var(--font-desc)) / 2 + var(--font-asc) - var(--font-cap))
     )
     calc(-1em * ((var(--L) - var(--font-asc) - var(--font-desc)) / 2 + var(--font-desc)));
+}
+
+/* The title of every page (Work, About, Contact, a project): one size, one weight,
+   one tracking, one line height, one left edge (--e, with the same optical nudge
+   for the letter's side bearing) and, with `padding-top` from --page-title-top on
+   the page, one place. Use it with .trim: `className="page-title trim"`. A page
+   only adds what is its own (a width, how it breaks). The block is a child of the
+   page's content, which starts --px from the screen edge. */
+.page-title {
+  --L: 1.04;
+  margin-left: calc(var(--e) - var(--px) - 0.05em);
+  font-size: var(--page-title);
+  font-weight: var(--wght);
+  letter-spacing: -0.035em;
 }
 
 /* Visible to screen readers only. */

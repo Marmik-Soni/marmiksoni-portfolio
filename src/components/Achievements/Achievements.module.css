@@ -1,169 +1,97 @@
-/* The achievements, as a bento grid: soft coloured cards with the text, dark
-   tiles with abstract pictures, and plain grey tiles for rhythm. Twelve columns,
-   three rows of equal height. Told apart from what is above by space alone.
-   Sizes come from the --p curve; the layout changes only at 1023 and 768. */
-.achievements {
+/* The achievements band (About page). A full-width band a step off the canvas
+   with a heading and three columns. Where things sit was measured on the About
+   reference at 1064, 1440 and 1920px wide (docs/FRAME_PLAN.md, "/about") and
+   fitted to `min + (max - min) * --p`; below the desktop each space also has a
+   second, steeper line and takes the smaller of the two, so phones are not
+   given the desktop's room. The reference sets its vertical spaces from the
+   screen's height: these are what it came to at 800, 900 and 1000px tall.
+
+   The band's content starts --c from the screen edge (the page sets --c), the
+   same edge as the photo's right side above it. */
+.band {
+  /* The body size of the About page (the same as the contact page's details). */
+  --bf: max(16px, calc(14.19px + 6.25px * var(--p)));
+  --label-fs: max(11.5px, calc(11.35px + 5px * var(--p)));
+  --col-gap: calc(10.9px + 121px * var(--p));
+  --pad-top: min(calc(107.9px + 65.3px * var(--p)), calc(69.7px + 196px * var(--p)));
+  --pad-bottom: min(calc(143.9px + 87px * var(--p)), calc(86.7px + 283px * var(--p)));
+  --head-gap: min(calc(71.9px + 43.5px * var(--p)), calc(38.2px + 161px * var(--p)));
+  --stack: 0;
+
   display: flex;
   flex-direction: column;
-  gap: var(--block-gap);
+  gap: var(--head-gap);
+  /* Out to the screen's edges, past the page's side padding. */
+  margin-inline: calc(var(--px) * -1);
+  padding: var(--pad-top) var(--c) var(--pad-bottom);
+  background: var(--band);
+  font-family: var(--font-2);
+  font-size: var(--bf);
 }
 
-.title {
-  --L: calc(var(--lh) + 0.08);
-  font-size: calc(36px + (96px - 36px) * var(--p));
+/* 40px on phones, 54px at 1440 (about 80% of the reference's heading, like the
+   page title). Trimmed to its capitals and baseline, so the space below is exact. */
+.heading {
+  --L: 1.065;
+  margin-left: -0.05em;
+  font-family: var(--font);
+  font-size: max(24px, calc(21.5px + 39.8px * var(--p)));
   font-weight: var(--wght);
-  letter-spacing: var(--track);
-  margin-left: -0.04em;
-  /* Trimmed to its baseline: keep descenders clear. */
-  padding-bottom: calc(1em * var(--font-desc));
+  letter-spacing: -0.03em;
 }
 
-/* ── The grid ──────────────────────────────────────────────── */
-/* A grid can't read its own container units, so the container is its parent. A
-   row is a fixed share of the width, so every tile keeps its shape at any size. */
-.container {
-  container-type: inline-size;
-}
-
-.grid {
-  --row: calc(100cqw / 4.6);
-  --tile-gap: calc(8px + (16px - 8px) * var(--p));
-
+.list {
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-auto-rows: var(--row);
-  gap: var(--tile-gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: calc(var(--block-gap) * 0.9);
 }
 
-/* `.grid >` so the colours below win over Picture's own grey, whichever file the
-   browser reads last. */
-.grid > .tile {
-  grid-column: var(--start) / span var(--span);
-  border-radius: calc(6px + (14px - 6px) * var(--p));
-}
-
-/* ── Cards ─────────────────────────────────────────────────── */
-/* Fixed dark text on a light tone, in both themes, like a printed card. */
-.grid > .card {
-  --pad: calc(18px + (30px - 18px) * var(--p));
-
+.item {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: calc(var(--pad) * 0.6);
-  padding: var(--pad);
-  background: var(--tone);
-  color: #0f0f0f;
-}
-
-.cardTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--pad);
 }
 
 .kind {
-  font-family: var(--font-2);
-  font-size: calc(13px + (16px - 13px) * var(--p));
-  line-height: 1.3;
-  opacity: 0.62;
+  --L: 1.4;
+  color: var(--soft);
+  font-size: var(--label-fs);
+  letter-spacing: 0.02em;
 }
 
-.iconChip {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: calc(32px + (46px - 32px) * var(--p));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgba(15, 15, 15, 0.08);
+/* Two label-heights under the label, as the reference has it. */
+.rule {
+  display: block;
+  height: 1px;
+  margin-top: calc(var(--label-fs) * 2);
+  background: var(--rule);
 }
 
-.icon {
-  width: 52%;
-  height: 52%;
-}
-
-.cardBody {
-  display: flex;
-  flex-direction: column;
-  gap: calc(8px + (14px - 8px) * var(--p));
-}
-
-.cardTitle {
-  font-size: calc(22px + (38px - 22px) * var(--p));
+.title {
+  margin-top: calc(var(--bf) * (2.4 - 0.8 * var(--stack)));
+  font-family: var(--font);
+  font-size: max(20px, calc(10px + 32.2px * var(--p)));
   font-weight: var(--wght);
   letter-spacing: -0.02em;
-  line-height: 1.08;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
-.cardText {
-  font-family: var(--font-2);
-  font-size: calc(14px + (17px - 14px) * var(--p));
-  line-height: 1.4;
+.desc {
+  margin-top: calc(var(--bf) * (2.3 - 1.2 * var(--stack)));
+  line-height: 1.66;
   text-wrap: pretty;
-  opacity: 0.78;
 }
 
-/* ── Art and blank tiles ───────────────────────────────────── */
-.grid > .artTile {
-  background: #161616;
-}
-
-/* On the dark theme the page is almost the same black: lift the tile a little so
-   its edge still reads. */
-:global([data-theme='dark']) .grid > .artTile {
-  background: #232323;
-}
-
-.art {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.grid > .blank {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-
-/* ── Tablets: two columns ──────────────────────────────────── */
-/* Cards run the full width, the picture and grey tiles pair up under them. */
-@media (max-width: 1023px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: calc(100cqw / 3.4);
+/* Phones: one column, a column under the last, a little closer together
+   (--stack is 1: the flag the spaces above read). */
+@media (max-width: 560px) {
+  .band {
+    --stack: 1;
   }
 
-  .grid > .tile {
-    grid-column: span 1;
-  }
-
-  .grid > .card {
-    grid-column: span 2;
-  }
-}
-
-/* ── Phones: just the cards ────────────────────────────────── */
-@media (max-width: 768px) {
-  .grid {
+  .list {
     grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: auto;
-  }
-
-  .grid > .tile {
-    grid-column: 1;
-  }
-
-  .grid > .card {
-    grid-column: 1;
-    /* Tall enough for the text; the icon chip sits above it. */
-    min-height: calc(100cqw * 0.72);
-  }
-
-  .grid > .artTile,
-  .grid > .blank {
-    display: none;
   }
 }

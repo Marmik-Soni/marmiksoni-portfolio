@@ -8,6 +8,8 @@ export const site = {
   /** The one call to action, used by the navbar and the footer button. */
   contact: { href: '/contact', label: 'Let’s talk' },
   footerHeading: 'Have a project in mind? I’d love to hear about it.',
+  /** The small labels over the footer's bottom row. */
+  footerLabels: { copyright: 'Copyright', time: 'Local time', socials: 'Socials' },
   introCall: { href: 'https://calendar.app.google/XwTzec2SdUAKvJTN6', label: 'Intro Call' },
   socials: [
     { href: 'https://linkedin.com/in/marmiksoni', label: 'LinkedIn' },
