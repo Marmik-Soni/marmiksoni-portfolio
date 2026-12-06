@@ -1,0 +1,278 @@
+/* ── Send ──────────────────────────────────────────────────── */
+/* No closing line. The site's own pill (the owner chose it over a round button
+   and over a bar as wide as the form), magnetic, on the form's right edge, with the
+   note ("* Required", then the thank-you) on its own line below it, on the answers'
+   left edge (the owner's pick of three sketches, 2026-12-06: beside the button it was
+   squeezed into a 56 to 114px column on a phone).
+
+   The button never changes size. What is inside it changes (data-phase, set in
+   ContactForm.tsx), each state a layer in the same place, crossing with the next:
+     idle     "Send message" (or "Try again" after a failed try); the grey pill.
+     sending  a small spinner and "Sending…"; the button fills with ink and is
+              disabled.
+     sent     a tick drawn in and "Delivered"; still filled, and it stays so until
+              something in the form is changed. The form empties meanwhile (see
+              "The roll" below) and the note changes from "* Required" to the
+              thank-you line.
+     failed   a cross drawn in and "Couldn't send"; in the error colour.
+   The width is that of "Send message", kept by a hidden copy of it (`.ghost`) that
+   is the only thing in the flow; the layers are laid over it and centred, so no
+   state can make the button wider or narrower. One ease, in and out, like the page
+   glide. */
+.send {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  /* From the button's bottom to the note's top. */
+  gap: calc(var(--u) * 1.1);
+  padding: 0 0 0 var(--num-w);
+}
+
+/* Two classes, so these win over the shared pill's own colours and cursor. */
+.send .sendButton {
+  position: relative;
+  white-space: nowrap;
+  transition:
+    padding-left var(--sweep) var(--sweep-ease),
+    padding-right var(--sweep) var(--sweep-ease),
+    background-color 0.5s var(--ease),
+    color 0.5s var(--ease);
+}
+
+/* The pill's dot and arrow (pill.module.css) belong to the idle button. While it works
+   or has an answer it is filled (or in the error colour) and its words sit in the middle:
+   the room at both sides is the same, so nothing in the button moves sideways. The width
+   is the same either way. */
+.send .sendButton:not([data-phase='idle']) {
+  --pl: var(--pad-x);
+  --pr: var(--pad-x);
+}
+
+.send .sendButton::before {
+  transition:
+    clip-path var(--sweep) var(--sweep-ease),
+    opacity 0.5s var(--ease);
+}
+
+.send .sendButton:not([data-phase='idle'])::before,
+.send .sendButton:not([data-phase='idle'])::after {
+  opacity: 0;
+}
+
+/* Working and done: the filled pill, the colour a hover gives it (it is also what a
+   pointer already resting on the button just made it). */
+.send .sendButton[data-phase='sending'],
+.send .sendButton[data-phase='sent'] {
+  background-color: var(--ink);
+  color: var(--canvas);
+}
+
+/* The grey of the idle pill, in the error colour (the pill has no outline to colour). */
+.send .sendButton[data-phase='failed'] {
+  background-color: color-mix(in srgb, var(--error) 12%, transparent);
+  color: var(--error);
+}
+
+.send .sendButton[data-phase='sent'],
+.send .sendButton[data-phase='failed'] {
+  cursor: default;
+}
+
+/* Only here to give the button its width (and height): invisible, in the flow. */
+.ghost {
+  display: block;
+  visibility: hidden;
+  line-height: 1.2;
+}
+
+/* One state: laid over the others, centred, and faded in or out. The one coming in
+   waits a moment for the one leaving to start, so they overlap a little instead of
+   both being faint at once. Nothing is transformed, so nothing is left behind at rest.
+   Centred between the button's paddings (--pl and --pr, pill.module.css), the same box
+   the hidden copy fills, so the words slide with the button's own when it is hovered. */
+.layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pl);
+  right: var(--pr);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  line-height: 1.2;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.5s var(--ease),
+    left var(--sweep) var(--sweep-ease),
+    right var(--sweep) var(--sweep-ease);
+}
+
+.layer[data-on='true'] {
+  opacity: 1;
+  /* Only the fade waits; the sliding goes with the button's padding. */
+  transition:
+    opacity 0.5s var(--ease) 0.14s,
+    left var(--sweep) var(--sweep-ease),
+    right var(--sweep) var(--sweep-ease);
+}
+
+/* A word changing in place (idle "Send message" to "Try again") fades in. */
+.word {
+  display: block;
+  animation: word-in 0.5s ease both;
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The spinner: a faint ring with a short arc running round it (the circle is
+   56.5 long). It turns the svg itself, not text, so ClearType is unaffected. It only
+   turns while it is the layer on show. */
+.spinner circle:first-child {
+  opacity: 0.25;
+}
+
+.spinner circle:last-child {
+  stroke-dasharray: 15 41.5;
+}
+
+.layer[data-on='true'] .spinner {
+  animation: send-spin 0.9s linear infinite;
+}
+
+@keyframes send-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* The tick and the cross are drawn in: the path is 1 long (pathLength), shown as a
+   dash 1 long followed by a longer gap, and slid into view once the layer is up. */
+.draw path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
+
+.layer[data-on='true'] .draw path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.45s var(--ease) 0.3s;
+}
+
+/* The note under the button rolls the way text does in a reveal, on the clock the form
+   passes down (`--roll-*`, set from `SEND.roll` and `REVEAL` in ContactForm.tsx). */
+/* The note under the button: "* Required", or after a delivery the thank-you line.
+   Both lie in the same cell (the wider one sets its size), behind a mask: the one
+   leaving rolls up and out, the one arriving rises from below. */
+.hint {
+  align-self: flex-start;
+  display: grid;
+  justify-items: start;
+  font-family: var(--font-2);
+  color: var(--soft);
+  font-size: calc(var(--u) * 0.7);
+  /* The mask, with room for descenders without changing the layout (like
+     `.reveal-line-mask`). */
+  overflow: clip;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+
+.note {
+  grid-area: 1 / 1;
+}
+
+/* Waiting (the thank-you before a delivery) and gone: invisible. */
+.note[data-state='off'],
+.note[data-state='out'] {
+  opacity: 0;
+}
+
+.note[data-state='in'] {
+  animation:
+    note-rise var(--roll-in) cubic-bezier(0.165, 0.84, 0.44, 1) var(--roll-wait) backwards,
+    note-appear var(--roll-in-fade) cubic-bezier(0.39, 0.575, 0.565, 1) var(--roll-wait) backwards;
+}
+
+.note[data-state='out'] {
+  animation:
+    note-leave var(--roll-out) cubic-bezier(0.455, 0.03, 0.515, 0.955),
+    note-vanish var(--roll-out-fade) cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+
+@keyframes note-rise {
+  from {
+    transform: translateY(var(--roll-from));
+  }
+}
+
+@keyframes note-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes note-leave {
+  to {
+    transform: translateY(calc(var(--roll-from) * -1));
+  }
+}
+
+@keyframes note-vanish {
+  from {
+    opacity: 1;
+  }
+}
+
+/* The thank-you is the one line that matters once it shows, so it is in full ink. */
+.thanks {
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* Last, so these win over the rules above (the note's own animation is just as specific). */
+@media (prefers-reduced-motion: reduce) {
+  .send .sendButton,
+  .send .sendButton::before,
+  .layer,
+  .layer[data-on='true'],
+  .layer[data-on='true'] .draw path {
+    transition: none;
+  }
+
+  /* The note simply swaps (its resting opacity says which is on show). */
+  .note[data-state] {
+    animation: none;
+  }
+
+  .word {
+    animation: none;
+  }
+
+  /* A turning spinner becomes a slow pulse. */
+  .layer[data-on='true'] .spinner {
+    animation: send-pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes send-pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
+}

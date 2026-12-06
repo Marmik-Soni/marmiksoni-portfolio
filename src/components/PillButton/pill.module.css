@@ -21,7 +21,7 @@
      pill. Nothing is transformed, so nothing is left behind at rest (AGENTS.md section 2).
    - The text slides because the padding moves: `--pl` and `--pr` swap by one `--slot`, so
      their sum, and the width, never change. The Send button's layers read the same two
-     numbers (ContactForm.module.css), so its words slide with them.
+     numbers (SendButton.module.css), so its words slide with them.
    - Pressing a pill that opens a page sets `data-leaving` (TransitionLink): it stops
      counting as hovered and plays back to rest while the page transition waits
      (`PILL` in lib/motion.ts), so the old page is photographed with the pill at rest.

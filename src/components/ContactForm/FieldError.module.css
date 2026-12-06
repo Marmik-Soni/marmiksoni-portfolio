@@ -1,0 +1,65 @@
+/* An error line (FieldError in ContactForm.tsx). It is in the page all the time, closed, and
+   opens like a text reveal (owner, 2026-12-06: it appeared with a jump, and everything under it
+   jumped too; it has to be smooth: the line rises out of its mask as the room for it opens, and
+   goes back down into it as the room closes, never a fade). The room is a grid row between 0 and
+   its content (`grid-template-rows`, so the height is animated without being measured); the line
+   is the site's reveal, the same hand as `REVEAL` (lib/motion.ts): a short drift, a quick fade,
+   a long soft landing (a little shorter, this is feedback and not an entrance, as in
+   `SEND.roll`). What leaves is the arrival backwards: an ease in, and the room closes just
+   after. While closed the line is `inert` (set by the component), so it is neither read nor
+   reachable. */
+.errorBox {
+  display: grid;
+  grid-template-rows: 0fr;
+  /* The em of the room's mask below is the line's own size. */
+  font-size: calc(var(--u) * 0.7);
+  transition: grid-template-rows 0.5s var(--ease) 0.1s;
+}
+
+.errorBox[data-open] {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.65s var(--ease);
+}
+
+/* The mask. The line is trimmed to its capitals and its baseline, so the tails of the letters
+   hang below the box: the mask is open a little there, and at the sides, and at the top for
+   the overshoot. Its height is the grid row's, down to nothing. */
+.errorMask {
+  min-height: 0;
+  clip-path: inset(-0.3em -1em -0.6em -1em);
+}
+
+/* Trimmed like the rest, so an error row has the same room under it as above it.
+   The gap is padding (a trimmed block takes no margins of its own). No transform is left
+   at rest (AGENTS.md section 2). */
+.error {
+  --L: 1.4;
+  /* From the answer's baseline, so it also clears the answer's descenders. */
+  padding-top: calc(var(--u) * 0.9);
+  color: var(--error);
+  font-size: calc(var(--u) * 0.7);
+  /* Closed: below the mask. Leaving it drops, an ease in; the opacity goes only once it
+     has dropped (it is hidden by the mask by then). */
+  transform: translateY(90%);
+  opacity: 0;
+  transition:
+    transform 0.4s cubic-bezier(0.32, 0, 0.67, 0),
+    opacity 0s linear 0.4s;
+}
+
+.errorBox[data-open] .error {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.08s,
+    opacity 0.45s ease-out 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .errorBox,
+  .errorBox[data-open],
+  .error,
+  .errorBox[data-open] .error {
+    transition: none;
+  }
+}

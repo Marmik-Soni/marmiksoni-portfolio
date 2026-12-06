@@ -168,7 +168,7 @@ export const GLIDE = {
 
 /**
  * The contact form's Send button keeps its size and changes what is inside it (the
- * morph itself is CSS, `ContactForm.module.css`). A delivered message stays on the
+ * morph itself is CSS, `SendButton.module.css`). A delivered message stays on the
  * button until the form is edited; `failedHold` is how long (ms) a failure stays on it
  * before the button can be pressed again.
  *

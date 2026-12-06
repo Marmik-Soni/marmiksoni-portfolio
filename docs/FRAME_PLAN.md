@@ -706,8 +706,8 @@ from those fits; the CSS comments carry the numbers.
   0.7u, the error text's size. No closing line. The space from the last answer's
   baseline to the top of the button is `--send-gap` = 2.4u. A send-failure notice, when
   there is one, sits under the row on the answers' edge (`.after`).
-  **What is inside changes** (`data-phase` on the button, from `ContactForm.tsx`; CSS
-  in `ContactForm.module.css`, one ease `cubic-bezier(.65, 0, .35, 1)`, 0.5s). Each
+  **What is inside changes** (`data-phase` on the button, from `ContactForm.tsx`; `SendButton.tsx` and its CSS
+  in `SendButton.module.css`, one ease `cubic-bezier(.65, 0, .35, 1)`, 0.5s). Each
   state is a `SendLayer`: laid over the same place, centred, crossfaded (the one
   coming in waits 0.14s so they overlap). The width and height come from a hidden copy
   of "Send message" (`.ghost`, the only thing in the flow), so no state can change
