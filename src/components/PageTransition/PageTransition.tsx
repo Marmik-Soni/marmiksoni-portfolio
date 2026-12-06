@@ -14,7 +14,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { jumpTo } from '@/components/providers/SmoothScrollProvider';
 import { ScrollTrigger } from '@/lib/gsap';
-import { prefersReducedMotion, TRANSITION_CLASS } from '@/lib/motion';
+import { PILL, prefersReducedMotion, TRANSITION_CLASS } from '@/lib/motion';
+import { finishTap, tapIn } from '@/lib/tap';
 
 /**
  * Page transition: one masked window, once.
@@ -28,7 +29,13 @@ import { prefersReducedMotion, TRANSITION_CLASS } from '@/lib/motion';
  *
  * The back/forward buttons are plain navigation too.
  */
-type Navigate = (href: string, covered?: () => void) => void;
+type Navigate = (
+  href: string,
+  covered?: () => void,
+  lead?: number,
+  /** Runs just before the old page is photographed (after `lead`). */
+  beforePhoto?: () => void
+) => void;
 
 const NavigateContext = createContext<Navigate | null>(null);
 
@@ -53,7 +60,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   const navigate = useCallback<Navigate>(
-    (href, covered) => {
+    (href, covered, lead = 0, beforePhoto) => {
       if (running.current) {
         if (running.current.href === href) return; // double click
         // Another link: never swallow a click. Drop the animation and go.
@@ -112,18 +119,22 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
               resolve();
             } catch {
               // GSAP can throw while it measures a page whose scroll triggers were
-              // created a moment ago, if one of those (once-only) triggers is
-              // already in view and removes itself mid-loop. One frame later every
-              // trigger is set up and the same call is safe. If it still fails the
-              // new page is shown where it is rather than the screen being stuck.
-              requestAnimationFrame(() => {
+              // created a moment ago ("Cannot read properties of undefined (reading
+              // 'end')"), if one of those (once-only) triggers is already in view and
+              // removes itself mid-loop. A moment later every trigger is set up and the
+              // same call is safe. If it still fails the new page is shown where it is
+              // rather than the screen being stuck. A timer and not requestAnimationFrame:
+              // while this callback is pending the browser holds back rendering, so no frame
+              // comes until it gives up (4s, "DOM update timed out") and the transition is
+              // thrown away. Seen on a touch screen's first tap into a case study.
+              window.setTimeout(() => {
                 try {
                   place();
                 } catch {
                   window.scrollTo(0, 0);
                 }
                 resolve();
-              });
+              }, 60);
             }
           };
           const timeout = window.setTimeout(finish, ARRIVAL_TIMEOUT);
@@ -131,15 +142,20 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
           router.push(href, { scroll: false });
         });
 
+      let wait: number | undefined;
+
       running.current = {
         href,
         cancel: () => {
+          window.clearTimeout(wait);
           transition?.skipTransition();
           cleanUp();
         },
       };
 
       const play = async () => {
+        if (done) return;
+        beforePhoto?.();
         // The window's CSS only applies while this class is on <html>. It also
         // tells the new page's text to wait for the window (TRANSITION_REVEAL_DELAY).
         root.classList.add(TRANSITION_CLASS);
@@ -163,7 +179,12 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         cleanUp();
       };
 
-      void play();
+      // `lead`: the link that was pressed (a pill) is still going back to rest, and the
+      // browser is about to photograph the old page, so the transition waits for it. The
+      // link counts as running meanwhile (a second press is a double click), and another
+      // link cancels the wait like it cancels the animation.
+      if (lead > 0) wait = window.setTimeout(() => void play(), lead);
+      else void play();
     },
     [router]
   );
@@ -171,28 +192,69 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   return <NavigateContext.Provider value={navigate}>{children}</NavigateContext.Provider>;
 }
 
+/**
+ * A pill that has been pressed lets go: `data-leaving` makes its CSS stop treating it as
+ * hovered or focused, so it plays back to rest (pill.module.css). It may be hovered
+ * again when the pointer leaves, or after `PILL.release` ms if the page did not change.
+ */
+function letGo(element: HTMLElement) {
+  element.setAttribute('data-leaving', '');
+  const clear = () => {
+    window.clearTimeout(timer);
+    element.removeEventListener('pointerleave', clear);
+    element.removeAttribute('data-leaving');
+  };
+  const timer = window.setTimeout(clear, PILL.release);
+  element.addEventListener('pointerleave', clear);
+}
+
 /** next/link that changes page with the transition. `onCovered` runs once the
  *  new page replaces the old one under the transition (or at once when the page
- *  simply changes): for things that sit on top of the page and must go. */
+ *  simply changes): for things that sit on top of the page and must go.
+ *  `settle`: a pill. With a mouse it plays back to rest when pressed, and the transition
+ *  waits for it (`PILL.settle`), so the old page is photographed with the pill at rest. With
+ *  a finger there is no hover to play back from: the pill plays its way in, one way
+ *  (`tapIn`, lib/tap.ts), and the transition waits for that (`PILL.tap`) instead. */
 export function TransitionLink({
   href,
   onNavigate,
   onCovered,
+  onClick,
+  settle = false,
   ...props
-}: ComponentProps<typeof Link> & { href: string; onCovered?: () => void }) {
+}: ComponentProps<typeof Link> & { href: string; onCovered?: () => void; settle?: boolean }) {
   const navigate = useContext(NavigateContext);
+  const tapped = useRef<HTMLElement | null>(null);
 
   return (
     <Link
       {...props}
       href={href}
+      onClick={(event) => {
+        onClick?.(event);
+        const plain =
+          event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+        tapped.current = null;
+        if (settle && plain && !event.defaultPrevented) {
+          // A finger plays the pill's way in and holds it (nothing to hover out of); a mouse
+          // lets go and the pill plays back to rest.
+          if (tapIn(event)) tapped.current = event.currentTarget;
+          else letGo(event.currentTarget);
+        }
+      }}
       // Fires only for real in-app navigations, so Ctrl/Cmd+click still opens
       // a new tab as normal.
       onNavigate={(event) => {
         onNavigate?.(event);
         if (!navigate) return;
         event.preventDefault();
-        navigate(href, onCovered);
+        const pill = tapped.current;
+        navigate(
+          href,
+          onCovered,
+          settle ? (pill ? PILL.tap : PILL.settle) : 0,
+          pill ? () => finishTap(pill) : undefined
+        );
       }}
     />
   );

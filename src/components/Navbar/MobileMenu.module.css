@@ -45,7 +45,10 @@
   flex-direction: column;
   padding: 0 var(--px);
   background: var(--canvas);
-  color: var(--ink);
+  /* No `color` here on purpose: the text takes the page's own (body's), which fades
+     once over 0.4s when the theme switches. A `color` of its own, with a transition,
+     restarted itself on every frame and took about twice as long as the background:
+     the slow, awkward switch. Only the background needs a fade of its own. */
   /* Grayscale text like the page's (AGENTS.md section 7): this sits outside
      .page, which is what gives the page its smoothing. */
   will-change: transform;
@@ -53,18 +56,24 @@
   overflow-y: auto;
   visibility: hidden;
   opacity: 0;
+  /* The background follows the theme switch inside it, as the page's does (body). */
   transition:
     opacity 0.35s ease,
+    background-color 0.4s ease,
     visibility 0s linear 0.35s;
 }
 
 .menu[data-state='open'] {
   visibility: visible;
   opacity: 1;
-  transition: opacity 0.35s ease;
+  transition:
+    opacity 0.35s ease,
+    background-color 0.4s ease;
 }
 
-/* A tapped link: gone at once, so the page transition starts from the open menu. */
+/* A tapped link: gone at once, once the page transition has photographed the screen. The
+   lines are not hidden by this: while the transition runs each one is a layer of its own
+   and drops into its mask as the window rises (globals.css, "The phone menu's lines"). */
 .menu[data-state='instant'] {
   transition: none;
 }
@@ -76,54 +85,148 @@
   align-items: center;
   justify-content: space-between;
   height: var(--bar-h);
-  padding-top: var(--m);
-  font-size: calc(17px + (20px - 17px) * var(--p));
+  padding-top: var(--bar-top);
+  font-size: var(--bar-font);
 }
 
-/* ── The links ─────────────────────────────────────────────── */
+/* ── The pages and the theme ───────────────────────────────── */
+/* Low and to the right, where a thumb rests (owner, 2026-12-06: the top left is out
+   of reach, "bottom right but not too bottom right"): flush with the right edge, the
+   same one "Close" sits on, and a clear space above the bottom of the screen
+   (a share of the screen's height, never less than three margins). `margin-top: auto`
+   puts it there; on a short screen (a phone on its side) it simply scrolls. */
+.bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(40px + (72px - 40px) * var(--p));
+  margin-top: auto;
+  padding-top: var(--block-gap);
+  padding-bottom: max(calc(var(--edge) * 3), 11svh);
+  text-align: right;
+}
+
 .links {
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
+  /* The whole width of the menu, so each line's mask is as wide as the screen and the
+     hover arrow (left of the word) has room inside it. */
+  align-self: stretch;
   gap: calc(6px + (14px - 6px) * var(--p));
-  padding-top: var(--block-gap);
-  padding-bottom: var(--block-gap);
   font-size: calc(44px + (120px - 44px) * var(--p));
 }
 
-/* Each link rises out of its own mask (the site's text reveal, in CSS so it is
+/* Each line rises out of its own mask (the site's text reveal, in CSS so it is
    there the moment the menu opens). */
 .item {
+  align-self: stretch;
+  text-align: right;
   line-height: 1.08;
 }
 
-.link {
+/* The movement is the rise. The colour is never transitioned here: the links take it
+   from the menu, which fades once, as the page does (a child with a `color`
+   transition of its own, inside a parent whose `color` is also moving, restarts that
+   transition on every frame and lags behind: that was the slow, awkward switch). The
+   opacity is for the hover below: the others step back. */
+.rise {
   display: inline-block;
-  font-weight: var(--wght);
-  letter-spacing: var(--track);
   transform: translateY(110%);
-  transition: transform 0.4s ease;
+  transition:
+    transform 0.4s ease,
+    opacity 0.3s ease;
 }
 
-.menu[data-state='open'] .link {
+.menu[data-state='open'] .rise {
   /* No transform left at rest (AGENTS.md section 2). */
   transform: none;
-  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(0.12s + var(--i, 0) * 0.07s);
+  transition:
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(0.12s + var(--i, 0) * 0.07s),
+    opacity 0.3s ease;
 }
 
-.menu[data-state='instant'] .link {
+.menu[data-state='instant'] .rise {
   transition: none;
 }
 
-/* The page you are on: a small dot after the word, like the bar's dot. */
-.link[aria-current='page']::after {
+.link {
+  position: relative;
+  font-weight: var(--wght);
+  letter-spacing: var(--track);
+}
+
+/* Hover (owner, 2026-12-06): the pill's own idea. An arrow slides in before the word, as
+   it does in the buttons (pill.module.css), and the other pages step back, so the one
+   under the pointer is the one in front. Only the arrow's place and opacity move, and it
+   is not text, so nothing is left behind at rest. The arrow is drawn as a mask, so it
+   takes the link's colour. Only with a real pointer. */
+.link::before {
   content: '';
-  display: inline-block;
-  width: 0.1em;
-  height: 0.1em;
-  margin-left: 0.12em;
-  vertical-align: 0.62em;
-  border-radius: 50%;
-  background: currentColor;
+  position: absolute;
+  top: 54%;
+  right: calc(100% + 0.14em);
+  width: 0.46em;
+  height: 0.46em;
+  margin-top: -0.23em;
+  background-color: currentColor;
+  -webkit-mask: var(--arrow) center / contain no-repeat;
+  mask: var(--arrow) center / contain no-repeat;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E");
+  opacity: 0;
+  transform: translateX(-0.5em);
+  transition:
+    opacity 0.3s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .link:hover::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  .links:has(.link:hover) .link:not(:hover) {
+    opacity: 0.3;
+  }
+}
+
+/* The page you are on is the lighter one: you are already there. (A dot after the
+   word read as a stray mark, a bug, not as a sign of where you are.) It is the text's
+   own colour, thinned, and not `--soft`: `--soft` is a fixed value that flips the
+   moment the theme does, while this follows the menu's fade like the other links. */
+.link[aria-current='page'] {
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+/* ── The theme ─────────────────────────────────────────────── */
+/* The bar's own icon (ThemeToggle), under the pages, at the right edge, sized with the
+   bar's text. Inside the menu and not in the bar, so the bar shows only the name and
+   "Menu". The padding is the touch area; the negative margin keeps the icon's place. */
+.theme {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  margin: -12px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--bar-font);
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+.theme svg {
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+@media (hover: hover) {
+  .theme:hover {
+    opacity: 0.5;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -132,8 +235,8 @@
     transition: none;
   }
 
-  .link,
-  .menu[data-state='open'] .link {
+  .rise,
+  .menu[data-state='open'] .rise {
     transform: none;
     transition: none;
   }

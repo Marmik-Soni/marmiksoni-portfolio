@@ -81,3 +81,22 @@
     margin-top: calc(24px + var(--m) * 3);
   }
 }
+
+/* Phones (768px and below, where the bar becomes "name and Menu"): the headline and the
+   lede sit in the middle of the screen, top to bottom, and not low (owner, 2026-12-06:
+   "keep em vertically centered"; the headline stays at the left and the lede at the
+   right, as the rule above has them, like the reference's name at the left with its
+   text and links under it). Centred on the whole screen, and not on the frame under the
+   bar: the frame's own middle is half a bar lower, which reads as low. So the room under
+   the text is the margin plus the bar, and the same margin is over it. Nothing is sized
+   here: the headline and the lede keep their own sizes, and the frame is still exactly
+   the rest of the screen. */
+@media (max-width: 768px) {
+  .hero {
+    align-content: center;
+    /* Counted in the headline's size, so it still fits the frame (`--title`). */
+    --hero-extra: calc(var(--m) * 3 + 110px + var(--bar-h));
+    padding-top: var(--edge);
+    padding-bottom: calc(var(--edge) + var(--bar-h));
+  }
+}

@@ -59,6 +59,22 @@ export function readContactForm(data: FormData): ContactValues {
   };
 }
 
+/** The messages for an answer that was left empty: the three that cannot be skipped. */
+const MISSING: Partial<Record<ContactField, string>> = {
+  name: contactCopy.errors.nameMissing,
+  email: contactCopy.errors.emailMissing,
+  message: contactCopy.errors.messageMissing,
+};
+
+/**
+ * Whether `message` is the field's "left empty" message. That one is shown in the field's own
+ * place, as its placeholder (ContactForm.tsx); the others (an email that does not look right,
+ * too many characters) need the visitor's words to stay where they are, so they are a line below.
+ */
+export function isMissingError(field: ContactField, message?: string): boolean {
+  return Boolean(message) && MISSING[field] === message;
+}
+
 export function validateContact({
   name,
   email,

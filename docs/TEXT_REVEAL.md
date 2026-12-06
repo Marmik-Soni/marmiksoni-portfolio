@@ -137,6 +137,69 @@ at 1920, 1440, 1003 and 375px wide). `text-wrap: pretty` is fine on the paragrap
 once the indent is not inherited: the split and the plain paragraph then break the
 same way.
 
+**Hyphenation does not work with the split (tried 2026-12-06, 375px).** Soft hyphens
+(`&shy;`) in the copy, or `hyphens: auto`, would fix the wide gaps a justified phone
+paragraph has around long words ("preferences personal"). But while it measures,
+SplitText turns every word into an inline-block, which cannot break inside, so the
+split lines never use a hyphen and the plain paragraph that replaces them at the end
+does: the lines differ (with `&shy;` in "creativity", "interfaces", "collaboration",
+"preferences" the About paragraph went from "where creativity meets / user-friendly
+interfaces, and" to "where creativity meets user-friendly / interfaces, and my") and
+the text jumps when the reveal ends. Hyphenation needs the reveal changed first (for
+example, never reverting on phones, with lines found by a hyphen-aware measure). The
+copy files were put back as they were. The owner does not want cut words in these
+paragraphs anyway ("no cutting words please", 2026-12-06, after seeing "collab-oration"
+on the dev server while the test copy was in).
+
+**A hyphen inside a word is a break too.** The same reasoning applies to the hyphen in
+"user-friendly": the split treats it as one word, the plain paragraph breaks after the
+hyphen ("user-" / "friendly"), and the text jumps at the end of the reveal. So
+`SetParagraph` holds every hyphenated word together (`whole()` in `SetParagraph.tsx`:
+a `white-space: nowrap` span), and the paragraph has `hyphens: none`. Check with
+`getClientRects()` on each word: none may have rects on two lines (320 to 768px: none).
+
+## Text must not move after it appears (owner, 2026-12-06: "the text shifts after a few seconds")
+
+Two things made text jump one to three seconds after a page opened, on every page:
+
+1. **Fonts that arrived late.** The text was split and measured in the fallback font, and
+   re-laid out when the real one came in: the hero moved sideways, the lede went from
+   three lines to two, the Process descriptions re-wrapped. Satoshi (every lede,
+   description, caption and label) was not preloaded; Trap was. Now all four faces are
+   preloaded (`layout.tsx`), and `Reveal` does not split anything until `fontsReady()`
+   (`lib/fonts.ts`) says they are in: it asks for each face outright with
+   `document.fonts.load` (`document.fonts.ready` resolves at once if no text has asked
+   for a font yet), so the hidden text waits and the reveal starts in the right font.
+   It gives up after `FONT_WAIT` (`lib/motion.ts`, about 3s from the page opening, under
+   the 4s after which the CSS shows hidden text anyway) so a missing font cannot hold
+   text back; `autoSplit` still re-splits if the font turns up after that. Once the
+   fonts are in, every call resolves in a microtask, so a page change never waits.
+   `SmoothScrollProvider` also calls `ScrollTrigger.refresh()` once they are in, because
+   triggers made earlier were measured in the fallback.
+2. **A hyphen at the end of the reveal.** Every revealed block now holds its hyphenated
+   words whole (`keepHyphenatedWordsWhole` in `Reveal.tsx`, the same rule as
+   `whole()` above, applied to all `data-reveal` text): a `white-space: nowrap` span is
+   put in before the split, so the split lines and the plain text have the same breaks
+   and nothing re-wraps when the split is reverted. Without it the Process description
+   "...from wireframes to high-fidelity prototypes..." was four lines while split and
+   three once plain (1536px wide, 26px lost, everything below jumped).
+
+**Do not try to fix (2) with SplitText's `wordDelimiter`.** Cutting words after hyphens
+looks right for plain text, but SplitText cuts a nested element (`.soft`, `.whole`) across
+lines by dropping `word.length + 1` characters per word, so any delimiter that is not one
+separator character corrupts the measure inside spans: the justified About paragraph broke
+a line early (5 lines split, 4 plain) at 1280 and 1440px.
+
+**Checking it.** Headless Chrome over CDP (the Browser pane's timing is unreliable). For
+(1) hold the font files back with the Fetch domain (`Fetch.enable` on `*/fonts/*`, continue
+each request after 2.5s) and log every text block's width, height and top each frame:
+the first split must come after the fonts, and nothing may change after it. For (2)
+compare every block's text rectangles in the last frame before its split is reverted and
+the first frame after (per line: left, top, right, by `Range` over each text node, not
+over the block, or the wrapper boxes count as lines) and the page height: none may
+move. Sweep widths (390, 600, 800, 900, 1024, 1100, 1280, 1366, 1440, 1536, 1600, 1920):
+the break depends on the exact width, and 1440 and 1536 were the ones that failed.
+
 ## Pictures (`components/Picture`)
 
 Every picture frame (the portrait, the Work photos, the case study pictures) drifts up a short way while it fades in: the same drift duration
@@ -191,14 +254,60 @@ Rules this relies on:
   was looking at and the window opens over it. Hiding the menu when the link is
   tapped (the first version did) removes it before the old page is photographed,
   and the window opens over the page behind it with a visible pop.
+- A pill that opens a page (`TransitionLink` with `settle`) is given `data-leaving` on a
+  plain click and the transition starts `PILL.settle` (380ms) later (`lead`, the third
+  argument of `navigate`, a timer that `cancel` clears like the transition itself): the
+  pill plays back to rest first, so the old page is not photographed with it hovered. See
+  "The shared pill" in `FRAME_PLAN.md`.
+- The phone menu does not wait for anything: its lines are layers of the transition itself
+  (`globals.css`, "The phone menu's lines") and drop into their masks, the last first, an
+  ease-in, while the window rises (owner: "it first closes the menu, then it transitions:
+  not smooth, I need chained actions"). The menu is never faded, and the page never waits
+  for it. The rest of the menu stays in the old page's picture. See "The phone menu" in
+  `FRAME_PLAN.md`.
 - Same-page links, reduced motion, a hidden tab and browsers without the View
   Transitions API skip the animation and just change page. The back and forward
   buttons are plain navigation.
 - Arriving on the new page calls `jumpTo` (Lenis) from the provider's layout
   effect. GSAP can throw there while it measures triggers created a moment ago, if
-  a once-only trigger already in view removes itself mid-loop (seen twice in the
-  console, not reproduced in testing). `go()` catches it and retries one frame
-  later, then falls back to `window.scrollTo(0, 0)`, so the screen is never stuck.
+  a once-only trigger already in view removes itself mid-loop ("Cannot read properties
+  of undefined (reading 'end')"; seen twice in the console, then reproduced on 2026-12-06
+  by a touch tap into a case study at 390px). `go()` catches it and retries 60ms later,
+  then falls back to `window.scrollTo(0, 0)`, so the screen is never stuck. **The retry
+  is a timer, never `requestAnimationFrame`**: while the transition's update callback is
+  pending the browser holds back rendering, so no frame comes until it gives up after
+  4s ("Transition was aborted because of timeout in DOM update") and the transition is
+  thrown away (the first version did this: the page still changed, but with no animation
+  and four seconds late).
+
+### The form's error messages
+
+**An answer left empty shows its message as its placeholder** (owner, 2026-12-06: "why don't we use
+the placeholder text as the validation text? The same effect as when the message is delivered and
+the text rolls back to the placeholder... and as the user starts typing they go away"). The
+three that cannot be skipped (name, email, message) have a "left empty" message
+(`isMissingError`, `lib/contact.ts`); when Send finds one, `rollPlaceholdersTo`
+(`ContactForm/rollAnswers.ts`) rolls the field's placeholder out and the message, in the error
+colour, in: the same `rollLines` as the form's roll after a delivery (`SEND.roll`, same hand as
+`REVEAL`), rows one after another. A field's own placeholder cannot be moved, so as in that roll
+a copy is laid over the field for the length of it (`data-rolling` hides the real one) and, when
+it is over, the real placeholder (the form puts the message in the `placeholder` prop, red
+through `aria-invalid`) shows the same words in the same place. It takes the placeholder's room,
+so **nothing on the page moves**: no jump, no new height. Typing stops the roll and, as with any
+placeholder, the first character removes it. A second Send does not roll again what is already
+showing. Screen readers get the message from a visually hidden line (`aria-describedby`).
+
+**An answer with words in it keeps them**, so its message (an email that does not look right, too
+many characters) is a line below it, which opens like a text reveal and not with a jump (`FieldError`,
+`ContactForm.tsx`; the first version of the owner's complaint). The room is a grid row
+(`grid-template-rows: 0fr` to `1fr`, 0.65s on the form's ease, so the height moves without being
+measured), and the line rises out of the room's mask (`translateY(90%)` to none, 1s on
+`REVEAL.ease`'s curve, a 0.45s fade, both 0.08s late). Leaving is the arrival backwards: the line
+drops back into the mask (0.4s, an ease in), the opacity goes only once it has dropped, and the
+room closes after (0.5s, 0.1s late). The component keeps the last message while it leaves, so
+there are words to drop, and it is `inert` while closed. No transform is left at rest. The mask's
+`clip-path` is open a little at the sides and below, for the letters' tails (the line is trimmed
+to its baseline).
 
 ### The masked window (`globals.css`, "Page transition")
 

@@ -6,11 +6,13 @@ import chip from '@/components/Chip/chip.module.css';
 import { Picture } from '@/components/Picture/Picture';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import { PillLink } from '@/components/PillButton/PillLink';
+import pill from '@/components/PillButton/pill.module.css';
 import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import { featured, type Project } from '@/content/projects';
 import { gsap } from '@/lib/gsap';
 import { prefersReducedMotion } from '@/lib/motion';
+import { tapIn } from '@/lib/tap';
 import styles from './Work.module.css';
 
 function ProjectFrame({ project }: { project: Project }) {
@@ -94,8 +96,9 @@ function ProjectFrame({ project }: { project: Project }) {
               <div className={styles.buttons}>
                 <TransitionLink
                   href={`/work/${project.slug}`}
-                  className={chip.chip}
+                  className={`${pill.pill} ${pill.small}`}
                   aria-label={`Case study: ${project.title}`}
+                  settle
                 >
                   Case study
                 </TransitionLink>
@@ -105,6 +108,7 @@ function ProjectFrame({ project }: { project: Project }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={chip.chip}
+                    onClick={tapIn}
                   >
                     <span>Live site</span>
                     <ArrowIcon />

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Reveal } from '@/components/Reveal/Reveal';
 import styles from './SetParagraph.module.css';
 
@@ -14,6 +15,27 @@ interface SetParagraphProps {
   className?: string;
   /** "load" when the paragraph is on screen as the page opens; "scroll" otherwise. */
   when?: 'load' | 'scroll';
+}
+
+/** A word with a hyphen inside it ("user-friendly"): letters, a hyphen, letters. */
+const HYPHENATED = /([\p{L}\p{N}’']+(?:-[\p{L}\p{N}’']+)+)/u;
+
+/**
+ * Words are never cut, and that includes at a hyphen. The reveal splits the text at
+ * spaces and measures each word as one unbreakable box, so its lines never break
+ * "user-friendly" in two; the plain paragraph that replaces them does, unless the word
+ * is held together. Then both break the same way (and no word is cut in half).
+ */
+function whole(text: string) {
+  return text.split(HYPHENATED).map((piece, index) =>
+    index % 2 === 1 ? (
+      <span key={index} className={styles.whole}>
+        {piece}
+      </span>
+    ) : (
+      piece
+    )
+  );
 }
 
 /**
@@ -35,10 +57,10 @@ export function SetParagraph({ text, className, when }: SetParagraphProps) {
         {parts.map((part, index) =>
           part.soft ? (
             <span key={index} className={styles.soft}>
-              {part.text}
+              {whole(part.text)}
             </span>
           ) : (
-            part.text
+            <Fragment key={index}>{whole(part.text)}</Fragment>
           )
         )}
       </p>

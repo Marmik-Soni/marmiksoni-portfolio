@@ -75,9 +75,21 @@
   --edge: var(--px);
 
   /* The navbar is a row of fixed height, so the hero can be exactly the rest
-     of the screen. */
-  --nav-row: calc(36px + (44px - 36px) * var(--p));
-  --bar-h: calc(var(--m) + var(--nav-row));
+     of the screen. On a phone the bar is roomier (owner, 2026-12-06: "too small and no
+     breathing space on top"): 26px above the row, a 46px row (a thumb-sized target)
+     and 21px type at 320px. A tablet was tighter than a phone (the margin above the
+     bar, --m, is only 15px at 768px), so the owner asked for the same room there
+     (2026-12-06): the space above stays 24 to 26px and the row eases down slowly
+     (46px at 320px, 44px at 768px, 43px at 1024px), reaching the desktop's values (the
+     margin above, a 36px row + 8px * --p) at about 1020px and 1440px. So the bar is
+     72px at 375px, 69px at 768px, 67px at 1024px and 76px at 1280px (it was 52, 62
+     and 74px on a tablet). The type eases down from 21px to the desktop's
+     17px + 3px * --p by about 650px. Each is a max() of --p lines, so there is no jump
+     anywhere. */
+  --bar-top: max(var(--m), calc(26px - 12px * var(--p)));
+  --nav-row: max(calc(36px + (44px - 36px) * var(--p)), calc(46px - 12px * var(--p)));
+  --bar-h: calc(var(--bar-top) + var(--nav-row));
+  --bar-font: max(calc(17px + (20px - 17px) * var(--p)), calc(21px - 30px * var(--p)));
 
   /* Trap's measurements, in em, used by .trim below. */
   --font-asc: 0.75;
@@ -147,6 +159,11 @@
   padding: 0;
 }
 html {
+  /* No box over whatever is tapped. Chrome on a touch screen (a phone, or a phone
+     in DevTools) paints a translucent rectangle over every link, button and clickable
+     element for a moment when it is tapped: it is a flash of a coloured box over
+     the type, on every control. It is inherited, so this covers the whole site. */
+  -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
@@ -253,6 +270,83 @@ html.page-transition::view-transition-old(root) {
 
 html.page-transition::view-transition-new(root) {
   animation: page-window 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* The phone menu's lines (components/Navbar/MobileMenu), when a link in it was tapped
+   (owner, 2026-12-06: the menu should close with the page change, "revert the way the
+   fonts come in" and not fade; then, when the page waited for them to finish: "it first
+   closes the menu, then it transitions: not smooth, I need chained actions"). The lines
+   rose out of their masks, so they leave into them, and at the same time as the window
+   rises, not before it: each line is a layer of the transition of its own. The names are
+   given here, from the last line up (a CSS module would rename them, and these selectors
+   would never match). A line exists only in the old state (the menu is gone in the new
+   one), so its picture drops by its own height, and the layer clips it at its bottom
+   edge: the mask. The last line goes first, the arrival backwards; the ease-in is the
+   arrival's ease-out backwards. The rest of the menu (its background, the name, "Close",
+   the theme icon) stays in the old page's picture and dims with it. Five lines are
+   named; the menu has three.
+   Why layers and not the old page's picture: a layer is painted above the new page's
+   window, so every line has to be gone (0.34s, the last at 0.42s) before the window has
+   grown over it, and it is, while the window is still a small box. */
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(1) > a {
+  view-transition-name: menu-line-1;
+}
+
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(2) > a {
+  view-transition-name: menu-line-2;
+}
+
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(3) > a {
+  view-transition-name: menu-line-3;
+}
+
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(4) > a {
+  view-transition-name: menu-line-4;
+}
+
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(5) > a {
+  view-transition-name: menu-line-5;
+}
+
+/* The mask: the line's own box, open a little at the top and the sides for the letters'
+   overshoot, shut at the bottom where it drops out. */
+html.page-transition::view-transition-group(menu-line-1),
+html.page-transition::view-transition-group(menu-line-2),
+html.page-transition::view-transition-group(menu-line-3),
+html.page-transition::view-transition-group(menu-line-4),
+html.page-transition::view-transition-group(menu-line-5) {
+  clip-path: inset(-0.4em -1em 0 -1em);
+}
+
+html.page-transition::view-transition-old(menu-line-1),
+html.page-transition::view-transition-old(menu-line-2),
+html.page-transition::view-transition-old(menu-line-3),
+html.page-transition::view-transition-old(menu-line-4),
+html.page-transition::view-transition-old(menu-line-5) {
+  mix-blend-mode: normal;
+  animation: menu-line-away 0.34s cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+html.page-transition::view-transition-old(menu-line-2) {
+  animation-delay: 0.04s;
+}
+
+html.page-transition::view-transition-old(menu-line-3) {
+  animation-delay: 0.08s;
+}
+
+html.page-transition::view-transition-old(menu-line-4) {
+  animation-delay: 0.12s;
+}
+
+html.page-transition::view-transition-old(menu-line-5) {
+  animation-delay: 0.16s;
+}
+
+@keyframes menu-line-away {
+  to {
+    transform: translateY(110%);
+  }
 }
 
 @keyframes page-dim {
@@ -375,4 +469,15 @@ html.page-transition::view-transition-new(root) {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gap);
+}
+
+/* A button put back to rest at once (`tapIn`, lib/tap.ts): a tapped button played its way in
+   and is reset where it cannot be seen being reset (the tab went away, it scrolled off
+   the screen). The attribute is on for the moment it takes to change the state, so nothing
+   is left to play backwards when the page is looked at again. Everything inside it too. */
+[data-snap],
+[data-snap]::before,
+[data-snap]::after,
+[data-snap] * {
+  transition: none !important;
 }

@@ -19,7 +19,7 @@ export default function NotFound() {
           The link may be old, or the address may have a typo.
         </p>
         <RevealItem>
-          <TransitionLink href="/" className={pill.pill}>
+          <TransitionLink href="/" className={pill.pill} settle>
             Back home
           </TransitionLink>
         </RevealItem>

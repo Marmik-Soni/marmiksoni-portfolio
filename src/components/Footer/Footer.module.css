@@ -91,7 +91,9 @@
 /* The shared pill, scaled up with the message. Padding is in em so the shape
    stays the same at every size. */
 .cta .button {
-  padding: 0.78em 1.9em;
+  /* The pill's own measures (pill.module.css), in this button's size. */
+  --pad-y: 0.78em;
+  --pad-x: 1.9em;
   font-size: calc(19px + (28px - 19px) * var(--p));
 }
 

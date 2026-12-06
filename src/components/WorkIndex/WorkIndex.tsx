@@ -10,6 +10,7 @@ import { Reveal } from '@/components/Reveal/Reveal';
 import { projects, type Project } from '@/content/projects';
 import { Flip, gsap, ScrollTrigger } from '@/lib/gsap';
 import { prefersReducedMotion, VIEW_SWITCH } from '@/lib/motion';
+import { tapIn } from '@/lib/tap';
 import styles from './WorkIndex.module.css';
 
 /** How many projects show at first, and how many each "Show more" adds. */
@@ -198,7 +199,7 @@ export function WorkIndex() {
         <div className={styles.views} role="group" aria-label="Layout">
           <button
             type="button"
-            className={`${pill.pill} ${styles.view}`}
+            className={`${pill.plain} ${styles.view}`}
             aria-label="List"
             aria-pressed={view === 'list'}
             onClick={() => switchView('list')}
@@ -207,7 +208,7 @@ export function WorkIndex() {
           </button>
           <button
             type="button"
-            className={`${pill.pill} ${styles.view}`}
+            className={`${pill.plain} ${styles.view}`}
             aria-label="Grid"
             aria-pressed={view === 'grid'}
             onClick={() => switchView('grid')}
@@ -237,7 +238,8 @@ export function WorkIndex() {
           <button
             type="button"
             className={pill.pill}
-            onClick={() => {
+            onClick={(event) => {
+              tapIn(event);
               focusIndex.current = shown;
               setShown((total) => Math.min(total + PAGE_SIZE, projects.length));
             }}

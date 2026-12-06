@@ -103,6 +103,16 @@
   z-index: 3;
 }
 
+/* The buttons rise with the reveal, so they sit in its mask (`overflow: clip`), and the mask
+   clipped them at their own edge: in the browser (not in a software render) the hovered
+   pill's ink lost its left cap, a flat edge (owner, 2026-12-06: "the case study button is cut
+   from the left when hovered"). The mask gets room on every side, taken back with negative
+   margins so the layout does not move (the contact column does the same). */
+.details .actions {
+  padding: 6px 10px 6px;
+  margin: -6px -10px -6px;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;

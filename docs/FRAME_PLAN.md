@@ -181,10 +181,20 @@ in three parts:
    The style lives in one place, `components/SetParagraph`: from tablet width up
    the first line starts at the third column, every line is justified to both
    edges, leading is tight (1.12) and the size is `calc(26px + 34px * var(--p))`
-   (52px at 1920px; 3 lines at 1920px, 4 at 1440px, 9 on a 375px phone). On phones
-   (768px and below) the lines are left-aligned instead (a justified paragraph
-   leaves huge gaps at 335px wide), with the first line set in by 25%.
-   `text-wrap: pretty` keeps a lone word off the last line.
+   (52px at 1920px; 3 lines at 1920px, 4 at 1440px, 8 on a 375px phone). On phones
+   (768px and below) the paragraph is justified too (owner, 2026-12-06: left-aligned
+   lines "look awkward"), with the first line set in by 25% instead of two columns.
+   A justified line of 335px at 26px (13em) leaves holes of 3 to 4em between words, so
+   the size is the smaller of the desktop curve and `22px + 64px * --p` (they meet at
+   about 750px; 22.7px at 375px): 15em, which cuts the loose lines from 5 to 1 or 3
+   (gaps over 1.2em, both home paragraphs, 360 to 430px). Some remain at every phone
+   width, and they are always long words ("preferences personal", "close
+   collaboration"). Words are never cut (owner, 2026-12-06): no hyphenation, and a word
+   with a hyphen inside ("user-friendly") is held on one line (see "Justified or
+   indented paragraphs" in `docs/TEXT_REVEAL.md`, which also says why hyphenation would
+   need the reveal changed first).
+   `text-wrap: pretty` keeps a lone word off the last line (`balance` changes nothing:
+   the paragraphs are over its line limit).
 2. **Lead**: "I'm passionate about web technologies ..." as smaller text (`.lead`,
    `calc(18px + 8px * var(--p))`) in columns 1 to 5, beside the portrait (columns 7
    to 12). Its first capitals meet the portrait's top edge at every width (within
@@ -277,10 +287,14 @@ with the subject near the middle.
   bottom-aligned) as in the Korr reference. That only works when the title is two
   lines tall; with a one-line title the description sat 40px or more above the
   title's capitals, and title, description and buttons read as unrelated.
-- The buttons are tinted pills (`.chip` in Work.module.css), quieter than the shared
-  pill button; they fill with the ink colour on hover and focus. Made bigger at the
+- The buttons are grey pills: "Case study" is the shared pill in its small size
+  (`pill.pill` + `pill.small`, with the dot-to-fill hover, see "The shared pill") and
+  "Live site" is `components/Chip` (its own hover, see "The shared pill", "Live site"). Both
+  were the same plain tinted chip until the owner (2026-12-06) liked that grey fill more
+  than the bordered pill and had every button made like it. Made bigger at the
   owner's request (2026-12-04): text `14.5px + 5.5px * --p` (17px and 43px tall at
-  1440px, was 14.5px and 35px), padding .65em 1.2em. In the narrow band just above the
+  1440px, was 14.5px and 35px), padding .65em 1.2em (the small pill keeps that height
+  and is about 0.5em wider for its dot). In the narrow band just above the
   stacking point (about 770px) the two pills no longer fit on one line in the 222px
   column and sit one under the other; the column still ends at the photo's bottom. They
   are links inside the revealed description block (`RevealItem`, not split), and their holder
@@ -678,8 +692,9 @@ from those fits; the CSS comments carry the numbers.
   its position. A first pill version also changed width as it worked (closing to a
   round spinner, opening wider for the result); the owner said: "we do not increase
   the width of the button... the text and loading state inside it may change". Now it
-  is the shared pill (`pill.pill`: outline, fills with ink on hover and focus,
-  `useMagnetic(MAGNET.strong)`) on the form's right edge. **The note ("* Required",
+  is the shared pill (`pill.pill`: grey with a dot, a fill that grows from the dot
+  on hover and focus, see "The shared pill" below; `useMagnetic(MAGNET.strong)`) on the
+  form's right edge. **The note ("* Required",
   then the thank-you) is on its own line below the button, on the answers' left edge,
   at every width** (the owner asked on 2026-12-06 for a more balanced place on phones
   and other screens and picked this from three sketches: under the button at the right,
@@ -698,7 +713,7 @@ from those fits; the CSS comments carry the numbers.
   of "Send message" (`.ghost`, the only thing in the flow), so no state can change
   them (measured at 1006px: 198 x 55px in all four states, in the real flow too; at
   390px 186px).
-  - `idle`: "Send message", or "Try again" after a failed try. The outline pill.
+  - `idle`: "Send message", or "Try again" after a failed try. The grey pill.
   - `sending`: a small spinner (a faint ring with a short arc turning) and "Sending…";
     the button fills with ink. It is `aria-disabled` (not `disabled`, so focus stays
     on it) and `handleSubmit` ignores it.
@@ -749,7 +764,8 @@ from those fits; the CSS comments carry the numbers.
        button is "Send message" again and the note rolls back to "* Required".
     The button keeps saying "Delivered" and cannot be pressed (so nothing goes out
     twice) until the visitor changes something. There is no timer on it.
-  - `failed`: the error colour (outline), a cross drawn in and "Couldn't send"; the
+  - `failed`: the error colour (the pill's grey in the error colour: 12% fill, no
+    outline), a cross drawn in and "Couldn't send"; the
     notice with the email fallback shows at the same time. After `SEND.failedHold`
     (2.8s) it goes back to idle, reading "Try again". It cannot be pressed during the
     hold.
@@ -836,19 +852,223 @@ from those fits; the CSS comments carry the numbers.
   before. Do not start a Lenis slide in the same task as a layout change without
   that `resize()`.
 - **Where we differ from the reference on purpose**: the Send button is the
-  site's outlined pill that morphs, not a coloured circle, with no line;
+  site's grey pill that morphs, not a coloured circle, with no line;
   the details labels never go below 10px (the reference's are smaller); "* Required"
   stays as a legend; the placeholder ends in an ellipsis on a phone instead of being
   cut.
 
+## The shared pill (`PillButton/pill.module.css`)
+
+Its hover was studied from a screen recording of a reference site (format only, owner,
+2026-12-06: "a really nice and subtle button hover ... when the user clicks on it, it
+transforms back to its original state as the page transitions"). Frame by frame
+(about 25fps): at rest the pill is a shape with a small dot before the word. On hover
+the dot grows into a circle that sweeps out to fill the pill (the leading edge is a
+visible arc for a few frames), the word turns to the other colour and slides one slot to
+the left, and an arrow slides in on the right; leaving plays it backwards. The pill's
+width never changes.
+
+**Every button is a filled grey pill, with no outline** (owner, 2026-12-06: "I like the
+case study button with the full grey background more than the bordered one with white. Let's
+make all buttons like that"). The grey is the ink colour at 9% (`color-mix`), which reads
+as grey on the light page, on the dark one and on the footer's slab, the same grey the old
+"Case study" chip had. That is `.pill` (footer "Let's talk", "All work", "Show more",
+"Back home", Send), `.small` ("Case study"), `.plain` (the two layout buttons; the one in
+use is ink-filled) and the "Live site" chip. The 1px border is still there, transparent, so
+every pill keeps the exact size it was fitted at (the footer's is still 158 x 58px, Send
+192.4 x 54px); the hover no longer touches any border colour. Send's `failed` state is the
+same grey in the error colour (12%), and `sending` and `sent` are ink-filled as before.
+
+**Speed and ease** (owner, 2026-12-06, after the first version: "the hover is in the
+correct order but it's too quick ... a little smoother and slower, not too slow, a smoother
+ease in and out"). The first version took the recording's 0.2 to 0.25s fill on a hard
+ease-out, `cubic-bezier(0.16, 1, 0.3, 1)`, which is 90% done in the first 0.15s: it read as
+a snap. The second try was 0.65s on `cubic-bezier(0.65, 0, 0.35, 1)` (an ease in and out,
+the contact form's curve), and the owner found that "a little bit too slow: slightly
+quicker won't hurt, but not as fast as before". **Now it is 0.5s on the same curve**
+(which is the number to move if it needs another nudge: `--sweep`, and the pressed one
+below with it): the dot grows slowly, the fill's edge crosses the pill in the middle of
+the sweep (about 30 to 70% of it, three frames of it measured at 25, 40 and 55% of the
+sweep), and it lands softly with the arrow last. The word changes colour as the edge
+passes under it (a share of the sweep, `--word-delay` / `--word-time`: 30 to 58% going in,
+42 to 68% coming out), and the arrow shows a little after the fill starts (`--arrow-delay`)
+and goes at once on the way out, so it is never left in the wrong colour on the open side.
+Those four are custom properties set again when hovered, because a transition takes its
+timing from the state it is going to. The fill's circle ends at 125% (of the box's
+diagonal over root 2): enough to cover the far end of the longest pill (Send, 192 x 54px,
+needs 108%), with no dead time at the end of a slow ease.
+
+How it is built (all in `pill.module.css`, no JavaScript for the hover):
+
+- `.pill::before` is the ink layer, the pill's size (`inset: -1px`, `z-index: -1`,
+  `isolation: isolate` on `.pill` so it stays behind the text), cut with
+  `clip-path: circle(var(--dot) / 2 at var(--dot-x) 50%)` at rest (the dot) and
+  `circle(125% at var(--dot-x) 50%)` on hover. Animating the clip is the sweep.
+- The word's slide is the padding: `--pl` and `--pr` swap (`--pad-x +/- --slot / 2`, so
+  their sum is constant and the width holds) and `padding-left/right` transition. No
+  transform on the text.
+- `.pill::after` is the arrow, drawn as an SVG `mask` over `background: currentColor`,
+  so it follows the text colour; it fades and slides in from the left.
+- Sizes: `--pad-y`, `--pad-x` (set where the pill is used: the footer's
+  `.cta .button` sets its own), `--dot` 0.46em, `--slot` 1.4em, `--sweep` 0.5s with
+  `--sweep-ease` `cubic-bezier(0.65, 0, 0.35, 1)`. The colours are the page's `--canvas`
+  and `--ink`; the footer defines its own pair (`#1c1c1c`, `#f4f4f3`) so the pill inverts
+  correctly on the slab.
+- Hover and focus selectors are `.pill:hover:where(:not([data-leaving]))`, which keeps
+  them at specificity (0,2,0), so the Send button's own phase rules (`data-phase`) win.
+- `.plain` is the old simple pill (padding, border, fills on hover) for the two round
+  layout buttons on `/work`; "Show more" is a real `.pill`.
+
+**On click the pill goes back to rest while the page changes.** A View Transition
+photographs the old page as a still picture, so a pill pressed in the middle of its hover
+would be frozen in that picture, hovered. `TransitionLink` takes a `settle` prop (the pills
+pass it): a plain left click sets `data-leaving` on the link (the hover rules stop applying,
+so the pill plays back to rest) and the transition waits `PILL.settle` (380ms, `lib/motion.ts`)
+before it starts, through the `lead` argument of `navigate`, which is counted as running and
+is cancelled like the transition itself (a second link, a second click). A pressed pill
+goes back a little faster than a hover-out (`.pill[data-leaving] { --sweep: 0.42s }`, so the
+page does not wait the whole 0.5s); `settle` must stay a little under that 0.42s, at about
+90% of it: by then the ease in and out has all but finished (measured with the earlier 0.5s
+return, at 84% of it the dot was still 4px too big in the picture, a small blob; at 90% it
+is at rest). `data-leaving` goes when the pointer leaves, or after
+`PILL.release` (1500ms) if the click did not change the page (same path). Ctrl/Cmd/Shift
+clicks and middle clicks are not plain clicks and skip all this.
+
+**On a touch screen a tap plays the way in, one way** (owner, 2026-12-06: "on the phone there
+is no such thing as hover, so clicking the button had no effect: make it one way for a tap, in
+any touch based environment; only hovering with a mouse triggers the two way transition").
+A finger never hovers (the hover rules are inside `@media (hover: hover)`, so they do not
+apply on a phone), and a hover that plays in and back out has nothing to hold on to. So a tap
+is its own trigger: `tapIn` (`lib/tap.ts`), called from the button's `onClick`, sets
+`data-tapped` when the click came from a finger or a pen (it remembers the last
+`pointerdown`'s `pointerType`; a mouse or the keyboard, `detail === 0`, is not a tap and keeps
+the hover and focus rules). The CSS treats `data-tapped` as the hovered state, in the same
+rule as the keyboard's `:focus-visible`: for the pill (`pill.module.css`), for "Live site"
+(`chip.module.css`: its arrow, its fill from the arrow, the word's colour), and a little
+quicker, and with no slow start (see below). Nothing plays it back. What takes the
+visitor off the button is what comes next:
+- A pill that opens a page (`TransitionLink` with `settle`): **the page transition does not wait
+  for the sweep to finish** (owner, 2026-12-06, first "the page transition on touch happens only
+  when the animation finishes", then "we are still only transitioning after the animation
+  completes: make it a chained action"). The sweep is a quick ease out with no slow start
+  (`.pill[data-tapped]`: 0.3s on `cubic-bezier(0.2, 0.85, 0.3, 1)`, the fill over the whole pill
+  and the word and arrow done in about a third of it), and the transition starts `PILL.tap`
+  (100ms, `lib/motion.ts`) after the tap, as it is under way: 84% done by then. The old page is
+  photographed once, and a pill photographed mid-sweep is a blob, so `finishTap` (`lib/tap.ts`)
+  puts the pill at the very end of its sweep, with no transition (`data-snap`), the instant
+  before the photograph: the picture holds the finished pill and the window rises as the sweep
+  ends. (The first version waited 360ms for the whole sweep, then 0.4s on an ease in and out.
+  The sweep could not run inside the transition itself: a layer of the transition is painted
+  above the rising window, and a pill sits in the middle of the screen, where the window
+  arrives at about 0.3s. The menu's lines can be layers, because they are gone by then.)
+  With a mouse the same wait, `PILL.settle`, is for the pill to go back to rest.
+- "Live site" (a new tab) and "Show more" (the list grows): the button is put back to rest
+  **at once, without a transition** (`data-snap`, `globals.css`: `transition: none` for the
+  moment the state changes) when that cannot be seen: the tab goes away
+  (`visibilitychange`), the button scrolls off the screen (`IntersectionObserver`) or leaves
+  the page, or the next touch lands somewhere else (`pointerdown` outside it).
+- The Send button and the Work page's layout switch do not use it: they have states of their
+  own that answer a tap (sending, pressed).
+Checked in headless Chrome with real touch events (`Input.dispatchTouchEvent`) at 390px: a
+tap sets `data-tapped`, four transitions run, the chip ends filled, a tap elsewhere puts it
+back with none running; "Case study" starts the page transition about 110ms after the tap with
+the pill filled in the photograph; a mouse click still sets `data-leaving` and never
+`data-tapped`.
+
+**A button inside a text reveal's mask needs room.** On the home page "Case study" and "Live site"
+rise with the Work frame's reveal (`RevealItem`, `.reveal-line-mask`, `overflow: clip`), and the
+mask clipped them at their own edge (owner, 2026-12-06: "the case study button is cut from the
+left when hovered": the ink's left cap came out flat, in the browser; a software render did not
+show it). `Work.module.css` gives that mask room on every side (`padding: 6px 10px`, taken back
+with the same negative margins, so nothing moves), as the contact column does. Do the same for
+any button put in a mask; better, keep buttons out of masks (AGENTS.md section 6).
+
+**The small pill: "Case study".** `.small` (pill.module.css) is the pill in the chip's size
+(`14.5px + 5.5px * --p`, `--pad-y` `0.65em - 1px`, `--pad-x` 1.45em, `--dot` 0.4em, `--slot`
+1.3em, all in ems so the dot, the arrow and the slide scale with the type). Same hover,
+same 0.5s, same `settle` on click (it opens a page). 122 x 38px at 779px, the old chip's
+height.
+
+**"Live site": the pill's family, with its own twist** (`components/Chip/chip.module.css`,
+`ArrowIcon.tsx`; the owner, 2026-12-06: first "give live site some other quirky yet super
+minimalistic animation"; then, of the version that rose from the bottom edge in a straight
+line, "I like it, but now it looks too distinctive from our case study button: keep it
+unique while keeping our design code"). So it shares everything of the pill's hover that is
+design code: the ink is a **circle that grows until it fills the pill** (`::before`,
+`clip-path: circle()`, its leading edge an arc), the word changes colour as the edge passes
+it, the same 0.5s on the same ease in and out (`--sweep`, `--sweep-ease`, set again in this
+file), and leaving draws it back to where it began. What is its own: the circle grows **from
+the arrow, at the right** (`--arrow-x`, the arrow's centre), where the pill's grows from its
+dot at the left, and there is **no dot at rest** (`circle(0)`: the arrow is the mark); and
+the **arrow launches**: the first arrow flies out of the corner it points to (top right)
+while a second one slides in from the opposite corner (bottom left), inside a box exactly
+the arrow's size that clips both. As the arrow leaves, the ink appears where it was, a dot,
+the pill's own dot in effect, and grows from there. The text does not move; the size never
+changes. The arrows take 0.7 of the sweep, the second starting 0.28 in, and on the way back
+the order reverses (the fill draws back into a dot where the arrow was, and the arrow
+returns in its place). The colour change is 0.2 of the sweep long, starting at 0.3 going
+in and 0.46 coming out (`--word-delay`, set again when hovered, like the pill's): the ink
+starts at the right, so its edge passes the middle of the word at about 40% of the sweep in
+and 58% out. Checked in headless Chrome at 1440px by pausing every transition at 60 to
+450ms (and 240 to 620ms leaving). Only with a real pointer, and the focus ring has the
+same. Reduced motion shows the two end states with nothing between. Both arrows sit in an
+`aria-hidden` box: a screen reader gets the text, "Live site (opens in a new tab)".
+
+The Send button keeps its own states (`data-phase`): it is a pill whose hover is the same
+sweep, but once it is working (`sending`, `sent`, `failed`) the dot and arrow are gone,
+`--pl` and `--pr` are equal so the label layers sit centred, and the fill is the state's.
+Its width is the same in every state (measured: 192.4 x 54px in all four at 779px).
+
 ## The phone menu
 
-At 768px and below the navbar's links are hidden, so a "Menu" text button
-(`MobileMenu`, inside the bar) opens the pages full screen: About, Work, Let's talk,
-set big, with a dot after the page you are on. Space and type only. The name, the
-theme switch and "Close" sit in the same row as the bar, so only "Menu" turns into
-"Close". It is only reachable at the top of a page, like the desktop links (the bar
-scrolls away with the page).
+At 768px and below the navbar's links and theme switch are hidden: the bar is the
+name and a "Menu" text button (`MobileMenu`, inside the bar), which opens the pages
+full screen: About, Work, Let's talk, set big, with the theme under them. Space and
+type only. The name and "Close" sit in the same row as the bar, so only "Menu" turns
+into "Close". It is only reachable at the top of a page, like the desktop links (the
+bar scrolls away with the page).
+
+Redone on 2026-12-06 after the owner's phone review ("the header and menu are too
+small and have no breathing space on top", the options "out of reach of the thumb",
+"that dot looks more like a bug", "dark and light mode inside the menu"):
+
+- **A roomier bar on phones.** `--bar-top` (the space above the row), `--nav-row` and
+  `--bar-font` (globals.css) are each a `max()` of the desktop line and a phone line,
+  so a 320px phone gets 26px above a 46px row (a thumb-sized target) set in 21px, and
+  they ease down to the desktop's values with no jump. 375px: 72px bar (was 41px), 25.9px
+  above, 20.6px type. `--bar-h` is the sum, so the hero, the page titles' tops
+  (`--page-title-top - --bar-h`), the 404 page and the menu's own row all follow.
+- **Tablets get the same room** (owner, 2026-12-06: a tablet was tighter than a phone,
+  because the margin above the bar, `--m`, is 15px at 768px). The space above is now
+  `max(--m, 26px - 12px * --p)` and the row `max(36px + 8px * --p, 46px - 12px * --p)`:
+  the lines are flatter, so the room holds across tablets and meets the desktop's
+  values at about 1020px (space above) and 1440px (row). The type is unchanged
+  (`max(17px + 3px * --p, 21px - 30px * --p)`: 17.4px at 768px). Bar height, before and
+  after: 768px 52 to 69px, 820px 54 to 68px, 1024px 62 to 67px, 1280px 74 to 76px;
+  1440px and up are as they were (82px). The hero is still exactly one screen (820x1180:
+  68px bar + 1112px hero).
+- **The pages are low and at the right** (`.bottom`): flush with the right edge (the same
+  edge "Close" is on), right-aligned, with `max(3 * --edge, 11svh)` under them (about
+  90px on an 812px phone): "bottom right but not too bottom right". On a short screen (a
+  phone on its side) the menu scrolls.
+- **No dot.** The page you are on is the **lighter** link, set with `aria-current`: you
+  are already there; the others are what a tap does. A dot after the word read as a stray
+  mark. (The desktop bar still has its dot under the current page.) The lighter colour is
+  `color-mix(in srgb, currentColor 55%, transparent)`, the text's own colour thinned, and
+  not `--soft`: `--soft` flips the instant the theme does, while this follows the fade.
+- **The theme is in the menu**, not the bar: the same sun and moon icon (`ThemeToggle`,
+  the owner asked for the icon, not words, 2026-12-06), under the pages at the same right
+  edge, sized with the bar's text, with a 12px touch area. It is outside the text mask (it
+  leans toward the pointer and a mask would clip that). The menu stays open and follows the
+  new colours.
+- **The theme fades once, like the page.** The menu sets no `color` of its own: it is a
+  portal on `<body>`, so its text takes the body's, which fades over 0.4s with the body's
+  background; the menu fades only its own `background-color`, the same 0.4s. Nothing inside
+  it (`.rise`, the links, the icon) has a `color` transition. A `color` of its own on the
+  menu, with a transition, restarted on every frame in Chrome and took about twice as long as
+  the background (text still half-faded when the background had finished): the slow,
+  awkward switch the owner noticed. Check with `menu.getAnimations()` after a click: only
+  `background-color` on the menu, and the body's `background-color` and `color`.
 
 - The overlay is a portal on `<body>`, not inside `.page`: `.page` has
   `will-change: transform`, so a fixed element inside it would be sized to the page,
@@ -865,13 +1085,46 @@ scrolls away with the page).
   once and without a fade so the new page is never photographed with a half-faded
   menu. Tapping the page you are already on, or the name on the home page, simply
   closes it with a fade.
-- The links rise out of their masks in CSS (`transform: none` at rest, AGENTS.md
-  section 2).
+- **The menu closes by playing its arrival backwards, at the same time as the window
+  rises** (owner, 2026-12-06: "a menu closing animation too when the page transitions";
+  when the first try faded the whole menu: "why are we fading the menu? Can't we just
+  revert the way the fonts are coming to make them disappear?"; and when the page then
+  waited for the lines to finish: "it first closes the menu, then it transitions: not
+  smooth, I need chained actions"). **Never fade the menu or its text**, and **never make
+  the page wait for the menu**: the lines rose out of their masks, so they leave into them,
+  and that is part of the transition, not a step before it. Each of the lines is a View
+  Transition layer of its own (`globals.css`, "The phone menu's lines": `menu-line-1` is the
+  last line, up to `menu-line-5`; the menu has three, so five names are enough for a longer
+  list; named there and not in the CSS module, which would rename them). Only the old state
+  has them, so each drops by its own height (`menu-line-away`, `translateY(110%)`, 0.34s on
+  `cubic-bezier(0.32, 0, 0.67, 0)`, an ease-in: the arrival was an ease-out), the **last line
+  first** (0.04s between them), and the layer's `clip-path` is the mask. Everything else in
+  the menu (its background, the name, "Close", the theme icon) stays in the old page's
+  picture and is dimmed with it as the window rises. A layer is painted above the new page,
+  so each line has to be gone before the window has grown over it: they are (the last at
+  0.42s of the 0.95s window; checked in headless Chrome at 390px, paused at 0, 120, 250, 400
+  and 600ms: the lines clip as they drop, nothing is left on the window). The tap changes
+  the menu to `instant` (hidden at once, no fade) only once the old page is photographed
+  (`onCovered`), so the layers are made from the open menu. Tapping the page you are on,
+  Close and Escape are the ordinary close, with its fade, and start no transition.
+  (Two earlier tries: the whole open menu as one layer, which had to fade to let the window
+  show; then the lines dropping first with the page waiting for them (`lead`), which the
+  owner found sequential. Do not go back to either.)
+- **Hover** (a real pointer only, `@media (hover: hover)`: a phone has none, and the
+  browser pane's mobile emulation reports none either, so test it at a width of 768px
+  or less in a normal window, or force it with a class): the pill's own idea. An arrow
+  slides in before the word (`.link::before`, an SVG mask so it takes the link's colour)
+  and the other pages step back to 30% (`.links:has(.link:hover) .link:not(:hover)`), so
+  the one under the pointer is in front. `.links` and `.item` are stretched to the menu's
+  full width so each line's mask has room for the arrow. Only the arrow's opacity and
+  place move; nothing is left on a transform at rest.
+- The links and the theme rise out of their masks in CSS (`transform: none` at rest,
+  AGENTS.md section 2), one after another.
 
 ## How it is built
 
-- `--bar-h` (globals.css): the navbar is a fixed-height row, so the hero is
-  `100svh - var(--bar-h)`.
+- `--bar-h` (globals.css): the navbar is a fixed-height row (`--bar-top` + `--nav-row`,
+  both roomier on phones, see "The phone menu"), so the hero is `100svh - var(--bar-h)`.
 - `--edge`: the one margin for the bottom of frames 1 and 4 (it equals the page
   side padding).
 - Hero headline size (`--title`, Hero.module.css): the `--p` curve, with a phone
@@ -943,6 +1196,7 @@ scrolls away with the page).
 | 1024px and up | Process: label, title and description in one row |
 | 900px and up | Hero lede beside the headline, level with its last baseline, in two or three lines |
 | 899px and below | Hero lede drops under the headline, right-aligned |
+| 768px and below (hero) | Headline (left) and lede (right) centred vertically on the screen (below) |
 | 769 to 1023px | Process: the description drops under the title |
 | 768px and below | Everything stacks, photo first. Process: label, title and description one under the other. Navbar links are replaced by a "Menu" button (the phone menu, above). |
 
@@ -959,6 +1213,24 @@ narrower one gets three lines (946px: 3 lines, 95px clear; 900px: 3 lines, 52px
 clear; 1024px: 2 lines, 89px clear). Below about 900px even four short lines do not
 fit beside it, so it goes under. If the headline or lede copy changes length,
 re-measure those gaps.
+
+**Phones centre the hero vertically** (768px and below, the same switch as the phone
+menu; owner, 2026-12-06). The first try centred the text across as well ("get the title
+and the subtext on the centre"); the owner meant the **position**, not the alignment:
+the headline stays **left-aligned** and the lede **right-aligned** (as the rule above has
+them), like the reference's name at the left with its right-hand links (marmiksoni.co on
+a phone: the name at the left, the links right-aligned under it, the small text at the
+left, the group in the middle of the screen). So the pair sits in the middle of the
+**screen**, top to bottom, not of the frame under the bar (that middle is half a bar
+lower and reads as low): the frame has `--edge` over the text and `--edge + --bar-h`
+under it, and `--hero-extra` counts the bar again so the headline still fits a short
+frame. Nothing is sized there: the headline and lede keep their sizes, and bar plus hero
+are still exactly the screen. Measured: 375x812 (text 287 to 524, middle 406 of 406,
+headline left at 17, lede right edge 355), 320x568 (168 to 400, middle 284 of 284; the
+headline 48px, no overflow), 700x360 (bar 50 + hero 310 = 360). Tablets (769 to 899px)
+keep the headline at the bottom left and the lede under it at the right; so does
+everything above. The reference's own group sits a little above the middle (about 41% of
+the height) with no bar above it; ours is on the exact middle of the screen.
 
 The `/contact` page keeps its own breakpoint, 768px (see "`/contact`"), because its
 columns (form and details) are fitted to the reference's proportions and the

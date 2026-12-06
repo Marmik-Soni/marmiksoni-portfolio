@@ -14,6 +14,7 @@ import {
   TRANSITION_CLASS,
   TRANSITION_REVEAL_DELAY,
 } from '@/lib/motion';
+import { tapIn } from '@/lib/tap';
 import styles from './LiveButton.module.css';
 
 /** The button arrives after the facts beside it, whose lines rise one by one. */
@@ -63,7 +64,14 @@ export function LiveButton({ href, className }: { href: string; className?: stri
 
   return (
     <div ref={holder} className={`${styles.holder} ${className ?? ''}`}>
-      <a ref={linkRef} href={href} target="_blank" rel="noopener noreferrer" className={chip.chip}>
+      <a
+        ref={linkRef}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={chip.chip}
+        onClick={tapIn}
+      >
         <span>Live site</span>
         <ArrowIcon />
         <span className="sr-only"> (opens in a new tab)</span>

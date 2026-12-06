@@ -58,6 +58,15 @@ export const REVEAL_PICTURE = {
 export const LOAD_DELAY = 0.15;
 
 /**
+ * How long text waits for the site's fonts before it is revealed anyway (`fontsReady`,
+ * lib/fonts.ts). Milliseconds. `until` is counted from when the page opened, and it has
+ * to stay well under the 4s after which the CSS shows hidden text by itself
+ * (`reveal-fallback`, globals.css); `least` is the shortest wait, for a page that
+ * opens late (a client-side page change, where the fonts are already in anyway).
+ */
+export const FONT_WAIT = { until: 3000, least: 400 } as const;
+
+/**
  * Wait before text starts on a page that is arriving through the page
  * transition, so lines rise as the new page settles. The transition itself is
  * defined in globals.css ("Page transition").
@@ -187,6 +196,36 @@ export const SEND = {
  */
 export const COPY = {
   hold: 1800,
+} as const;
+
+/**
+ * The site's pill (`components/PillButton/pill.module.css`), studied from a reference
+ * recording (frame by frame, 2026-12-06): a dot at rest that grows into a fill sweeping
+ * the pill, the text sliding aside for an arrow; leaving plays it backwards.
+ * The CSS owns the looks (`--sweep`: 0.5s hovering, an ease in and out; 0.42s once the pill
+ * is pressed, `[data-leaving]`); this is what the code has to agree with.
+ */
+export const PILL = {
+  /**
+   * ms. A pill that opens a page is let go of first: it plays back to rest while the
+   * page transition waits, because the transition photographs the old page and a pill
+   * caught mid-sweep would be frozen in that picture. A little under the pressed sweep
+   * (0.42s): its ease in and out has covered all but about 0.4% by 90% of it, 0.38s (at
+   * 84% the dot was still 4px too big, which showed as a small blob in the picture).
+   */
+  settle: 380,
+  /**
+   * ms. On a touch screen (`lib/tap.ts`) a pressed pill that opens a page plays its way in, one
+   * way, and the page transition does not wait for it to finish (owner, 2026-12-06: "we are
+   * still only transitioning after the animation completes: make it chained"). The old page has
+   * to be photographed once, though, and a pill photographed mid-sweep is a blob; so the
+   * sweep is a quick ease out (`.pill[data-tapped]`, 0.3s: 84% done at this time, the fill
+   * over the whole pill) and the pill is put at the very end of it (`finishTap`) as the
+   * page is photographed: the transition starts as the sweep does.
+   */
+  tap: 100,
+  /** ms. The pill may be hovered again this long after a click that did not change page. */
+  release: 1500,
 } as const;
 
 /**

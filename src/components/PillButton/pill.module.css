@@ -1,11 +1,70 @@
-/* The site's one button: used by the footer call to action and the contact
-   form. Works on <a> and <button>. Sizing comes from the --p curve. */
+/* The site's one button: used by the footer call to action, "All work", "Show more",
+   "Back home", the contact form's Send and, small (`.small`), "Case study". Works on <a>
+   and <button>. Sizing comes from the --p curve.
+
+   It is a filled grey pill, with no outline (owner, 2026-12-06: "I like the case study
+   button with the full grey background more than the bordered one with white. Let's make
+   all buttons like that"): the ink colour at 9%, which reads as grey on the light page,
+   on the dark one and on the footer's slab. The 1px border is kept, transparent, so every
+   pill keeps the size it was fitted at.
+
+   The hover is studied from a reference recording, frame by frame (2026-12-06, owner:
+   "a really nice and subtle button hover"). At rest the pill has a small dot before its
+   text. On hover the dot grows into a fill that sweeps across the pill (a circle growing
+   from where the dot is, so its leading edge is an arc), the text slides left, the
+   colours swap, and an arrow comes in where the text was. Leaving plays it backwards
+   (the fill draws back into the dot) in the same time. The pill never changes size: what
+   the dot takes at the left, the arrow takes at the right.
+
+   - The fill and the dot are one thing, `::before`: a full-size layer of ink, cut to a
+     circle (`clip-path`). At rest the circle is the dot; hovered it is far bigger than the
+     pill. Nothing is transformed, so nothing is left behind at rest (AGENTS.md section 2).
+   - The text slides because the padding moves: `--pl` and `--pr` swap by one `--slot`, so
+     their sum, and the width, never change. The Send button's layers read the same two
+     numbers (ContactForm.module.css), so its words slide with them.
+   - Pressing a pill that opens a page sets `data-leaving` (TransitionLink): it stops
+     counting as hovered and plays back to rest while the page transition waits
+     (`PILL` in lib/motion.ts), so the old page is photographed with the pill at rest.
+     (`:where` keeps the hovered rules as weak as a plain `:hover`, so a pill's own
+     states, such as the Send button's, still win over them.) */
 .pill {
+  /* The room each side has when the dot and the arrow are not counted: what the pill's
+     padding used to be. */
+  --pad-y: calc(15px + (20px - 15px) * var(--p));
+  --pad-x: calc(36px + (52px - 36px) * var(--p));
+  /* One dot, and the room the dot or the arrow takes beside the text. */
+  --dot: 0.46em;
+  --slot: 1.4em;
+  /* Slow start, quick middle, soft landing, both ways (owner, 2026-12-06: the first
+     version, 0.45s on a hard ease-out that was 90% done in the first 0.15s, was "too
+     quick": smoother, an ease in and out, not too slow; then 0.65s was "a little bit too
+     slow": slightly quicker, but not as fast as before). The same curve as the contact
+     form's states. */
+  --sweep: 0.5s;
+  --sweep-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Where the dot is: its centre, from the pill's outer edge (past the 1px border). */
+  --dot-x: calc(var(--pad-x) + 1px);
+  /* Left and right padding at rest (the dot at the left) and hovered (the arrow at the
+     right). Their sum is the same. */
+  --pl: calc(var(--pad-x) + var(--slot) / 2);
+  --pr: calc(var(--pad-x) - var(--slot) / 2);
+  /* When the word changes colour, and when the arrow shows, as shares of the sweep. The
+     word changes as the fill's edge passes under it; going in that is about 30 to 58% of
+     the sweep, coming out about 42 to 68% (the edge passes it the other way round). The
+     arrow comes in a little after the fill starts and goes at once. They are set again
+     when hovered (below): a transition takes its timing from the state it is going to. */
+  --word-delay: calc(var(--sweep) * 0.42);
+  --word-time: calc(var(--sweep) * 0.26);
+  --arrow-delay: 0s;
+  --arrow-time: calc(var(--sweep) * 0.3);
+
+  position: relative;
+  isolation: isolate;
   display: inline-block;
-  padding: calc(15px + (20px - 15px) * var(--p)) calc(36px + (52px - 36px) * var(--p));
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  padding: var(--pad-y) var(--pr) var(--pad-y) var(--pl);
+  border: 1px solid transparent;
   border-radius: 999px;
-  background-color: transparent;
+  background-color: color-mix(in srgb, var(--ink) 9%, transparent);
   color: inherit;
   font-family: var(--font-2);
   font-size: calc(17px + (20px - 17px) * var(--p));
@@ -14,28 +73,172 @@
   cursor: pointer;
   /* No transition on transform: GSAP drives the magnetic movement. */
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    padding-left var(--sweep) var(--sweep-ease),
+    padding-right var(--sweep) var(--sweep-ease),
+    color var(--word-time) ease var(--word-delay);
 }
 
-/* Only with a real pointer, so the fill can't stick after a tap on touch. */
+/* Pressed: it plays back to rest a little faster than a plain hover-out would, so the page
+   transition does not wait long for it (`PILL.settle`, lib/motion.ts, must agree). */
+.pill[data-leaving] {
+  --sweep: 0.42s;
+}
+
+/* The small size, the one "Case study" has beside "Live site" (the owner asked for those
+   buttons bigger on 2026-12-04: 14.5px at 320px to 20px at 2560px, the same curve). The
+   same measures in ems, so the dot, the arrow and the slide scale with the type; the
+   padding sums to what the old chip had, plus the dot's room (the height is the old chip's
+   exactly: the border takes 1px of the padding above and below). */
+.small {
+  --pad-y: calc(0.65em - 1px);
+  --pad-x: 1.45em;
+  --dot: 0.4em;
+  --slot: 1.3em;
+  font-size: calc(14.5px + (20px - 14.5px) * var(--p));
+  white-space: nowrap;
+}
+
+/* The dot, and the fill it grows into. Over the border too (-1px), so the fill covers
+   the whole pill, edge to edge. */
+.pill::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--ink);
+  clip-path: circle(calc(var(--dot) / 2) at var(--dot-x) 50%);
+  transition: clip-path var(--sweep) var(--sweep-ease);
+}
+
+/* The arrow, in the room the text left at the right. Drawn as a mask so it takes the
+   text's colour, which is swapping at the same time. Only its opacity and place move. */
+.pill::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(var(--pad-x) - 0.5em);
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: var(--arrow) center / contain no-repeat;
+  mask: var(--arrow) center / contain no-repeat;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E");
+  opacity: 0;
+  transform: translate(-0.9em, -50%);
+  transition:
+    opacity var(--arrow-time) ease var(--arrow-delay),
+    transform var(--sweep) var(--sweep-ease);
+}
+
+/* Hovered, or focused with the keyboard: the fill has swept the pill, the text is on the
+   other side. Only with a real pointer, so it can't stick after a tap on touch. */
 @media (hover: hover) {
-  .pill:hover {
-    background-color: var(--ink);
-    border-color: var(--ink);
+  .pill:hover:where(:not([data-leaving])) {
+    --pl: calc(var(--pad-x) - var(--slot) / 2);
+    --pr: calc(var(--pad-x) + var(--slot) / 2);
+    --word-delay: calc(var(--sweep) * 0.3);
+    --word-time: calc(var(--sweep) * 0.28);
+    --arrow-delay: calc(var(--sweep) * 0.25);
+    --arrow-time: calc(var(--sweep) * 0.4);
     color: var(--canvas);
+  }
+
+  .pill:hover:where(:not([data-leaving]))::before {
+    clip-path: circle(125% at var(--dot-x) 50%);
+  }
+
+  .pill:hover:where(:not([data-leaving]))::after {
+    opacity: 1;
+    transform: translate(0, -50%);
   }
 }
 
-.pill:focus-visible {
-  background-color: var(--ink);
-  border-color: var(--ink);
+/* Focused with the keyboard, or tapped (`data-tapped`, set by `tapIn`, lib/tap.ts): the same
+   state. A finger has no hover, so a tap plays the way in and nothing plays it back (owner,
+   2026-12-06: one way for a touch screen, two ways only for a mouse's hover). */
+.pill:focus-visible:where(:not([data-leaving])),
+.pill[data-tapped] {
+  --pl: calc(var(--pad-x) - var(--slot) / 2);
+  --pr: calc(var(--pad-x) + var(--slot) / 2);
+  --word-delay: calc(var(--sweep) * 0.3);
+  --word-time: calc(var(--sweep) * 0.28);
+  --arrow-delay: calc(var(--sweep) * 0.25);
+  --arrow-time: calc(var(--sweep) * 0.4);
   color: var(--canvas);
+}
+
+/* A touch answers at once, and the page does not wait for it (`PILL.tap`, lib/motion.ts,
+   is how long it runs before the page transition starts; the pill is then put at the end of
+   it, `finishTap`, lib/tap.ts). So no slow start: a quick ease out, the fill over the whole
+   pill and the word and arrow done in about a third of it. */
+.pill[data-tapped] {
+  --sweep: 0.3s;
+  --sweep-ease: cubic-bezier(0.2, 0.85, 0.3, 1);
+  --word-delay: calc(var(--sweep) * 0.08);
+  --word-time: calc(var(--sweep) * 0.25);
+  --arrow-delay: 0s;
+  --arrow-time: calc(var(--sweep) * 0.3);
+}
+
+.pill:focus-visible:where(:not([data-leaving])) {
   /* Keep the pill shape; the global a:focus-visible rule squares it off. */
   border-radius: 999px;
 }
 
+.pill:focus-visible:where(:not([data-leaving]))::before,
+.pill[data-tapped]::before {
+  clip-path: circle(125% at var(--dot-x) 50%);
+}
+
+.pill:focus-visible:where(:not([data-leaving]))::after,
+.pill[data-tapped]::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
 .pill[aria-disabled='true'] {
   cursor: progress;
+}
+
+/* Reduced motion: the same two states, with nothing moving between them. */
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .pill::before,
+  .pill::after {
+    transition: none;
+  }
+}
+
+/* The plain pill: a round button holding an icon (the Work page's layout switch). The same
+   grey fill as the others, but no dot, no arrow, no sweep: it fills with ink when hovered
+   or when it is the layout in use. */
+.plain {
+  display: inline-block;
+  padding: calc(15px + (20px - 15px) * var(--p)) calc(36px + (52px - 36px) * var(--p));
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: inherit;
+  font-family: var(--font-2);
+  font-size: calc(17px + (20px - 17px) * var(--p));
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .plain:hover {
+    background-color: var(--ink);
+    color: var(--canvas);
+  }
+}
+
+.plain:focus-visible {
+  background-color: var(--ink);
+  color: var(--canvas);
+  border-radius: 999px;
 }

@@ -65,7 +65,6 @@
 
 .bar .view[aria-pressed='true'] {
   background-color: var(--ink);
-  border-color: var(--ink);
   color: var(--canvas);
 }
 

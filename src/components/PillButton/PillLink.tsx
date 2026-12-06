@@ -15,7 +15,7 @@ export function PillLink({ href, children }: { href: string; children: ReactNode
   const ref = useMagnetic(MAGNET.strong);
 
   return (
-    <TransitionLink ref={ref} href={href} className={pill.pill}>
+    <TransitionLink ref={ref} href={href} className={pill.pill} settle>
       {children}
     </TransitionLink>
   );

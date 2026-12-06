@@ -70,6 +70,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="font/woff2"
           crossOrigin="anonymous"
         />
+        {/* Satoshi sets every lede, description, caption and label, and the first screen
+            has them: without these it arrived after the first layout and all of that text
+            moved when it did. All four faces are on the critical path. */}
+        <link
+          rel="preload"
+          href="/fonts/Satoshi-Regular.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/Satoshi-Medium.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <script id="fluid-scale-init" dangerouslySetInnerHTML={{ __html: initScript }} />
       </head>
       <body>

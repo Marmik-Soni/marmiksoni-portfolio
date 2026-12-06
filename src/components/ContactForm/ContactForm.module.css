@@ -98,6 +98,13 @@
   color: var(--soft);
 }
 
+/* An answer left empty shows what is wrong in its own place, as its placeholder (owner,
+   2026-12-06: "use the placeholder as the validation text"): the same size and place, in the
+   error colour. It goes as soon as something is typed, as any placeholder does. */
+.input[aria-invalid='true']::placeholder {
+  color: var(--error);
+}
+
 /* Keep browser autofill from painting its own background and text colour. */
 .input:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 100px var(--canvas) inset;
@@ -141,14 +148,70 @@
 }
 
 /* ── Messages ──────────────────────────────────────────────── */
+/* An error line (FieldError in ContactForm.tsx). It is in the page all the time, closed, and
+   opens like a text reveal (owner, 2026-12-06: it appeared with a jump, and everything under it
+   jumped too; it has to be smooth: the line rises out of its mask as the room for it opens, and
+   goes back down into it as the room closes, never a fade). The room is a grid row between 0 and
+   its content (`grid-template-rows`, so the height is animated without being measured); the line
+   is the site's reveal, the same hand as `REVEAL` (lib/motion.ts): a short drift, a quick fade,
+   a long soft landing (a little shorter, this is feedback and not an entrance, as in
+   `SEND.roll`). What leaves is the arrival backwards: an ease in, and the room closes just
+   after. While closed the line is `inert` (set by the component), so it is neither read nor
+   reachable. */
+.errorBox {
+  display: grid;
+  grid-template-rows: 0fr;
+  /* The em of the room's mask below is the line's own size. */
+  font-size: calc(var(--u) * 0.7);
+  transition: grid-template-rows 0.5s var(--ease) 0.1s;
+}
+
+.errorBox[data-open] {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.65s var(--ease);
+}
+
+/* The mask. The line is trimmed to its capitals and its baseline, so the tails of the letters
+   hang below the box: the mask is open a little there, and at the sides, and at the top for
+   the overshoot. Its height is the grid row's, down to nothing. */
+.errorMask {
+  min-height: 0;
+  clip-path: inset(-0.3em -1em -0.6em -1em);
+}
+
 /* Trimmed like the rest, so an error row has the same room under it as above it.
-   The gap is padding (a trimmed block takes no margins of its own). */
+   The gap is padding (a trimmed block takes no margins of its own). No transform is left
+   at rest (AGENTS.md section 2). */
 .error {
   --L: 1.4;
   /* From the answer's baseline, so it also clears the answer's descenders. */
   padding-top: calc(var(--u) * 0.9);
   color: var(--error);
   font-size: calc(var(--u) * 0.7);
+  /* Closed: below the mask. Leaving it drops, an ease in; the opacity goes only once it
+     has dropped (it is hidden by the mask by then). */
+  transform: translateY(90%);
+  opacity: 0;
+  transition:
+    transform 0.4s cubic-bezier(0.32, 0, 0.67, 0),
+    opacity 0s linear 0.4s;
+}
+
+.errorBox[data-open] .error {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.08s,
+    opacity 0.45s ease-out 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .errorBox,
+  .errorBox[data-open],
+  .error,
+  .errorBox[data-open] .error {
+    transition: none;
+  }
 }
 
 .notice {
@@ -178,7 +241,7 @@
 
    The button never changes size. What is inside it changes (data-phase, set in
    ContactForm.tsx), each state a layer in the same place, crossing with the next:
-     idle     "Send message" (or "Try again" after a failed try); the outline pill.
+     idle     "Send message" (or "Try again" after a failed try); the grey pill.
      sending  a small spinner and "Sending…"; the button fills with ink and is
               disabled.
      sent     a tick drawn in and "Delivered"; still filled, and it stays so until
@@ -204,23 +267,43 @@
   position: relative;
   white-space: nowrap;
   transition:
+    padding-left var(--sweep) var(--sweep-ease),
+    padding-right var(--sweep) var(--sweep-ease),
     background-color 0.5s var(--ease),
-    color 0.5s var(--ease),
-    border-color 0.5s var(--ease);
+    color 0.5s var(--ease);
+}
+
+/* The pill's dot and arrow (pill.module.css) belong to the idle button. While it works
+   or has an answer it is filled (or in the error colour) and its words sit in the middle:
+   the room at both sides is the same, so nothing in the button moves sideways. The width
+   is the same either way. */
+.send .sendButton:not([data-phase='idle']) {
+  --pl: var(--pad-x);
+  --pr: var(--pad-x);
+}
+
+.send .sendButton::before {
+  transition:
+    clip-path var(--sweep) var(--sweep-ease),
+    opacity 0.5s var(--ease);
+}
+
+.send .sendButton:not([data-phase='idle'])::before,
+.send .sendButton:not([data-phase='idle'])::after {
+  opacity: 0;
 }
 
 /* Working and done: the filled pill, the colour a hover gives it (it is also what a
    pointer already resting on the button just made it). */
 .send .sendButton[data-phase='sending'],
 .send .sendButton[data-phase='sent'] {
-  border-color: var(--ink);
   background-color: var(--ink);
   color: var(--canvas);
 }
 
+/* The grey of the idle pill, in the error colour (the pill has no outline to colour). */
 .send .sendButton[data-phase='failed'] {
-  border-color: var(--error);
-  background-color: transparent;
+  background-color: color-mix(in srgb, var(--error) 12%, transparent);
   color: var(--error);
 }
 
@@ -238,10 +321,15 @@
 
 /* One state: laid over the others, centred, and faded in or out. The one coming in
    waits a moment for the one leaving to start, so they overlap a little instead of
-   both being faint at once. Nothing is transformed, so nothing is left behind at rest. */
+   both being faint at once. Nothing is transformed, so nothing is left behind at rest.
+   Centred between the button's paddings (--pl and --pr, pill.module.css), the same box
+   the hidden copy fills, so the words slide with the button's own when it is hovered. */
 .layer {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: var(--pl);
+  right: var(--pr);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -249,12 +337,19 @@
   line-height: 1.2;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s var(--ease);
+  transition:
+    opacity 0.5s var(--ease),
+    left var(--sweep) var(--sweep-ease),
+    right var(--sweep) var(--sweep-ease);
 }
 
 .layer[data-on='true'] {
   opacity: 1;
-  transition-delay: 0.14s;
+  /* Only the fade waits; the sliding goes with the button's padding. */
+  transition:
+    opacity 0.5s var(--ease) 0.14s,
+    left var(--sweep) var(--sweep-ease),
+    right var(--sweep) var(--sweep-ease);
 }
 
 /* A word changing in place (idle "Send message" to "Try again") fades in. */
@@ -316,14 +411,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .send .sendButton,
+  .send .sendButton::before,
   .layer,
+  .layer[data-on='true'],
   .layer[data-on='true'] .draw path,
   .textarea {
     transition: none;
-  }
-
-  .layer[data-on='true'] {
-    transition-delay: 0s;
   }
 
   /* The note simply swaps (its resting opacity says which is on show). */

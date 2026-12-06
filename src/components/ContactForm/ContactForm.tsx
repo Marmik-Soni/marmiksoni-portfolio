@@ -23,6 +23,7 @@ import {
   CONTACT_FIELDS,
   HONEYPOT,
   INITIAL_CONTACT_STATE,
+  isMissingError,
   LIMITS,
   plainFirstName,
   readContactForm,
@@ -34,7 +35,7 @@ import {
 } from '@/lib/contact';
 import { MAGNET, REVEAL, SEND } from '@/lib/motion';
 import styles from './ContactForm.module.css';
-import { rollAnswersOut } from './rollAnswers';
+import { rollAnswersOut, rollPlaceholdersTo } from './rollAnswers';
 
 /** What the Send button is doing: what it shows changes for each, never its size. */
 type SendPhase = 'idle' | 'sending' | 'sent' | 'failed';
@@ -141,12 +142,45 @@ function Question({
   );
 }
 
-function FieldError({ id, message }: { id: string; message?: string }) {
-  return message ? (
-    <p id={id} className={`${styles.error} trim sans`}>
-      {message}
-    </p>
-  ) : null;
+/**
+ * What is wrong with an answer. An answer left empty shows it in its own place, as the
+ * placeholder, rolled into it (the form's `placeholder` props, `rollPlaceholdersTo`); then
+ * this is only the words for a screen reader. An answer with something typed in it keeps its
+ * words, so the message is a line below: it is always in the page, closed, and the line
+ * rises out of its mask as the room for it opens and, once the answer is put right, drops
+ * back into it as the room closes (the arrival backwards, ContactForm.module.css). Mounting
+ * it only when there was a message made it appear at once, and everything below it jump by
+ * its height (owner, 2026-12-06). It keeps the last message while it leaves, so the words
+ * are there to drop.
+ */
+function FieldError({
+  id,
+  message,
+  inline,
+}: {
+  id: string;
+  message?: string;
+  /** Shown as a line below the answer (it has words typed in it). */
+  inline: boolean;
+}) {
+  const [last, setLast] = useState(message);
+  if (message && message !== last) setLast(message);
+  const open = Boolean(message) && inline;
+
+  return (
+    <>
+      {message && (
+        <p id={id} className="sr-only">
+          {message}
+        </p>
+      )}
+      <div className={styles.errorBox} data-open={open ? '' : undefined} inert={!open}>
+        <div className={styles.errorMask} aria-hidden="true">
+          <p className={`${styles.error} trim sans`}>{last}</p>
+        </div>
+      </div>
+    </>
+  );
 }
 
 /** An email link carrying what they wrote, so nothing is ever lost. */
@@ -169,6 +203,8 @@ export function ContactForm() {
   // send the same message twice. This lock closes immediately.
   const sending = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
+  // Stops the placeholders rolling into their messages, when the visitor starts typing.
+  const stopPlaceholderRoll = useRef<(() => void) | null>(null);
   // The delivered result whose answers have already been emptied, so it happens once.
   const clearedFor = useRef<ContactState | null>(null);
   // Whether the note has ever changed: until it has, the thank-you line is just waiting.
@@ -257,6 +293,18 @@ export function ContactForm() {
       // Then slide to the row of the first answer that is missing, and put the cursor
       // in it. Focusing first would make the browser jump there; focusing on arrival
       // also keeps a phone's keyboard from opening mid-slide.
+      // An answer left empty shows its message where its placeholder is, rolled into it:
+      // read before React changes the placeholder, so the old words can roll out.
+      stopPlaceholderRoll.current?.();
+      stopPlaceholderRoll.current = rollPlaceholdersTo(
+        form,
+        Object.fromEntries(
+          CONTACT_FIELDS.filter((field) => isMissingError(field, found[field])).map((field) => [
+            field,
+            found[field],
+          ])
+        )
+      );
       holdPosition(
         [
           ...form.querySelectorAll<HTMLElement>('[data-row]'),
@@ -280,11 +328,18 @@ export function ContactForm() {
   // Changing anything after a delivery makes the button a Send button again. And once
   // an error has been shown, clear it as soon as the field is fixed.
   const handleInput = (event: FormEvent<HTMLFormElement>) => {
+    // Typing in a field takes over from the messages rolling into the placeholders.
+    stopPlaceholderRoll.current?.();
+    stopPlaceholderRoll.current = null;
     if (delivered) setEdited(state);
     const field = (event.target as HTMLInputElement).name as ContactField;
     if (!errors[field]) return;
     setClientErrors({ ...errors, [field]: check(event.currentTarget)[field] });
   };
+
+  // An answer left empty has its message for a placeholder (red: `aria-invalid`, the CSS).
+  const placeholderOf = (field: ContactField, own: string) =>
+    isMissingError(field, errors[field]) ? (errors[field] ?? own) : own;
 
   const describe = (field: ContactField) => ({
     'aria-invalid': errors[field] ? true : undefined,
@@ -321,14 +376,18 @@ export function ContactForm() {
             name="name"
             type="text"
             className={`${styles.input} trim`}
-            placeholder={copy.fields.name.placeholder}
+            placeholder={placeholderOf('name', copy.fields.name.placeholder)}
             autoComplete="name"
             required
             maxLength={LIMITS.name}
             defaultValue={state.values.name}
             {...describe('name')}
           />
-          <FieldError id="name-error" message={errors.name} />
+          <FieldError
+            id="name-error"
+            message={errors.name}
+            inline={!isMissingError('name', errors.name)}
+          />
         </Row>
 
         <Row number="02">
@@ -338,14 +397,18 @@ export function ContactForm() {
             name="email"
             type="email"
             className={`${styles.input} trim`}
-            placeholder={copy.fields.email.placeholder}
+            placeholder={placeholderOf('email', copy.fields.email.placeholder)}
             autoComplete="email"
             required
             maxLength={LIMITS.email}
             defaultValue={state.values.email}
             {...describe('email')}
           />
-          <FieldError id="email-error" message={errors.email} />
+          <FieldError
+            id="email-error"
+            message={errors.email}
+            inline={!isMissingError('email', errors.email)}
+          />
         </Row>
 
         <Row number="03">
@@ -357,13 +420,17 @@ export function ContactForm() {
             name="organization"
             type="text"
             className={`${styles.input} trim`}
-            placeholder={copy.fields.organization.placeholder}
+            placeholder={placeholderOf('organization', copy.fields.organization.placeholder)}
             autoComplete="organization"
             maxLength={LIMITS.organization}
             defaultValue={state.values.organization}
             {...describe('organization')}
           />
-          <FieldError id="organization-error" message={errors.organization} />
+          <FieldError
+            id="organization-error"
+            message={errors.organization}
+            inline={!isMissingError('organization', errors.organization)}
+          />
         </Row>
 
         <Row number="04">
@@ -375,13 +442,17 @@ export function ContactForm() {
             name="services"
             type="text"
             className={`${styles.input} trim`}
-            placeholder={copy.fields.services.placeholder}
+            placeholder={placeholderOf('services', copy.fields.services.placeholder)}
             autoComplete="off"
             maxLength={LIMITS.services}
             defaultValue={state.values.services}
             {...describe('services')}
           />
-          <FieldError id="services-error" message={errors.services} />
+          <FieldError
+            id="services-error"
+            message={errors.services}
+            inline={!isMissingError('services', errors.services)}
+          />
         </Row>
 
         <Row number="05" closing>
@@ -390,7 +461,7 @@ export function ContactForm() {
             id="message"
             name="message"
             className={`${styles.input} ${styles.textarea} trim`}
-            placeholder={copy.fields.message.placeholder}
+            placeholder={placeholderOf('message', copy.fields.message.placeholder)}
             rows={1}
             required
             maxLength={LIMITS.message}
@@ -399,7 +470,11 @@ export function ContactForm() {
             data-lenis-prevent=""
             {...describe('message')}
           />
-          <FieldError id="message-error" message={errors.message} />
+          <FieldError
+            id="message-error"
+            message={errors.message}
+            inline={!isMissingError('message', errors.message)}
+          />
         </Row>
 
         <div className={styles.trap} aria-hidden="true">

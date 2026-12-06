@@ -22,8 +22,8 @@
   justify-content: space-between;
   /* Fixed height (see --bar-h in globals.css): the hero is the rest of the screen. */
   height: var(--bar-h);
-  padding-top: var(--m);
-  font-size: calc(17px + (20px - 17px) * var(--p));
+  padding-top: var(--bar-top);
+  font-size: var(--bar-font);
 }
 
 /* Pre-animation state. Only applies when JS is running (html.js, set by the
@@ -126,8 +126,11 @@
   height: 1.15em;
 }
 
+/* Phones: the bar is the name and "Menu". The links and the theme switch are inside
+   the menu (MobileMenu), where the thumb reaches them. */
 @media (max-width: 768px) {
-  .nav {
+  .nav,
+  .theme {
     display: none;
   }
 }

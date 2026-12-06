@@ -9,12 +9,20 @@
 .paragraph {
   --indent: calc((100% - 11 * var(--gap)) / 12 * 2 + 2 * var(--gap));
 
-  font-size: calc(26px + (60px - 26px) * var(--p));
+  /* The smaller of two --p lines: the desktop curve, and a phone curve that is lower
+     and steeper. They meet at about 750px, so from there up nothing changed. Below it
+     the type is about 85% of what it was (22.4px, not 26.4px, at 375px): a justified
+     line of 13em leaves holes of 3 to 4em between words ("meets      user-friendly"),
+     and of 15em far fewer (owner, 2026-12-06: justified on phones too). */
+  font-size: min(calc(26px + (60px - 26px) * var(--p)), calc(22px + 64px * var(--p)));
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.12;
   text-align: justify;
   text-justify: inter-word;
+  /* No word is ever cut (owner, 2026-12-06: "no cutting words please"): not by a
+     browser's own hyphenation, and not at a hyphen inside a word (.whole below). */
+  hyphens: none;
   text-indent: var(--indent);
   /* Stops a lone word being left on the last line (and justified lines being
      stretched far wider than their neighbours). */
@@ -53,18 +61,17 @@
   color: var(--soft);
 }
 
-/* Phones: a justified paragraph needs width, and at this size it leaves huge
-   gaps between words. Keep the set-in first line and the tight leading, but let
-   the lines end where they fall. The split lines (see the rule above) follow. */
+/* A word with a hyphen inside ("user-friendly") stays on one line, as the reveal's
+   own lines have it (see whole() in SetParagraph.tsx). */
+.whole {
+  white-space: nowrap;
+}
+
+/* Phones: still justified, like every other width (owner, 2026-12-06: the
+   left-aligned lines "look awkward"). Only the set-in first line changes: the grid's
+   two columns are too wide a step at 335px, so it is a quarter of the row. */
 @media (max-width: 768px) {
   .paragraph {
     --indent: 25%;
-
-    text-align: left;
-  }
-
-  .paragraph :global(.reveal-line) {
-    text-align: left;
-    text-align-last: left;
   }
 }

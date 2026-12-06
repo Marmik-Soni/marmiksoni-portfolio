@@ -1,4 +1,4 @@
-import { CONTACT_FIELDS } from '@/lib/contact';
+import { CONTACT_FIELDS, type ContactField } from '@/lib/contact';
 import { gsap, SplitText } from '@/lib/gsap';
 import { prefersReducedMotion, REVEAL, SEND } from '@/lib/motion';
 import styles from './ContactForm.module.css';
@@ -25,6 +25,56 @@ function textLayer(text: string, look: Partial<CSSStyleDeclaration>, color: stri
   element.textContent = text;
   Object.assign(element.style, look, { color });
   return element;
+}
+
+/**
+ * One piece of text rolling into another, the way the site reveals text: the old lines drift
+ * up out of their mask while they fade (`SEND.roll`), and the new ones rise into the same
+ * place from below, a little after, with a long soft landing (same hand as `REVEAL`).
+ */
+function rollLines(
+  timeline: gsap.core.Timeline,
+  leaving: HTMLElement,
+  arriving: HTMLElement,
+  at: number
+) {
+  const motion = SEND.roll;
+  const out = SplitText.create(leaving, LINES).lines;
+  const arrive = SplitText.create(arriving, LINES).lines;
+
+  timeline
+    .to(
+      out,
+      {
+        yPercent: -REVEAL.from,
+        duration: motion.out,
+        ease: 'power2.inOut',
+        stagger: REVEAL.stagger,
+      },
+      at
+    )
+    .to(
+      out,
+      { opacity: 0, duration: motion.outFade, ease: 'power1.in', stagger: REVEAL.stagger },
+      at
+    )
+    .fromTo(
+      arrive,
+      { yPercent: REVEAL.from },
+      { yPercent: 0, duration: motion.in, ease: REVEAL.ease, stagger: REVEAL.stagger },
+      at + motion.overlap
+    )
+    .fromTo(
+      arrive,
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: REVEAL.fade.duration,
+        ease: REVEAL.fade.ease,
+        stagger: REVEAL.stagger,
+      },
+      at + motion.overlap
+    );
 }
 
 /**
@@ -118,42 +168,7 @@ export function rollAnswersOut(form: HTMLFormElement): () => void {
 
     // Rows follow one another, top to bottom, like lines in a reveal.
     const at = rolling.indexOf(field) * motion.row;
-    const out = SplitText.create(leaving, LINES).lines;
-    const arrive = SplitText.create(arriving, LINES).lines;
-
-    timeline
-      .to(
-        out,
-        {
-          yPercent: -REVEAL.from,
-          duration: motion.out,
-          ease: 'power2.inOut',
-          stagger: REVEAL.stagger,
-        },
-        at
-      )
-      .to(
-        out,
-        { opacity: 0, duration: motion.outFade, ease: 'power1.in', stagger: REVEAL.stagger },
-        at
-      )
-      .fromTo(
-        arrive,
-        { yPercent: REVEAL.from },
-        { yPercent: 0, duration: motion.in, ease: REVEAL.ease, stagger: REVEAL.stagger },
-        at + motion.overlap
-      )
-      .fromTo(
-        arrive,
-        { opacity: 0 },
-        {
-          opacity: 1,
-          duration: REVEAL.fade.duration,
-          ease: REVEAL.fade.ease,
-          stagger: REVEAL.stagger,
-        },
-        at + motion.overlap
-      );
+    rollLines(timeline, leaving, arriving, at);
   });
 
   // Over: the copies go, and the real placeholders (the same words in the same
@@ -163,6 +178,87 @@ export function rollAnswersOut(form: HTMLFormElement): () => void {
     overlays.length = 0;
     rolling.forEach((field) => field.removeAttribute('data-rolling'));
     if (box) box.style.height = '';
+  }
+
+  return () => {
+    timeline.kill();
+    finish();
+  };
+}
+
+/**
+ * A blank answer that is missing: its placeholder rolls into the message, in the same place
+ * (owner, 2026-12-06: "why don't we use the placeholder as the validation text? Use the same
+ * effect as when the message is delivered and the text rolls back to the placeholder"). The
+ * message takes the placeholder's room, so nothing on the page moves or jumps, and it goes
+ * as soon as the visitor types, as any placeholder does. Only for answers with nothing typed
+ * in them (a typed answer that is wrong keeps its words and has a line below it).
+ *
+ * As in `rollAnswersOut`, a field's own placeholder cannot be moved: the field is hidden
+ * (`data-rolling`) and a copy is laid over it, the old words rolling out and the message, in
+ * the error colour, rolling in. The caller has React put the message in the field's
+ * `placeholder` (red, `aria-invalid`), so when the roll is over the copy goes and the real
+ * placeholder shows the same words in the same place. Call it BEFORE that update, so the old
+ * placeholder can be read. Returns a function that stops it and puts everything back.
+ */
+export function rollPlaceholdersTo(
+  form: HTMLFormElement,
+  messages: Partial<Record<ContactField, string>>
+): () => void {
+  const targets = CONTACT_FIELDS.map((name) => ({ field: form.elements.namedItem(name), name }))
+    .filter((target): target is { field: Field; name: ContactField } => isField(target.field))
+    .filter(
+      ({ field, name }) =>
+        field.value === '' && messages[name] && field.placeholder !== messages[name]
+    );
+  if (targets.length === 0 || prefersReducedMotion()) return () => {};
+
+  const overlays: HTMLElement[] = [];
+  const timeline = gsap.timeline({ onComplete: () => finish() });
+
+  targets.forEach(({ field, name }, index) => {
+    const style = getComputedStyle(field);
+    const look = {
+      fontFamily: style.fontFamily,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      fontStyle: style.fontStyle,
+      letterSpacing: style.letterSpacing,
+      wordSpacing: style.wordSpacing,
+      lineHeight: style.lineHeight,
+      whiteSpace: field instanceof HTMLTextAreaElement ? 'pre-wrap' : 'pre',
+      overflowWrap: 'break-word',
+    } satisfies Partial<CSSStyleDeclaration>;
+    const multiline = field instanceof HTMLTextAreaElement;
+
+    const root = document.createElement('div');
+    root.className = multiline ? styles.roll : `${styles.roll} ${styles.rollOne}`;
+    root.setAttribute('aria-hidden', 'true');
+    Object.assign(root.style, {
+      left: `${field.offsetLeft}px`,
+      top: `${field.offsetTop}px`,
+      width: `${field.offsetWidth}px`,
+      height: `${field.offsetHeight}px`,
+    });
+    const leaving = textLayer(
+      field.placeholder,
+      look,
+      getComputedStyle(field, '::placeholder').color
+    );
+    const arriving = textLayer(messages[name] ?? '', look, 'var(--error)');
+    root.append(leaving, arriving);
+    field.parentElement?.append(root);
+    overlays.push(root);
+    field.setAttribute('data-rolling', '');
+
+    rollLines(timeline, leaving, arriving, index * SEND.roll.row);
+  });
+
+  // Over (or interrupted, by typing): the copies go and the real placeholders show.
+  function finish() {
+    overlays.forEach((overlay) => overlay.remove());
+    overlays.length = 0;
+    targets.forEach(({ field }) => field.removeAttribute('data-rolling'));
   }
 
   return () => {

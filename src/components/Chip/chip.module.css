@@ -1,8 +1,40 @@
-/* The site's small button: a tinted pill that fills with the ink colour on hover and
-   focus, the quiet cousin of the shared outlined pill (PillButton). Used for "Case
-   study" and "Live site" on the home page's Work frames and for "Live site" beside a
-   case study's facts. Works on <a>. Sizing comes from the --p curve. */
+/* "Live site": the small button that opens a project's own site in a new tab (the home
+   page's Work frames, and the end of a case study's facts). Works on <a>. Sizing comes
+   from the --p curve.
+
+   It is the same filled grey pill as the site's other buttons (pill.module.css), and its
+   hover is the same family: the ink is a circle that grows until it fills the pill (its
+   leading edge an arc), the word changes colour as the edge passes it, on the same clock
+   and the same ease in and out, and leaving draws it back to where it began. What is its
+   own (owner, 2026-12-06: first "some other quirky yet super minimalistic animation", then,
+   when it looked too far from "Case study": unique, but keeping our design code): it
+   grows from the arrow, at the right, where the pill's grows from its dot at the left, and
+   the arrow launches: it flies out of the corner it points to while a new one slides in
+   from the opposite corner. The text does not move, and the button never changes size.
+
+   - The ink is `::before`, a full-size layer cut to a circle (`clip-path`) centred on the
+     arrow: nothing of it at rest (the arrow is the mark, not a dot), far bigger than the
+     pill hovered. Nothing is transformed on the text.
+   - The arrow is two copies in a box exactly its size that clips what leaves it
+     (ArrowIcon.tsx). Only the two arrows' transforms move, and only while hovering.
+   - The word changes colour as the edge of the ink passes the middle of the text.
+   - The same clock as the pill's (`--sweep`, its ease in and out). */
 .chip {
+  --sweep: 0.5s;
+  --sweep-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  /* The arrow's size, and where its centre is from the pill's right edge: where the ink
+     grows from. */
+  --arrow-size: 0.85em;
+  --arrow-x: calc(100% - 1.2em - var(--arrow-size) / 2);
+  /* When the word changes colour, as shares of the sweep (as in the pill, and set again
+     when hovered, for the same reason: a transition takes its timing from the state it is
+     going to). The ink starts at the right, so its edge passes the middle of the word at
+     about 40% of the sweep going in and 58% coming out; a quick change centred on each. */
+  --word-delay: calc(var(--sweep) * 0.46);
+  --word-time: calc(var(--sweep) * 0.2);
+
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
@@ -17,28 +49,125 @@
   line-height: 1.2;
   white-space: nowrap;
   /* No transition on transform: a magnetic chip is moved by GSAP. */
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+  transition: color var(--word-time) ease var(--word-delay);
 }
 
-/* Only with a real pointer, so the fill can't stick after a tap on touch. */
+/* The ink, below the button's own colour and above its grey. */
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--ink);
+  clip-path: circle(0 at var(--arrow-x) 50%);
+  transition: clip-path var(--sweep) var(--sweep-ease);
+}
+
+/* The arrow's box: its size, and it clips the arrow that is leaving and the one that is
+   still to come. */
+.slot {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  overflow: hidden;
+}
+
+.arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* At rest the first arrow is in place and the second is in the opposite corner, out of
+   sight. Coming back from a hover, the second one goes first and the first one returns
+   after it; going in, the first leaves first and the second follows. */
+.arrow:first-child {
+  transition: transform calc(var(--sweep) * 0.7) cubic-bezier(0, 0, 0.35, 1)
+    calc(var(--sweep) * 0.28);
+}
+
+.arrow:last-child {
+  transform: translate(-110%, 110%);
+  transition: transform calc(var(--sweep) * 0.7) cubic-bezier(0.65, 0, 1, 1);
+}
+
+/* Only with a real pointer, so it can't stick after a tap on touch. */
 @media (hover: hover) {
   .chip:hover {
-    background-color: var(--ink);
+    --word-delay: calc(var(--sweep) * 0.3);
     color: var(--canvas);
+  }
+
+  .chip:hover::before {
+    clip-path: circle(150% at var(--arrow-x) 50%);
+  }
+
+  .chip:hover .arrow:first-child {
+    transform: translate(110%, -110%);
+    transition: transform calc(var(--sweep) * 0.7) cubic-bezier(0.65, 0, 1, 1);
+  }
+
+  .chip:hover .arrow:last-child {
+    transform: none;
+    transition: transform calc(var(--sweep) * 0.7) cubic-bezier(0, 0, 0.35, 1)
+      calc(var(--sweep) * 0.28);
   }
 }
 
-.chip:focus-visible {
-  background-color: var(--ink);
+/* Focused with the keyboard, or tapped (`data-tapped`, set by `tapIn`, lib/tap.ts): the same
+   state as the hover. A finger has no hover, so a tap plays the way in and nothing plays it
+   back (owner, 2026-12-06: one way for a touch screen, two ways only for a mouse's hover). */
+.chip:focus-visible,
+.chip[data-tapped] {
+  --word-delay: calc(var(--sweep) * 0.3);
   color: var(--canvas);
+}
+
+/* A touch answers at once: no slow start, a quick ease out (as the pill's, pill.module.css). */
+.chip[data-tapped] {
+  --sweep: 0.3s;
+  --sweep-ease: cubic-bezier(0.2, 0.85, 0.3, 1);
+  --word-delay: calc(var(--sweep) * 0.08);
+  --word-time: calc(var(--sweep) * 0.25);
+}
+
+.chip:focus-visible {
   /* Keep the pill shape; the global a:focus-visible rule squares it off. */
   border-radius: 999px;
 }
 
-.arrow {
-  width: 0.85em;
-  height: 0.85em;
-  flex: none;
+.chip:focus-visible::before,
+.chip[data-tapped]::before {
+  clip-path: circle(150% at var(--arrow-x) 50%);
+}
+
+.chip:focus-visible .arrow:first-child,
+.chip[data-tapped] .arrow:first-child {
+  transform: translate(110%, -110%);
+  transition: transform calc(var(--sweep) * 0.7) cubic-bezier(0.65, 0, 1, 1);
+}
+
+.chip:focus-visible .arrow:last-child,
+.chip[data-tapped] .arrow:last-child {
+  transform: none;
+  transition: transform calc(var(--sweep) * 0.7) cubic-bezier(0, 0, 0.35, 1)
+    calc(var(--sweep) * 0.28);
+}
+
+/* Reduced motion: the same two states, with nothing moving between them. */
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .chip::before,
+  .arrow:first-child,
+  .arrow:last-child,
+  .chip:hover .arrow:first-child,
+  .chip:hover .arrow:last-child,
+  .chip:focus-visible .arrow:first-child,
+  .chip:focus-visible .arrow:last-child {
+    transition: none;
+  }
 }

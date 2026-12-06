@@ -37,6 +37,7 @@ function FooterCta({ ref, page }: CtaProps) {
         ref={buttonRef}
         href={site.contact.href}
         className={`${pill.pill} ${styles.button}`}
+        settle
       >
         {site.contact.label}
       </TransitionLink>

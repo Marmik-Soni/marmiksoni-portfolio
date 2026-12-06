@@ -87,7 +87,9 @@ export function MobileMenu() {
    * A link to another page was tapped. The menu stays up until the page
    * transition has photographed the screen (so the window opens over the menu
    * the visitor was looking at, not a gap), then goes at once: a fade would be
-   * photographed half-done. Tapping the page you are on just closes the menu.
+   * photographed half-done. The lines drop away as part of the transition itself
+   * (globals.css), at the same time as the window rises. Tapping the page you
+   * are on just closes the menu.
    */
   const leave = (href: string) => setState(href === pathname ? 'closed' : 'instant');
 
@@ -119,8 +121,8 @@ export function MobileMenu() {
             aria-modal="true"
             aria-label="Menu"
           >
-            {/* The same row as the bar underneath, so the name and the controls
-                stay where they are and "Menu" becomes "Close". */}
+            {/* The same row as the bar underneath, so the name stays where it is and
+                "Menu" becomes "Close". */}
             <div className={styles.top}>
               {isHome ? (
                 <a href="#top" className={navStyles.name} onClick={() => setState('closed')}>
@@ -131,29 +133,34 @@ export function MobileMenu() {
                   {site.name}
                 </TransitionLink>
               )}
-              <div className={navStyles.right}>
-                <ThemeToggle className={navStyles.theme} />
-                <button type="button" className={styles.close} onClick={close}>
-                  Close
-                </button>
-              </div>
+              <button type="button" className={styles.close} onClick={close}>
+                Close
+              </button>
             </div>
 
-            <nav className={styles.links} aria-label="Primary">
-              {links.map((link, index) => (
-                <div key={link.href} className={`reveal-line-mask ${styles.item}`}>
-                  <TransitionLink
-                    href={link.href}
-                    className={styles.link}
-                    style={{ '--i': index } as CSSProperties}
-                    aria-current={current(link.href) ? 'page' : undefined}
-                    onCovered={() => leave(link.href)}
-                  >
-                    {link.label}
-                  </TransitionLink>
-                </div>
-              ))}
-            </nav>
+            {/* The pages and the theme switch, low and to the right, where the thumb is.
+                The page you are on is the lighter link: you are already there. */}
+            <div className={styles.bottom}>
+              <nav className={styles.links} aria-label="Primary">
+                {links.map((link, index) => (
+                  <div key={link.href} className={`reveal-line-mask ${styles.item}`}>
+                    <TransitionLink
+                      href={link.href}
+                      className={`${styles.rise} ${styles.link}`}
+                      style={{ '--i': index } as CSSProperties}
+                      aria-current={current(link.href) ? 'page' : undefined}
+                      onCovered={() => leave(link.href)}
+                    >
+                      {link.label}
+                    </TransitionLink>
+                  </div>
+                ))}
+              </nav>
+
+              {/* The same icon as the desktop bar. Not inside a text mask: it leans toward
+                  the pointer, and a mask would clip that (AGENTS.md section 6). */}
+              <ThemeToggle className={styles.theme} />
+            </div>
           </div>,
           document.body
         )}
