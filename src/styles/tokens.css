@@ -1,0 +1,118 @@
+/* ── Design Tokens ─────────────────────────────────────────── */
+:root {
+  --font: 'Trap', 'Geist Sans', sans-serif;
+  /* Secondary typeface: supporting text (ledes, descriptions, captions, form).
+     Headlines, navigation and the large About paragraphs stay in Trap. */
+  --font-2: 'Satoshi', 'Trap', 'Geist Sans', sans-serif;
+  /* Satoshi's measurements, in em (canvas measureText at 1000px: ascent and
+     descent of the font box, cap height of "H"). A trimmed (.trim) block set in
+     Satoshi swaps these in for the three --font-* values below it. */
+  --font-2-asc: 1.01;
+  --font-2-desc: 0.24;
+  --font-2-cap: 0.719;
+  --canvas: #f4f4f3;
+  --ink: #0f0f0f;
+  --soft: #777777;
+  --line: rgba(17, 17, 17, 0.1);
+  /* A hairline between parts of a page (the About page's rule and the lines
+     over its achievements): a little stronger than --line, which is the grey
+     behind a picture while it loads. */
+  --rule: rgba(15, 15, 15, 0.176);
+  /* The band of the About page the achievements sit on: a step off the canvas. */
+  --band: #e8e8e6;
+  --error: #b3261e;
+  color-scheme: light;
+
+  /* --p : 0→1 over 320→2560px (one unified engine for ALL screens)
+     Computed by JS in layout.tsx initScript + useFluidScale.ts */
+  --p: 0.5;
+
+  /* Margins, Layout, Body Font — recalibrated for 320→2560 */
+  --m: calc(4px + (80px - 4px) * var(--p));
+  --gap: calc(10px + (32px - 10px) * var(--p));
+  --small: calc(13.3px + (16px - 13.3px) * var(--p));
+
+  /* Page side padding — floors at 20px on phones, scales to --m on desktop */
+  --px: clamp(20px, 5vw, var(--m));
+
+  /* Page frames (docs/FRAME_PLAN.md) ------------------------------------
+     The hero and the contact section are each exactly one screen tall. */
+
+  /* The one margin used at the edges of those frames. */
+  --edge: var(--px);
+
+  /* The navbar is a row of fixed height, so the hero can be exactly the rest
+     of the screen. On a phone the bar is roomier (owner, 2026-12-06: "too small and no
+     breathing space on top"): 26px above the row, a 46px row (a thumb-sized target)
+     and 21px type at 320px. A tablet was tighter than a phone (the margin above the
+     bar, --m, is only 15px at 768px), so the owner asked for the same room there
+     (2026-12-06): the space above stays 24 to 26px and the row eases down slowly
+     (46px at 320px, 44px at 768px, 43px at 1024px), reaching the desktop's values (the
+     margin above, a 36px row + 8px * --p) at about 1020px and 1440px. So the bar is
+     72px at 375px, 69px at 768px, 67px at 1024px and 76px at 1280px (it was 52, 62
+     and 74px on a tablet). The type eases down from 21px to the desktop's
+     17px + 3px * --p by about 650px. Each is a max() of --p lines, so there is no jump
+     anywhere. */
+  --bar-top: max(var(--m), calc(26px - 12px * var(--p)));
+  --nav-row: max(calc(36px + (44px - 36px) * var(--p)), calc(46px - 12px * var(--p)));
+  --bar-h: calc(var(--bar-top) + var(--nav-row));
+  --bar-font: max(calc(17px + (20px - 17px) * var(--p)), calc(21px - 30px * var(--p)));
+
+  /* Trap's measurements, in em, used by .trim below. */
+  --font-asc: 0.75;
+  --font-desc: 0.25;
+  --font-cap: 0.703125;
+
+  /* Hero line height and tracking (the headline size is set in Hero.module.css) */
+  --lh: calc(0.94 + (0.86 - 0.94) * var(--p));
+  --track: calc((-0.038 - 0.027 * var(--p)) * 1em);
+  --wght: 500;
+
+  /* Project titles (home page frames, case study, next project). Big, but a
+     step below the hero headline. */
+  --work-title: calc(40px + (180px - 40px) * var(--p));
+
+  /* The title of the Work and Contact pages: one size and one place on both
+     (docs/FRAME_PLAN.md, "/work"). --page-title is about 80% of the reference's
+     headline curve (`27px + 87.3px * --p`), held between 28px (320px wide) and
+     34px so "Creating next level" is one line at every width. --page-title-top is
+     how far down the page its capitals start (measured on the reference). */
+  --page-title: max(min(34px, calc(28.3px + 478px * var(--p))), calc(27px + 87.3px * var(--p)));
+  --page-title-top: calc(180.47px + 184.34px * var(--p));
+
+  /* The two edges every page is set on, measured on the reference's pages at
+     1064, 1440 and 1920px wide (docs/FRAME_PLAN.md, "Titles"): --e is the
+     distance from the screen edge to the text (the title of every page, the
+     About text, the contact form, the Work table's text), --c to the cards, the
+     hairlines and the pictures' outer edges. They are distances from the screen
+     edge, so a block inside the page padding subtracts --px. Phones sit on the
+     page padding (see the end of this block). */
+  --e: calc(24.85px + 384.51px * var(--p));
+  --c: calc(8.46px + 203.1px * var(--p));
+
+  /* Section rhythm (docs/FRAME_PLAN.md, "Sections"). Sections are told apart by
+     space alone: no lines, labels or boxes. --section-gap is the space above
+     each section (about 175px at 1280px wide, 13.6% of the width); --block-gap
+     is the smaller space between the parts inside one section. */
+  --section-gap: calc(96px + (288px - 96px) * var(--p));
+  --block-gap: calc(40px + (96px - 40px) * var(--p));
+}
+
+/* Phones: the text and the cards both sit on the page padding. */
+@media (max-width: 560px) {
+  :root {
+    --e: var(--px);
+    --c: var(--px);
+  }
+}
+
+[data-theme='dark'] {
+  --canvas: #121212;
+  --ink: #f4f4f3;
+  --soft: #a0a0a0;
+  --line: rgba(244, 244, 243, 0.15);
+  --rule: rgba(244, 244, 243, 0.2);
+  --band: #1c1c1c;
+  --error: #ff8a80;
+  color-scheme: dark;
+}

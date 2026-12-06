@@ -1,0 +1,81 @@
+/* The secondary typeface, for supporting text. Add it next to .trim: it swaps
+   Satoshi's measurements in for Trap's, so the trimmed edges stay exact. On text
+   that is not trimmed, `font-family: var(--font-2)` is enough. Put it on the
+   text itself, not on a wrapper that also holds Trap text (the measurements are
+   inherited). */
+.sans {
+  font-family: var(--font-2);
+  --font-asc: var(--font-2-asc);
+  --font-desc: var(--font-2-desc);
+  --font-cap: var(--font-2-cap);
+}
+
+/* Trims the empty space above a block's first line (down to the capitals) and
+   below its last line (down to the baseline), so text can line up exactly with
+   an image's edge or the screen's edge. Set --L to the block's unitless
+   line-height. Uses Trap's measurements from :root (or Satoshi's, with .sans).
+   Don't give a trimmed block margins of its own; space it with gap instead. */
+.trim {
+  line-height: var(--L);
+  margin-block: calc(
+      -1em *
+        ((var(--L) - var(--font-asc) - var(--font-desc)) / 2 + var(--font-asc) - var(--font-cap))
+    )
+    calc(-1em * ((var(--L) - var(--font-asc) - var(--font-desc)) / 2 + var(--font-desc)));
+}
+
+/* The title of every page (Work, About, Contact, a project): one size, one weight,
+   one tracking, one line height, one left edge (--e, with the same optical nudge
+   for the letter's side bearing) and, with `padding-top` from --page-title-top on
+   the page, one place. Use it with .trim: `className="page-title trim"`. A page
+   only adds what is its own (a width, how it breaks). The block is a child of the
+   page's content, which starts --px from the screen edge. */
+.page-title {
+  --L: 1.04;
+  margin-left: calc(var(--e) - var(--px) - 0.05em);
+  font-size: var(--page-title);
+  font-weight: var(--wght);
+  letter-spacing: -0.035em;
+}
+
+/* Visible to screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+::selection {
+  background-color: rgba(128, 128, 128, 0.25);
+  color: inherit;
+}
+
+/* ── Grid Layout Architecture ──────────────────────────────── */
+.page {
+  /* Smooth grayscale text on Windows. Chrome draws small text with ClearType
+     (colour-fringed subpixel smoothing) unless its layer is composited; that is
+     the "grainy" look. Trap's own rendering hint asks for grayscale at every
+     size. Chrome ignores that hint, so we ask through compositing instead.
+     To go back to ClearType, delete this line. See AGENTS.md section 7. */
+  will-change: transform;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--px);
+}
+
+/* A button put back to rest at once (`tapIn`, lib/tap.ts): a tapped button played its way in
+   and is reset where it cannot be seen being reset (the tab went away, it scrolled off
+   the screen). The attribute is on for the moment it takes to change the state, so nothing
+   is left to play backwards when the page is looked at again. Everything inside it too. */
+[data-snap],
+[data-snap]::before,
+[data-snap]::after,
+[data-snap] * {
+  transition: none !important;
+}

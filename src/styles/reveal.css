@@ -1,0 +1,27 @@
+/* ── Text reveal (components/Reveal) ───────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal]:not([data-revealed]),
+  html.js [data-reveal-item]:not([data-revealed]) {
+    visibility: hidden;
+    /* If the app's JavaScript never arrives, show the text anyway. */
+    animation: reveal-fallback 0s linear 4s forwards;
+  }
+}
+@keyframes reveal-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+/* Keeps a mask's negative margin inside its own block. */
+[data-reveal] {
+  display: flow-root;
+}
+
+.reveal-line-mask {
+  overflow: clip;
+  /* Room for descenders without changing the layout. Bottom only: negative
+     margins on both sides would collapse between lines. */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}

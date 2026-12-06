@@ -61,6 +61,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 7. Text rendering: grayscale on purpose
 - Text is meant to look like Dennis-style smooth grayscale, not Windows ClearType. On Windows, Chrome draws small text with colour-fringed ClearType unless its layer is composited, and that reads as "grainy". Large text (over about 48px) is already grayscale, so without this the page mixes both looks.
-- `.page` has `will-change: transform` (globals.css) so all text inside it is smoothed in grayscale. This **replaces the old reasoning** in sections 2 and 4, which tried to keep ClearType. Still clean up leftover transforms (they can soften text at fractional positions), but a leftover transform no longer changes the smoothing style.
+- `.page` has `will-change: transform` (`src/styles/helpers.css`, imported by globals.css) so all text inside it is smoothed in grayscale. This **replaces the old reasoning** in sections 2 and 4, which tried to keep ClearType. Still clean up leftover transforms (they can soften text at fractional positions), but a leftover transform no longer changes the smoothing style.
 - `body` uses `text-rendering: geometricPrecision` for exact letter spacing. Trap's own `gasp` rendering hint already asks for grayscale at every size. Satoshi's hint was not checked: its text is grayscale because of the `.page` compositing above.
 - To go back to ClearType, remove `will-change: transform` from `.page`.

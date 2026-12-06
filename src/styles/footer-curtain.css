@@ -1,0 +1,30 @@
+/* ── Footer curtain (components/Footer, docs/FRAME_PLAN.md "The footer curtain") ──
+   On the pages that end in the full footer, the footer is a grey slab that waits
+   still at the bottom of the screen, under the page, and is uncovered as the page
+   slides up and away. It is `sticky; bottom: 0` and not `fixed`: `.page`'s
+   `will-change: transform` makes it the containing block of fixed boxes, so a fixed
+   footer would scroll away with the page. The `main` before it is opaque and above
+   it, and as wide as the screen (the gutters would show the slab), with the same
+   content box as before. The footer must fit on one screen to be uncovered from its
+   top, so the Footer sets `data-curtain="off"` (it then scrolls like any block) when
+   it does not. Both rules need `:has`; without it the footer is the same slab, in
+   the flow. */
+@supports selector(:has(*)) {
+  main:has(+ [data-curtain]) {
+    position: relative;
+    z-index: 1;
+    margin-inline: calc(-1 * var(--px));
+    padding-inline: var(--px);
+    /* The space above a section (docs/FRAME_PLAN.md, "Sections"); the slab is one. */
+    padding-bottom: var(--section-gap);
+    background: var(--canvas);
+    /* The page's own colour changes with the theme, so this one must too. */
+    transition: background-color 0.4s ease;
+  }
+
+  [data-curtain]:not([data-curtain='off']) {
+    position: sticky;
+    bottom: 0;
+    z-index: 0;
+  }
+}

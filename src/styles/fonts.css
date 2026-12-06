@@ -1,0 +1,28 @@
+/* Trap Font — Self-hosted */
+@font-face {
+  font-family: 'Trap';
+  src: url('/fonts/Trap-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Trap';
+  src: url('/fonts/Trap-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* Satoshi Font — Self-hosted. The secondary typeface, for supporting text
+   (see --font-2 below). Fontshare, Indian Type Foundry, free licence. */
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}

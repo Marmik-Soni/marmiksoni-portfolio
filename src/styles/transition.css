@@ -1,0 +1,119 @@
+/* ── Page transition (components/PageTransition) ────────────
+   A masked window. The new page is cut to a tiny rounded window at the bottom
+   centre of the screen. The window rises and grows until it fills the screen,
+   while the old page stays still and dims behind it. Only the window moves: the
+   page inside it never scales or shifts, so it reads as opening a window onto
+   the next page. One curve for both: a gentle start while the window is small,
+   an unhurried middle and a soft landing (a standard ease, 0.95s: its fastest
+   moment is about 14% slower than the first version's 1.1s expo curve, and it
+   is fully settled about 0.1s sooner). Text on the new page starts
+   (TRANSITION_REVEAL_DELAY in lib/motion.ts) as the window nears full size.
+   Every page change plays this once, from the old page onto the new one
+   (PageTransition.tsx). */
+html.page-transition::view-transition {
+  background: #000;
+}
+
+html.page-transition::view-transition-old(root),
+html.page-transition::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+html.page-transition::view-transition-old(root) {
+  animation: page-dim 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+html.page-transition::view-transition-new(root) {
+  animation: page-window 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* The phone menu's lines (components/Navbar/MobileMenu), when a link in it was tapped
+   (owner, 2026-12-06: the menu should close with the page change, "revert the way the
+   fonts come in" and not fade; then, when the page waited for them to finish: "it first
+   closes the menu, then it transitions: not smooth, I need chained actions"). The lines
+   rose out of their masks, so they leave into them, and at the same time as the window
+   rises, not before it: each line is a layer of the transition of its own. The names are
+   given here, from the last line up (a CSS module would rename them, and these selectors
+   would never match). A line exists only in the old state (the menu is gone in the new
+   one), so its picture drops by its own height, and the layer clips it at its bottom
+   edge: the mask. The last line goes first, the arrival backwards; the ease-in is the
+   arrival's ease-out backwards. The rest of the menu (its background, the name, "Close",
+   the theme icon) stays in the old page's picture and dims with it. Five lines are
+   named; the menu has three.
+   Why layers and not the old page's picture: a layer is painted above the new page's
+   window, so every line has to be gone (0.34s, the last at 0.42s) before the window has
+   grown over it, and it is, while the window is still a small box. */
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(1) > a {
+  view-transition-name: menu-line-1;
+}
+
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(2) > a {
+  view-transition-name: menu-line-2;
+}
+
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(3) > a {
+  view-transition-name: menu-line-3;
+}
+
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(4) > a {
+  view-transition-name: menu-line-4;
+}
+
+html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(5) > a {
+  view-transition-name: menu-line-5;
+}
+
+/* The mask: the line's own box, open a little at the top and the sides for the letters'
+   overshoot, shut at the bottom where it drops out. */
+html.page-transition::view-transition-group(menu-line-1),
+html.page-transition::view-transition-group(menu-line-2),
+html.page-transition::view-transition-group(menu-line-3),
+html.page-transition::view-transition-group(menu-line-4),
+html.page-transition::view-transition-group(menu-line-5) {
+  clip-path: inset(-0.4em -1em 0 -1em);
+}
+
+html.page-transition::view-transition-old(menu-line-1),
+html.page-transition::view-transition-old(menu-line-2),
+html.page-transition::view-transition-old(menu-line-3),
+html.page-transition::view-transition-old(menu-line-4),
+html.page-transition::view-transition-old(menu-line-5) {
+  mix-blend-mode: normal;
+  animation: menu-line-away 0.34s cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+html.page-transition::view-transition-old(menu-line-2) {
+  animation-delay: 0.04s;
+}
+
+html.page-transition::view-transition-old(menu-line-3) {
+  animation-delay: 0.08s;
+}
+
+html.page-transition::view-transition-old(menu-line-4) {
+  animation-delay: 0.12s;
+}
+
+html.page-transition::view-transition-old(menu-line-5) {
+  animation-delay: 0.16s;
+}
+
+@keyframes menu-line-away {
+  to {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes page-dim {
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes page-window {
+  from {
+    clip-path: inset(calc(100% - 28px) calc(50% - 14px) 12px calc(50% - 14px) round 16px);
+  }
+  to {
+    clip-path: inset(0px 0px 0px 0px round 0px);
+  }
+}
