@@ -108,7 +108,7 @@ export function validateContact({
  * looks like anything but a name (a link, an address, markup), in which case "there".
  * Plain text, but the note comes from my own address, so nothing odd goes into it.
  */
-export function firstNameOf(name: string): string {
+function firstNameOf(name: string): string {
   return plainFirstName(name) || 'there';
 }
 
