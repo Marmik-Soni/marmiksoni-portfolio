@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
-import { GLIDE, prefersReducedMotion } from '@/lib/motion';
+import { GLIDE, prefersReducedMotion, SCROLL } from '@/lib/motion';
+import { springWheel } from '@/lib/wheelSpring';
 
 let activeLenis: Lenis | null = null;
 
@@ -113,15 +114,17 @@ export function lockScroll(locked: boolean) {
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    // No `duration` or `easing` here on purpose: the wheel is followed by a spring that
+    // keeps its speed from one tick to the next (`springWheel`, see `SCROLL`), and a
+    // slide that wants a duration says so itself (`glideTo`, the links below).
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 2,
     });
+    springWheel(lenis, SCROLL.spring);
     activeLenis = lenis;
 
     // Smooth-scroll same-page links like <a href="#contact">. Lenis's own
@@ -140,7 +143,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
       event.preventDefault();
       // #top means the very top of the page, not the hero's offset below the navbar.
-      lenis.scrollTo(hash === '#top' ? 0 : target);
+      lenis.scrollTo(hash === '#top' ? 0 : target, {
+        duration: SCROLL.anchor.duration,
+        easing: SCROLL.anchor.ease,
+      });
       history.pushState(null, '', hash);
 
       // Move keyboard focus to the section, as a native jump would.

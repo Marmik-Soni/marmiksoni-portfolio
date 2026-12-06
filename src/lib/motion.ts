@@ -86,6 +86,29 @@ export const VIEW_SWITCH = {
 } as const;
 
 /**
+ * How the page follows the wheel or the trackpad (`SmoothScrollProvider`, `wheelSpring.ts`).
+ *
+ * It used to be Lenis's own tween: every wheel tick restarted a 1.2s exponential-out
+ * curve from the current position, and that curve sets off at about seven times its
+ * average speed, so each tick (and above all a tick against the direction of travel,
+ * when the page had not finished) made the speed jump at once: a visible step, felt as
+ * jitter. Now the page is a critically damped spring pulled towards where the wheel has
+ * asked it to go: the speed is kept from one tick to the next, so a tick changes how
+ * the page accelerates and never how fast it is already going, and a reversal turns
+ * round in a smooth curve. The numbers are matched to the old curve's finish (the page
+ * is within 1% of its target in about 0.66s either way).
+ */
+export const SCROLL = {
+  /** Spring stiffness in rad/s: the page is within 1% of a target after 6.64 / spring seconds. */
+  spring: 10,
+  /** In-page links (`#top`, `#contact`): a tween as before, since it has a fixed distance. */
+  anchor: {
+    duration: 1.2,
+    ease: (t: number) => Math.min(1, 1.001 - 2 ** (-10 * t)),
+  },
+} as const;
+
+/**
  * When the page has to move for the visitor (a form field that needs attention),
  * it slides there instead of jumping: slow, easing in and out like a breath.
  * `glideTo` (SmoothScrollProvider) reads these.
