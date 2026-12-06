@@ -21,6 +21,31 @@ export function jumpTo(target: number | HTMLElement) {
 }
 
 /**
+ * Runs `change`, which must put its update on the page before it returns (a
+ * `flushSync`), and keeps what is on screen where it was. If the change adds or
+ * removes height above the screen (error lines appearing in rows scrolled past), the
+ * page is scrolled by the same amount in the same frame, so nothing visible moves.
+ *
+ * Chrome and Firefox already do this themselves (scroll anchoring), so there the shift
+ * measured here is zero and nothing is done; Safari has no scroll anchoring, so the
+ * whole screen would drop by the new height. Either way the smooth scroller has to be
+ * told where the page now is, or its next slide starts from where it was (see
+ * `glideTo`); `jumpTo` does that.
+ *
+ * The anchor is the first of `anchors` whose bottom is on screen.
+ */
+export function holdPosition(anchors: Array<HTMLElement | null>, change: () => void) {
+  const anchor = anchors.find((el) => el && el.getBoundingClientRect().bottom > 0);
+  const before = anchor?.getBoundingClientRect().top ?? 0;
+
+  change();
+
+  if (!anchor) return;
+  const shift = anchor.getBoundingClientRect().top - before;
+  if (Math.abs(shift) >= 0.5) jumpTo(window.scrollY + shift);
+}
+
+/**
  * Slides the page to an element, gently (see GLIDE in lib/motion.ts), and calls
  * `onArrive` once it is there. Nothing moves if the element is already well inside
  * the screen. With reduced motion, or no smooth scroller, the element is simply
@@ -58,6 +83,14 @@ export function glideTo(el: HTMLElement, onArrive?: () => void) {
     onArrive?.();
   };
   const timer = window.setTimeout(arrive, duration * 1000 + 150);
+
+  // Lenis keeps its own idea of where the page is, and it only learns of a scroll it
+  // did not make from the browser's scroll event, which comes later. When the page has
+  // just moved on its own (scroll anchoring, as the error lines of a first Send go in
+  // above the screen), a slide would start from the old place, and its first frame
+  // would pull the whole page back by the difference: a visible jump before the slide.
+  // So tell it the truth (and the new page height) first.
+  activeLenis.resize();
 
   activeLenis.scrollTo(el, { offset: -wanted, duration, easing: GLIDE.ease, onComplete: arrive });
 }

@@ -104,13 +104,13 @@
   -webkit-text-fill-color: var(--ink);
 }
 
-/* The message starts one line tall, like the answers above it, and grows with
-   what is typed up to fourteen lines, then scrolls. Any taller when empty and its
-   error message (and the button) sat far below the placeholder they belong to:
-   this way its error is as close as every other row's. */
+/* The message starts a small paragraph tall (three lines), so there is room to
+   write and space between the placeholder and the Send button even while it is
+   empty (the owner asked for this on 2026-12-06: the button sat right under the last
+   answer). It grows with what is typed up to fourteen lines, then scrolls. */
 .textarea {
   --L: 1.6;
-  min-height: 1.6em;
+  min-height: calc(1.6em * 3);
   max-height: calc(1.6em * 14);
   resize: vertical;
   /* Grows with the text where the browser supports it. */

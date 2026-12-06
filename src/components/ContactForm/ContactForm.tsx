@@ -10,9 +10,10 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { submitContact } from '@/app/contact/actions';
 import pill from '@/components/PillButton/pill.module.css';
-import { glideTo } from '@/components/providers/SmoothScrollProvider';
+import { glideTo, holdPosition } from '@/components/providers/SmoothScrollProvider';
 import { Reveal } from '@/components/Reveal/Reveal';
 import { contactCopy as copy } from '@/content/contactCopy';
 import { site } from '@/content/site';
@@ -248,12 +249,21 @@ export function ContactForm() {
     const form = event.currentTarget;
     const found = check(form);
     const first = CONTACT_FIELDS.find((field) => found[field]);
-    setClientErrors(first ? found : null);
 
     if (first) {
-      // Slide to the row of the first answer that is missing, then put the cursor
-      // in it. Focusing first would make the browser jump there; focusing on
-      // arrival also keeps a phone's keyboard from opening mid-slide.
+      // The error lines go in now, and with the page scrolled down they add height
+      // above the screen: held in place, so nothing on screen jumps (the first Send
+      // on an empty form used to drop everything by the new height for a frame).
+      // Then slide to the row of the first answer that is missing, and put the cursor
+      // in it. Focusing first would make the browser jump there; focusing on arrival
+      // also keeps a phone's keyboard from opening mid-slide.
+      holdPosition(
+        [
+          ...form.querySelectorAll<HTMLElement>('[data-row]'),
+          form.querySelector<HTMLElement>('button[type="submit"]'),
+        ],
+        () => flushSync(() => setClientErrors(found))
+      );
       const field = form.elements.namedItem(first) as HTMLElement;
       glideTo(field.closest<HTMLElement>('[data-row]') ?? field, () =>
         field.focus({ preventScroll: true })
@@ -261,6 +271,7 @@ export function ContactForm() {
       return;
     }
 
+    setClientErrors(null);
     sending.current = true;
     const data = new FormData(form);
     startTransition(() => formAction(data));

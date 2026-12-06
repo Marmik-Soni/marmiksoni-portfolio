@@ -49,7 +49,10 @@ over a value, in groups (`Footer.module.css`, `.bottom`):
   `site.socials`), `20px + 21px * --p` between links. The three groups share one
   top and one bottom (measured: label tops equal and value bottoms equal at 1440,
   1920, 769px). Labels are `max(11px, 9.6px + 4.2px * --p)`, uppercase, 0.05em,
-  `--soft`; values are the navbar's size (`17px + 3px * --p`), weight 500, `--ink`;
+  `--soft`; values are the navbar's size (`17px + 3px * --p`) from about 1020px up and
+  a little smaller below it (owner, 2026-12-06: "lil smaller in mobile"): `min(17px +
+  3px * --p, 15.5px + 8.7px * --p)`, which is 15.5px at 320px, 15.7px at 430px,
+  16.3px at 768px, and meets the navbar curve at `--p` 0.263 (no jump), weight 500, `--ink`;
   a link goes `--soft` on hover (it used to be the other way round: the whole row
   was grey). The links keep their soft magnetic lean. The gap from label to value is
   `10px + 14px * --p`.
@@ -72,7 +75,13 @@ over a value, in groups (`Footer.module.css`, `.bottom`):
   form-to-details gap (`.main` bottom padding `16px + 138px * --p`, which with the
   footer's top padding of `32px + 32px * --p` makes the row gap of `48px + 170px *
   --p`). The owner called the footer "awkward and out of place" at 700px, where it was
-  49px left of everything above it and the gap was double.
+  49px left of everything above it and the gap was double. **Room under the row**
+  (owner, 2026-12-06, "the bottom elements need breathing space desperately"): the
+  compact footer's row has `max(0px, 36px - 240px * --p)` more under it than the
+  margin, so a phone has 46px under the last line (52px at 320px, where the margin is
+  20px), fading to nothing by about 770px (at 1440px it is the margin, as before). The
+  home page's footer is a frame of its own and keeps the margin it shares with the
+  hero.
 - **Stacked, the details column moves into the footer** (owner's idea, 2026-12-04:
   "move the reach me section horizontally next to the socials ... links stacked
   vertically"). Below 768px `.aside` is `display: none`, and the compact footer gets a
@@ -578,7 +587,7 @@ from those fits; the CSS comments carry the numbers.
   a multiple of it, as measured: a row is 7.2u tall, the question's baseline to
   the answer's capitals 1.36u, the step number 0.6u (Satoshi, `letter-spacing
   .05em`) in a 2.75u column, the Send button the site's pill (see below), the
-  message box 1.6u when empty (one line at line-height 1.6; the reference's is
+  message box 4.8u when empty (three lines at line-height 1.6; the reference's is
   12.8u, eight lines; see below).
 - **Equal space above and below every row**: the step number, the question, the
   answer and the error text are all `.trim`med (`trim`, plus `sans` on the Satoshi
@@ -716,15 +725,19 @@ from those fits; the CSS comments carry the numbers.
   **Not done yet, on purpose (the owner: "we do proper spam protection later")**: any
   rate limiting, a CAPTCHA or Turnstile. Until then a script can make the form email
   its fixed note to any address, so add it before the site is announced.
-- **The message box starts one line tall**, like the answers above it, and grows
-  with what is typed up to fourteen lines (`field-sizing: content`; where a browser
-  lacks it, it starts five lines tall with a drag handle). It was eight lines in the
-  reference, then six, then two; each time its error message ("Add a line or two
-  about your idea.") sat far below the placeholder it belongs to, because the error
-  comes after the box and the box was mostly empty space. At one line its error is
-  as close as every other row's (measured at 1440px: the error sits 16px inside the
-  email box's trimmed bottom edge and 18px inside the message box's, within 2px of
-  each other; the trimmed boxes overlap their error by their descender room).
+- **The message box starts a small paragraph tall: three lines** (`min-height:
+  1.6em * 3`: 90px on a phone, 110px at 1440px), and grows with what is typed up to
+  fourteen lines (`field-sizing: content`; where a browser lacks it, it starts five
+  lines tall with a drag handle). The owner asked for this on 2026-12-06: the Send
+  button sat right under the placeholder, and the last answer needed "a small
+  paragraph type of space" even when empty. It was eight lines in the reference, six,
+  two, then one line (so its error, "Add a line or two about your idea.", sat as
+  close to the placeholder as every other row's); the owner's request overrides that.
+  The cost: the error comes after the box, so it now sits at the box's bottom, two
+  lines under the placeholder (measured at 430px: the box is 89.6px, the error 74px
+  below its top). The empty height the roll after a delivery eases to is measured
+  (`rollAnswers.ts`), so it follows this by itself. On a 320px phone the placeholder
+  wraps to two lines and only one blank line is left under it.
 - **A missing answer is slid to, never jumped to** (`glideTo` in
   `SmoothScrollProvider`, values in `GLIDE`, `lib/motion.ts`): on a send with a
   missing or invalid answer, the page glides to that answer's row, the row landing
@@ -739,6 +752,23 @@ from those fits; the CSS comments carry the numbers.
   phone's keyboard would open mid-slide), with a timer so it is never lost if the
   visitor scrolls away. A row already well inside the screen does not move the page
   at all. With reduced motion it is brought into view at once.
+  **No jump before the slide** (the owner's screen recording, 2026-12-06: on the
+  first Send with an empty form, scrolled to the bottom, everything dropped for a
+  frame, then the slow slide began; later sends did not, because the errors were
+  already there). Cause: the error lines go in above the screen (about 66px at 1536px
+  wide, 98px of page height in all), Chrome's scroll anchoring moves the page by the
+  same amount to hold what is on screen (1059.2 to 1124.8), but Lenis does not hear of
+  a scroll it did not make until the browser's scroll event, a frame later; the slide
+  started from Lenis's old position, and its first frame pulled the page back by those
+  66px (measured: the last row 198.4 to 264.1px in one frame with `scrollY` unchanged).
+  Now `handleSubmit` puts the errors in with `flushSync` inside `holdPosition`
+  (`SmoothScrollProvider`), which measures the first visible row before and after and,
+  where the browser did not anchor (Safari has no scroll anchoring), scrolls by the
+  difference with `jumpTo`; and `glideTo` calls `activeLenis.resize()` first, so Lenis
+  starts from where the page really is. Measured, the same flow: the last row moves
+  0.1px at the click (with anchoring switched off as well), then the slide runs as
+  before. Do not start a Lenis slide in the same task as a layout change without
+  that `resize()`.
 - **Where we differ from the reference on purpose**: the Send button is the
   site's outlined pill that morphs, not a coloured circle, with no line;
   the details labels never go below 10px (the reference's are smaller); "* Required"

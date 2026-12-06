@@ -10,9 +10,16 @@
   padding-top: calc(var(--m) * 2);
 }
 
-/* The contact page: only the bottom row, no call to action (the page itself is it). */
+/* The contact page: only the bottom row, no call to action (the page itself is it).
+   It is not a frame of its own, so unlike the home footer it has room under the row:
+   up to 36px more on a phone, fading out with --p to nothing by about 770px, where
+   the details sit beside the form again. */
 .footerCompact {
   padding-top: calc(32px + (64px - 32px) * var(--p));
+}
+
+.footerCompact .bottom {
+  padding-bottom: calc(var(--edge) - 0.25em + max(0px, 36px - 240px * var(--p)));
 }
 
 /* Where the page is stacked (below 768px) the form and the details sit on the
@@ -67,8 +74,10 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: var(--space);
-  /* The values are the same size as the navbar text. */
-  font-size: calc(17px + (20px - 17px) * var(--p));
+  /* The values are the navbar's size from about 1020px up (17px + 3px * --p). Below
+     that the second curve takes over, a little smaller on a phone (15.5px), and meets
+     the first where they cross, so there is no jump: still one --p curve. */
+  font-size: min(calc(17px + (20px - 17px) * var(--p)), calc(15.5px + 8.7px * var(--p)));
   /* Puts the descenders of this row (the lowest ink) on the margin. The line's
      own spacing puts the baseline (line-height 1.5 - 1) / 2 em above its box. */
   padding-bottom: calc(var(--edge) - 0.25em);
