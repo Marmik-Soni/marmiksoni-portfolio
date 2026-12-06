@@ -14,6 +14,13 @@ type RevealProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType;
   /** "load" for text visible as the page opens; "scroll" for everything else. */
   when?: 'load' | 'scroll';
+  /**
+   * For a block that waits for something else to reach `start` and not for itself: the
+   * footer's headline sits still under the page, so it is the page's bottom edge that
+   * tells when it is uncovered. Only for `when="scroll"`.
+   */
+  trigger?: () => Element | null;
+  start?: string;
 };
 
 /**
@@ -26,7 +33,14 @@ type RevealProps = ComponentPropsWithoutRef<'div'> & {
  *   data-reveal-item  Moves as a single line without being split. Use for
  *                     content React updates. Render it with <RevealItem>.
  */
-export function Reveal({ as: Tag = 'div', when = 'scroll', children, ...props }: RevealProps) {
+export function Reveal({
+  as: Tag = 'div',
+  when = 'scroll',
+  trigger,
+  start,
+  children,
+  ...props
+}: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
   useGSAP(() => {
@@ -61,7 +75,9 @@ export function Reveal({ as: Tag = 'div', when = 'scroll', children, ...props }:
       const tl = gsap.timeline({
         delay,
         scrollTrigger:
-          when === 'scroll' ? { trigger: root, start: REVEAL.start, once: true } : undefined,
+          when === 'scroll'
+            ? { trigger: trigger?.() ?? root, start: start ?? REVEAL.start, once: true }
+            : undefined,
         onComplete: () => {
           // AGENTS.md §2: no transforms left at rest (Windows ClearType).
           items.forEach((el) => {

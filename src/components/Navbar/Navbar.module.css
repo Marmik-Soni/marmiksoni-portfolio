@@ -1,3 +1,19 @@
+/* The opaque layer under the bar, as wide as the screen (out past the page's side
+   padding and back in, so the bar's own box is unchanged). The footer waits pinned at
+   the bottom of the screen under the whole page (globals.css "Footer curtain"), and
+   it is painted over anything that is not positioned and shows through anything that
+   is transparent: without this the bar would be gone, replaced by a block of the
+   footer's grey. It is the page's own colour, so it changes with the theme as the
+   page does. */
+.top {
+  position: relative;
+  z-index: 1;
+  margin-inline: calc(-1 * var(--px));
+  padding-inline: var(--px);
+  background: var(--canvas);
+  transition: background-color 0.4s ease;
+}
+
 /* The name is on the left; the links and the theme switch are together on the
    right. Everything is centred on one line. */
 .bar {

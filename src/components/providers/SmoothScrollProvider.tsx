@@ -97,6 +97,26 @@ export function glideTo(el: HTMLElement, onArrive?: () => void) {
 }
 
 /**
+ * Slides to the very end of the page, gently (the same slide as `glideTo`). The footer
+ * waits under the page and is uncovered at the end, so something in it that gets the
+ * keyboard's focus while it is still covered asks for this, or the focus ring would sit
+ * hidden under the page: the browser sees the footer as already on screen and does not
+ * scroll to it.
+ */
+export function glideToEnd() {
+  if (!activeLenis || prefersReducedMotion()) {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    return;
+  }
+  activeLenis.resize();
+  const distance = Math.abs(activeLenis.limit - activeLenis.scroll);
+  activeLenis.scrollTo(activeLenis.limit, {
+    duration: GLIDE.duration(distance),
+    easing: GLIDE.ease,
+  });
+}
+
+/**
  * Freezes or releases page scrolling while something covers the whole screen
  * (the phone menu). Lenis only handles the wheel, so touch scrolling is stopped
  * with overflow on <html> as well.

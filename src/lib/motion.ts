@@ -109,6 +109,23 @@ export const SCROLL = {
 } as const;
 
 /**
+ * The footer curtain (`Footer`, globals.css "Footer curtain"): the footer waits still at
+ * the bottom of the screen, under the page, and is uncovered as the page slides up and
+ * away. Two quiet things go with it, both tied to the scroll and both gone when it ends,
+ * so the footer feels like it settles as it appears and not like it is switched on.
+ */
+export const CURTAIN = {
+  /** The headline and button start this far (px) below their place and settle up into it. */
+  rise: 40,
+  /** How dark (0 to 1) the footer is while the page still covers it; the shade thins out to
+   *  nothing as the footer is uncovered. A depth cue only: the footer is never washed out. */
+  shade: 0.5,
+  /** The headline's reveal starts when the page's bottom edge has climbed to here, a little
+   *  before the edge passes the headline, so its lines are already rising as it is uncovered. */
+  revealStart: 'bottom 45%',
+} as const;
+
+/**
  * When the page has to move for the visitor (a form field that needs attention),
  * it slides there instead of jumping: slow, easing in and out like a breath.
  * `glideTo` (SmoothScrollProvider) reads these.

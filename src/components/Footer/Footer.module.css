@@ -4,10 +4,42 @@
    (--edge) as the bottom of the hero. All sizing comes from the --p curve; the
    media query below only changes the layout (AGENTS.md §5). */
 .footer {
+  /* The footer is one charcoal grey in both themes (the owner's pick, 2026-12-06:
+     #1C1C1C, after a reference footer). So it carries its own colours: everything
+     inside it (the pill, the labels, the focus ring) reads these, whatever the page's
+     theme is. `position: relative` holds the shade; the curtain makes it sticky
+     (globals.css "Footer curtain"). */
+  --canvas: #1c1c1c;
+  --ink: #f4f4f3;
+  --soft: #a0a0a0;
+  --rule: rgba(244, 244, 243, 0.2);
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  /* Full width: out past the page's side padding and back in for the content. */
+  margin-inline: calc(-1 * var(--px));
+  padding-inline: var(--px);
   padding-top: calc(var(--m) * 2);
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+/* Darkens the footer while the page still covers it and thins out to nothing as it is
+   uncovered (scroll-driven, Footer.tsx). Over everything, and never in the way. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Not on the dark theme: its page is #121212 and the footer #1C1C1C, so a shade that
+   darkens the footer by a third makes it the page's own colour and the page's edge
+   disappears while it passes. There the two greys alone tell them apart. */
+:global([data-theme='dark']) .shade {
+  display: none;
 }
 
 /* The contact page: only the bottom row, no call to action (the page itself is it).

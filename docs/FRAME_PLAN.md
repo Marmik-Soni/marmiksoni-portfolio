@@ -37,6 +37,72 @@ Page order on the home page: Hero (`#top`), About (`#about`), Process
 to the About page, the Work page and Let's talk (all routes, each with the
 page transition: see "Pages" below and docs/TEXT_REVEAL.md).
 
+### The footer curtain
+
+Owner's pick, 2026-12-06: the footer ("Have a project in mind?") is a **charcoal slab,
+`#1C1C1C`, the same in both themes**, and it **waits still at the bottom of the screen
+while the page slides up and off it** ("like the footer was already there, stationary,
+and just got revealed"). The reference (dennissnellenberg.com) has the dark slab and a
+curved page edge but no curtain; the owner chose the curtain with a **straight** edge
+(a curved edge and rounded corners were sketched and passed over). The accent is the
+grey itself: no colour (blue, vermilion, violet were sketched first; the owner wanted
+grey).
+
+- **Why grey works in both themes**: it is dark on the light page (`#F4F4F3`), and a
+  step lighter than the dark page (`#121212`). The footer carries its own tokens
+  (`.footer` in `Footer.module.css`: `--canvas #1c1c1c`, `--ink #f4f4f3`, `--soft
+  #a0a0a0`, `--rule`), so the pill, the labels and the focus ring inside it never flip
+  with the theme. In the dark theme the About band (`--band`) is the same `#1c1c1c`.
+- **How it is built** (`globals.css`, "Footer curtain"): `footer[data-curtain]` is
+  `position: sticky; bottom: 0; z-index: 0`, and the `main` before it
+  (`main:has(+ [data-curtain])`) is `position: relative; z-index: 1` with the canvas as its
+  background, so the page covers the footer and the footer is uncovered from the bottom
+  as the page's end passes. **Not `fixed`**: `.page` has `will-change: transform`
+  (AGENTS.md §7), which makes it the containing block of fixed boxes and the footer
+  would scroll away with the page. `main` is also as wide as the screen (`margin-inline:
+  -px; padding-inline: px`, the same content box as before), or the footer would show in
+  the 20px gutters. **The navbar is part of that covering layer too** (`.top` in
+  `Navbar.module.css`: a wrapper with the canvas as its background, `z-index: 1`, as
+  wide as the screen). The pinned footer fills the whole screen, the bar's strip
+  included, and it paints over anything that is not positioned, so without `.top` the
+  header was gone, replaced by a block of grey (the owner's report, 2026-12-06: it
+  slipped past because the first checks only looked at the bottom of the page). The bar
+  fades in with `opacity`, so the opaque layer is a wrapper and not the bar. **To check
+  the curtain, sweep the whole scroll**: at each position, every point above the
+  `main`'s bottom edge must hit the page and every point below it the footer
+  (`elementFromPoint`); done on home, About, Work and a case study, in both themes, and
+  on home at 375px: no leaks. Under `@supports selector(:has(*))`: without it the footer is the
+  same slab in the flow. The space between the last content and the slab is
+  `--section-gap` (it is a section; the `main`'s own bottom padding is replaced).
+- **It must fit on one screen.** A pinned footer taller than the screen could never be
+  uncovered from its top, so `Footer.tsx` sets `data-curtain="off"` (the footer then
+  scrolls like any block) when its height is more than `innerHeight`: a phone on its side
+  (700 x 360: footer 405px), or a page zoomed in far. Checked at 915x786 (footer 786),
+  375x812 (812) and 700x360 (off).
+- **Two quiet things, scrubbed with the scroll** (`CURTAIN`, `lib/motion.ts`; a
+  ScrollTrigger on the `main` from its bottom edge at the screen's bottom to where the
+  footer's own top would be, so it is exactly as fast as the wheel and has no clock of
+  its own): the headline and button settle up from 40px below their place, and a black
+  shade over the footer thins from 0.5 to nothing (the footer is never washed out).
+  **The shade is off in the dark theme** (`display: none`): there the footer is `#1C1C1C`
+  and the page `#121212`, and a shade darkens the footer to the page's colour so the
+  edge vanishes while it passes. The rise ends with `transform: none` (AGENTS.md §2).
+- **The headline's text reveal waits for the page's edge**, not for itself: a footer
+  that sits still is "in view" from the first frame, so the usual `top 90%` trigger
+  would play the reveal at page load, behind the page. `Reveal` takes `trigger` and
+  `start`; the footer gives the `main` and `CURTAIN.revealStart` (`bottom 45%`), a
+  little before the edge reaches the headline. The pill is not text and is never revealed.
+- **Keyboard focus**: the browser thinks a pinned footer is already on screen, so a Tab
+  into it would not scroll and the focus ring would sit under the page. `onFocus` on the
+  footer slides to the end of the page (`glideToEnd`, `SmoothScrollProvider`) if the page
+  still covers it.
+- **Only the full footer.** The contact page's compact footer (the bottom row only) has no
+  slab and no curtain: it is the page's own last row, not a frame. Pages that end in the
+  full footer: home, About, Work and the case studies (each has `<main>` then `<Footer />`;
+  keep the footer the `main`'s next sibling, the CSS relies on it).
+- Not tried on a physical phone or in Safari (sticky inside a transformed `.page` is
+  expected to be fine; checked in Chromium only).
+
 ### The footer's bottom row
 
 Redone on 2026-12-04 after a reference footer the owner shared (two screenshots, a
