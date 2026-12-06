@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import { lockScroll } from '@/components/providers/SmoothScrollProvider';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { ThemeToggle } from '@/components/ThemeToggle/ThemeToggle';
 import { site } from '@/content/site';
 import { useHydrated } from '@/hooks/useHydrated';
 import navStyles from './Navbar.module.css';

@@ -7,7 +7,7 @@ import { site } from '@/content/site';
 import { useMagnetic } from '@/hooks/useMagnetic';
 import { gsap } from '@/lib/gsap';
 import { MAGNET, prefersReducedMotion, REVEAL } from '@/lib/motion';
-import { ThemeToggle } from '../ThemeToggle';
+import { ThemeToggle } from '@/components/ThemeToggle/ThemeToggle';
 import { MobileMenu } from './MobileMenu';
 import styles from './Navbar.module.css';
 
