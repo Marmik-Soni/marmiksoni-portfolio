@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { ArrowIcon } from '@/components/Chip/ArrowIcon';
 import chip from '@/components/Chip/chip.module.css';
 import { useMagnetic } from '@/hooks/useMagnetic';
+import { afterFonts } from '@/lib/fonts';
 import { gsap, useGSAP } from '@/lib/gsap';
 import {
   LOAD_DELAY,
@@ -35,31 +36,40 @@ export function LiveButton({ href, className }: { href: string; className?: stri
   const holder = useRef<HTMLDivElement>(null);
   const linkRef = useMagnetic(MAGNET.gentle);
 
-  useGSAP(() => {
+  useGSAP((_, contextSafe) => {
     const el = holder.current;
     // Reduced motion: the CSS never hides the button.
     if (!el || prefersReducedMotion()) return;
 
+    // Read now: the page transition's class is only on <html> while it runs.
     const delay =
       (document.documentElement.classList.contains(TRANSITION_CLASS)
         ? TRANSITION_REVEAL_DELAY
         : LOAD_DELAY) + AFTER_FACTS;
 
-    const tl = gsap.timeline({
-      delay,
-      // AGENTS.md §2: nothing left on the element at rest.
-      onComplete: () => {
-        el.style.transform = 'none';
-        el.style.opacity = '';
-      },
+    // On the same clock as the facts, which wait for the fonts (Reveal): started before
+    // them, on a slow first load the button would arrive beside an empty row.
+    return afterFonts(contextSafe, () => {
+      const tl = gsap.timeline({
+        delay,
+        // AGENTS.md §2: nothing left on the element at rest.
+        onComplete: () => {
+          el.style.transform = 'none';
+          el.style.opacity = '';
+        },
+      });
+      tl.from(el, {
+        y: REVEAL_PICTURE.drift.min,
+        duration: REVEAL.duration,
+        ease: REVEAL.ease,
+      }).from(
+        el,
+        { opacity: 0, duration: REVEAL_PICTURE.fade.duration, ease: REVEAL_PICTURE.fade.ease },
+        0
+      );
+      // The timeline now holds the starting state, so the CSS pre-state steps aside.
+      el.setAttribute('data-open', '');
     });
-    tl.from(el, { y: REVEAL_PICTURE.drift.min, duration: REVEAL.duration, ease: REVEAL.ease }).from(
-      el,
-      { opacity: 0, duration: REVEAL_PICTURE.fade.duration, ease: REVEAL_PICTURE.fade.ease },
-      0
-    );
-    // The timeline now holds the starting state, so the CSS pre-state steps aside.
-    el.setAttribute('data-open', '');
   });
 
   return (

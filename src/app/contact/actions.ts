@@ -1,5 +1,6 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { after } from 'next/server';
 import { site } from '@/content/site';
 import {
@@ -11,7 +12,25 @@ import {
   validateContact,
   type ContactState,
 } from '@/lib/contact';
+import { createRateLimit } from '@/lib/rateLimit';
 import { sendEmail, type MailSettings } from '@/lib/sendContact';
+
+const MINUTE = 60_000;
+
+/**
+ * Anyone can call this action, as often as they like, and every message that gets through
+ * sends two emails, one of them to an address the sender typed: without a ceiling it could
+ * flood a stranger's inbox from my domain and use up the email service's quota. A real
+ * person sends one message, maybe a second to add something; these leave room for that.
+ */
+const fromSender = createRateLimit(5, 15 * MINUTE); // messages per IP address
+const toVisitor = createRateLimit(1, 60 * MINUTE); // confirmations per address
+
+/** The visitor's IP address, as the host's proxy reports it (Vercel sets both). */
+async function senderOf(): Promise<string> {
+  const list = await headers();
+  return list.get('x-real-ip') ?? list.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+}
 
 /**
  * Set in .env.local (and in the hosting settings): see .env.example. Until the key
@@ -38,6 +57,10 @@ export async function submitContact(
   const errors = validateContact(values);
   if (Object.keys(errors).length > 0) return { status: 'invalid', errors, values };
 
+  // Too many from one place: nothing is sent, and the visitor is offered the email link
+  // with their words in it (the same as any failure), so a real person loses nothing.
+  if (!fromSender(await senderOf())) return { status: 'failed', values };
+
   const settings = mailSettings();
   const owner = process.env.CONTACT_TO || site.email;
 
@@ -50,7 +73,8 @@ export async function submitContact(
   // Then a short note to them that it did. It goes out after the answer is sent, so
   // it never makes the visitor wait, and if it fails nothing changes for them: their
   // message has already reached me.
-  if (status === 'sent' && isPlainAddress(values.email)) {
+  // At most one to any address an hour, whoever sends it and from wherever.
+  if (status === 'sent' && isPlainAddress(values.email) && toVisitor(values.email.toLowerCase())) {
     after(() =>
       sendEmail({ ...composeConfirmation(values), to: values.email, replyTo: owner }, settings)
     );

@@ -14,6 +14,9 @@
     calc((100svh - var(--bar-h) - var(--edge) - 32px - var(--hero-extra)) / 3.1)
   );
   --lede: calc(20px + (28px - 20px) * var(--p));
+  /* The space over the lede once it goes under the headline (899px and below). Sized
+     here, so the media query below only switches it on (AGENTS.md §5). */
+  --lede-drop: calc(24px + var(--m) * 3);
 
   position: relative;
   min-height: calc(100svh - var(--bar-h));
@@ -78,7 +81,7 @@
      tablet keeps two lines and a narrow phone wraps to three, balanced. */
   .lede {
     grid-area: auto;
-    margin-top: calc(24px + var(--m) * 3);
+    margin-top: var(--lede-drop);
   }
 }
 

@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import { fontsReady } from '@/lib/fonts';
+import { fontsLoaded } from '@/lib/fonts';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { GLIDE, prefersReducedMotion, SCROLL } from '@/lib/motion';
 import { springWheel } from '@/lib/wheelSpring';
@@ -179,7 +179,8 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     // Triggers made before the fonts came in were measured in the fallback font; once
     // the real one is in the text above them has changed height, so measure again.
     let unmounted = false;
-    fontsReady().then(() => !unmounted && ScrollTrigger.refresh());
+    // fontsLoaded and not fontsReady: this waits however long the fonts take.
+    void fontsLoaded().then(() => !unmounted && ScrollTrigger.refresh());
 
     // Synchronize Lenis scrolling with GSAP's ScrollTrigger plugin
     lenis.on('scroll', ScrollTrigger.update);

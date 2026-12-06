@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, type ComponentPropsWithoutRef, type ElementType } from 'react';
-import { fontsReady } from '@/lib/fonts';
+import { afterFonts } from '@/lib/fonts';
 import { gsap, SplitText, useGSAP } from '@/lib/gsap';
 import {
   LOAD_DELAY,
@@ -177,13 +177,7 @@ export function Reveal({
 
     // The text is hidden until it is revealed, so it can wait for the fonts: split in
     // the fallback font, it would jump when the real one arrives (see fontsReady).
-    // `contextSafe` keeps what is made afterwards in this component's GSAP context, so
-    // it is cleaned up with it; `gone` covers a component that left in the meantime.
-    let gone = false;
-    fontsReady().then(contextSafe!(() => !gone && begin()));
-    return () => {
-      gone = true;
-    };
+    return afterFonts(contextSafe, begin);
   });
 
   return (
