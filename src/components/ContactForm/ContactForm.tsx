@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type ReactNode,
 } from 'react';
@@ -22,6 +23,7 @@ import {
   HONEYPOT,
   INITIAL_CONTACT_STATE,
   LIMITS,
+  plainFirstName,
   readContactForm,
   validateContact,
   type ContactErrors,
@@ -29,11 +31,15 @@ import {
   type ContactState,
   type ContactValues,
 } from '@/lib/contact';
-import { MAGNET, SEND } from '@/lib/motion';
+import { MAGNET, REVEAL, SEND } from '@/lib/motion';
 import styles from './ContactForm.module.css';
+import { rollAnswersOut } from './rollAnswers';
 
 /** What the Send button is doing: what it shows changes for each, never its size. */
 type SendPhase = 'idle' | 'sending' | 'sent' | 'failed';
+
+/** Which way the note opposite the button is facing: shown, arriving, leaving, or waiting. */
+type NoteState = 'on' | 'in' | 'out' | 'off';
 
 /** One state of the button: laid over the others and faded in only while it is the one. */
 function SendLayer({ on, icon, children }: { on: boolean; icon?: ReactNode; children: ReactNode }) {
@@ -161,16 +167,47 @@ export function ContactForm() {
   // `pending` only updates on the next render, so a fast double submit could
   // send the same message twice. This lock closes immediately.
   const sending = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  // The delivered result whose answers have already been emptied, so it happens once.
+  const clearedFor = useRef<ContactState | null>(null);
+  // Whether the note has ever changed: until it has, the thank-you line is just waiting.
+  const [noteChanged, setNoteChanged] = useState(false);
 
   const problem = !pending && (state.status === 'failed' || state.status === 'unavailable');
-  // The form stays as it is after a send: only the button says it was delivered, and
-  // it keeps saying so (and cannot be pressed, so nothing goes out twice) until
-  // something in the form is changed.
+  // After a send the button says it was delivered, and keeps saying so (and cannot be
+  // pressed, so nothing goes out twice) until something in the form is changed. The
+  // thank-you line stands in for "* Required" for as long.
   const delivered = !pending && state.status === 'sent' && edited !== state;
 
   useEffect(() => {
     if (!pending) sending.current = false;
   }, [pending]);
+
+  // Remembered from the render in which the first delivery shows (a state adjusted
+  // while rendering, the way React documents it, not in an effect).
+  if (delivered && !noteChanged) setNoteChanged(true);
+
+  // Once a message is delivered the form empties as a roll, so it is plain that it
+  // went (`rollAnswers.ts`). Anything the visitor types before or during it stops it
+  // (`edited` changes, this runs again, and the cleanup puts everything back).
+  useEffect(() => {
+    if (pending || state.status !== 'sent' || edited === state || clearedFor.current === state) {
+      return;
+    }
+    const form = formRef.current;
+    if (!form) return;
+
+    let stop: (() => void) | undefined;
+    const timer = window.setTimeout(() => {
+      clearedFor.current = state;
+      stop = rollAnswersOut(form);
+    }, SEND.clearDelay);
+
+    return () => {
+      window.clearTimeout(timer);
+      stop?.();
+    };
+  }, [pending, state, edited]);
 
   // A failure stays on the button for a moment (the cross) before it can be pressed
   // again.
@@ -191,6 +228,11 @@ export function ContactForm() {
 
   // What the button says at rest: after a failed try, the invitation to press it again.
   const restLabel = problem ? copy.retry : copy.send;
+
+  // The note: "* Required" is shown at first (no motion); after a delivery it rolls out
+  // as the thank-you rolls in, and back again once something is edited.
+  const requiredNote: NoteState = delivered ? 'out' : noteChanged ? 'in' : 'on';
+  const thanksNote: NoteState = delivered ? 'in' : noteChanged ? 'out' : 'off';
 
   const errors: ContactErrors = clientErrors ?? state.errors ?? {};
 
@@ -241,11 +283,25 @@ export function ContactForm() {
   return (
     <Reveal when="load">
       <form
+        ref={formRef}
         action={formAction}
         onSubmit={handleSubmit}
         onInput={handleInput}
         noValidate
         className={styles.form}
+        // The roll's clock lives in `SEND` and `REVEAL` (lib/motion.ts); what the CSS
+        // animates (the note, the message box closing) reads it from here.
+        style={
+          {
+            '--roll-out': `${SEND.roll.out}s`,
+            '--roll-out-fade': `${SEND.roll.outFade}s`,
+            '--roll-in': `${SEND.roll.in}s`,
+            '--roll-in-fade': `${REVEAL.fade.duration}s`,
+            '--roll-wait': `${SEND.roll.overlap}s`,
+            '--roll-from': `${REVEAL.from}%`,
+            '--roll-collapse': `${SEND.roll.collapse}s`,
+          } as CSSProperties
+        }
       >
         <Row number="01">
           <Question htmlFor="name">{copy.fields.name.question}</Question>
@@ -342,14 +398,15 @@ export function ContactForm() {
           </label>
         </div>
 
-        {/* The note on the answers' edge, the button on the form's right edge. The
-            button is the site's pill and never changes size: what is inside changes
-            (a spinner while it works, then a tick or a cross), each state a layer
-            over the same place. The hidden `ghost` copy of "Send message" is the only
-            thing in the flow, so it also keeps the width. It is aria-disabled, not
-            disabled, so keyboard focus stays on it. */}
+        {/* The button on the form's right edge, the note on its own line below it, on
+            the answers' left edge. The button is the site's pill and never changes
+            size: what is inside changes (a spinner while it works, then a tick or a
+            cross), each state a layer over the same place. The hidden `ghost` copy of
+            "Send message" is the only thing in the flow, so it also keeps the width. It
+            is aria-disabled, not disabled, so keyboard focus stays on it. The note is
+            "* Required" until a message is delivered, then the thank-you line; the two
+            roll into each other, always upward, as text does in a reveal. */}
         <div className={styles.send}>
-          <p className={styles.hint}>{copy.requiredNote}</p>
           <button
             ref={sendRef}
             type="submit"
@@ -371,12 +428,24 @@ export function ContactForm() {
               {copy.notDelivered}
             </SendLayer>
           </button>
+          <p className={styles.hint}>
+            <span className={styles.note} data-state={requiredNote} aria-hidden={delivered}>
+              {copy.requiredNote}
+            </span>
+            <span
+              className={`${styles.note} ${styles.thanks}`}
+              data-state={thanksNote}
+              aria-hidden={!delivered}
+            >
+              {copy.sent.body(plainFirstName(state.values.name))}
+            </span>
+          </p>
         </div>
         <span className="sr-only" role="status">
           {phase === 'sending'
             ? copy.sending
             : phase === 'sent'
-              ? `${copy.sent.heading} ${copy.sent.body(state.values.name)}`
+              ? `${copy.sent.heading} ${copy.sent.body(plainFirstName(state.values.name))}`
               : ''}
         </span>
 

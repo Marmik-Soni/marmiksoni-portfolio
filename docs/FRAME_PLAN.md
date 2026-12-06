@@ -604,12 +604,18 @@ from those fits; the CSS comments carry the numbers.
   round spinner, opening wider for the result); the owner said: "we do not increase
   the width of the button... the text and loading state inside it may change". Now it
   is the shared pill (`pill.pill`: outline, fills with ink on hover and focus,
-  `useMagnetic(MAGNET.strong)`) on the form's right edge, with the "* Required" note
-  opposite it on the answers' left edge and centred on it (measured at 1440: the
-  button's right edge is the form's, 900px, and its middle and the note's middle are
-  the same y). No closing line. The space from the last answer's baseline to the top
-  of the button is `--send-gap` = 2.4u. A send-failure notice, when there is one, sits
-  under the row on the answers' edge (`.after`).
+  `useMagnetic(MAGNET.strong)`) on the form's right edge. **The note ("* Required",
+  then the thank-you) is on its own line below the button, on the answers' left edge,
+  at every width** (the owner asked on 2026-12-06 for a more balanced place on phones
+  and other screens and picked this from three sketches: under the button at the right,
+  beside it on tablets and above it on phones, or below it at the left). Beside the
+  button it had only 56 to 114px on a phone, so "* Required" wrapped at 320px and the
+  thank-you onto two small lines. Now it is one line at 320px (59px for "* Required",
+  about 194px for "Thanks, Marmik. I'll respond soon." in the 229px available); the
+  gap from the button's bottom to the note is 1.1u (`.send`'s `gap`), and the note is
+  0.7u, the error text's size. No closing line. The space from the last answer's
+  baseline to the top of the button is `--send-gap` = 2.4u. A send-failure notice, when
+  there is one, sits under the row on the answers' edge (`.after`).
   **What is inside changes** (`data-phase` on the button, from `ContactForm.tsx`; CSS
   in `ContactForm.module.css`, one ease `cubic-bezier(.65, 0, .35, 1)`, 0.5s). Each
   state is a `SendLayer`: laid over the same place, centred, crossfaded (the one
@@ -622,14 +628,52 @@ from those fits; the CSS comments carry the numbers.
     the button fills with ink. It is `aria-disabled` (not `disabled`, so focus stays
     on it) and `handleSubmit` ignores it.
   - `sent`: still filled; a tick drawn in (`stroke-dashoffset` on a `pathLength="1"`
-    path) and "Delivered". **That is all the page does** (owner, 2026-12-04: "I do not
-    like this message delivered state of the page ... keep the state on the button
-    only and keep the full form"): the form is not replaced by a thank-you, so
-    nothing on the page moves (page height identical before and after, 1409px at
-    1440 wide), and the answers stay where they were typed. The button keeps saying
-    "Delivered" and cannot be pressed (so nothing goes out twice) until the visitor
-    changes something in the form (`handleInput` sets `edited`), when it is "Send
-    message" again. There is no timer on it. Don't bring the thank-you page back.
+    path) and "Delivered". The form is **not replaced by a thank-you page** (owner,
+    2026-12-04: "I do not like this message delivered state of the page"; don't bring
+    it back). It was first left exactly as typed with only the button changing; on
+    2026-12-06 the owner asked for more ("both of the above and we transition the
+    form emptying, text being replaced by placeholder text"). They first got a fade
+    out and in, then asked for "the text reveal style transition, like a roll where
+    text changes from message to placeholder", and the same for "* Required" and the
+    thank-you, both ways. So after a delivery **text rolls**, always upward, the way a
+    reveal moves (`REVEAL`'s short drift `from` 80%, ease and fade; only the landing is
+    shorter, `SEND.roll`, lib/motion.ts: this is feedback, not an entrance; see
+    "The form's roll" in `TEXT_REVEAL.md`):
+    1. **The note rolls.** "* Required" drifts up and out of its mask while the
+       thank-you rises in from below ("Thanks, {first name}. I'll respond soon." in full
+       ink; `copy.sent.body`; no name, or one that looks like anything but a name, gives
+       "Thanks. I'll respond soon."; `plainFirstName`). Back to "* Required" the same
+       way, once something is edited. CSS only: two spans in one grid cell behind a mask
+       (`.hint`), `data-state` `on | in | out | off` and four keyframes (`note-rise`,
+       `note-appear`, `note-leave`, `note-vanish`: position and fade on their own
+       clocks, the numbers handed in as `--roll-*`). Resting values are the plain ones
+       (no transform at rest, measured).
+    2. **The answers roll** (`rollAnswers.ts`), `SEND.clearDelay` 900ms after
+       "Delivered" (the tick is drawn by then): in every answer that has something in
+       it, the typed words drift up out of their mask (0.5s `power2.inOut`, fading in
+       0.32s) while the placeholder rises into the same place (1.0s `REVEAL.ease`,
+       `REVEAL.fade` 0.45s, starting 0.15s later so the two cross), line by line
+       (`REVEAL.stagger`) and row by row (0.07s). Answers left empty do not move. A
+       field's own text cannot be moved, so each gets a copy laid over it for the
+       length of the roll (`.roll`, split with SplitText behind the site's own line
+       masks, the type read from the field's computed style); the real field is emptied
+       at once with its text and placeholder hidden (`data-rolling`), and when the roll
+       ends the copy goes and the real placeholder shows. **Nothing jumps**: the new
+       line comes to rest exactly where the typed text started (measured at 1440: 646px
+       and 1304px, before and after), and with the copy held over the real placeholder
+       the two coincide. The message box closes over the same time (0.9s, the form's
+       ease) to its empty height, **measured** and not assumed (on a phone its
+       placeholder wraps to two lines): from its height in pixels now, since `auto`
+       cannot be moved between (184px to 37px at 1440; 119px to 59px at 390).
+       Measured with the pane in front at 144Hz: 204 frames over 1.4s, none longer than
+       8ms. With reduced motion the answers are simply emptied.
+    3. **Typing cancels it.** Anything typed (`handleInput` sets `edited`; the effect
+       runs again and its cleanup kills the timeline, removes the copies and releases
+       the box's height): typed before the roll starts, nothing is emptied; typed during
+       it, the copies go at once and what was typed stays (tested). Either way the
+       button is "Send message" again and the note rolls back to "* Required".
+    The button keeps saying "Delivered" and cannot be pressed (so nothing goes out
+    twice) until the visitor changes something. There is no timer on it.
   - `failed`: the error colour (outline), a cross drawn in and "Couldn't send"; the
     notice with the email fallback shows at the same time. After `SEND.failedHold`
     (2.8s) it goes back to idle, reading "Try again". It cannot be pressed during the
@@ -638,9 +682,10 @@ from those fits; the CSS comments carry the numbers.
   failure, `shown` remembers which result's hold is over, so a result that came with
   the page (a send without JavaScript) skips the hold. Words changing in place fade in (`key`). Layers
   that are off are `aria-hidden`. A visually hidden `role="status"` announces
-  "Sending…" and "Message delivered. Thanks, name. I'll respond soon." (the words the
-  owner did not want to see are still said, but only to a screen reader; "Message
-  sent" over "on its way to me" said two things); the failure is announced by its notice
+  "Sending…" and "Message delivered. Thanks, name. I'll respond soon." (the thank-you
+  half is now also on screen, in the note; "Message delivered." stays screen-reader
+  only, since the button says "Delivered"; "Message sent" over "on its way to me" said
+  two things); the failure is announced by its notice
   (`role="alert"`). With reduced motion nothing is animated and the spinner pulses
   instead of turning. The success path was first checked by faking a sent result on
   the server for two runs (not left in the code); it has since been run for real

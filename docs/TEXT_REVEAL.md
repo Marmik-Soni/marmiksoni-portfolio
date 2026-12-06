@@ -61,6 +61,53 @@ transform or opacity left inline.
   opacity once per animation frame while the section scrolls into view, and compare
   the text's position just before and after the reveal ends.
 
+## The form's roll (`ContactForm/rollAnswers.ts`, `SEND.roll`)
+
+After a message is delivered the contact form says so with the same hand as a reveal,
+not a new screen (the owner's request, 2026-12-06: "the text reveal style transition,
+like a roll where text changes from message to placeholder", and the same between
+"* Required" and the thank-you, both ways). Text always rolls **up**: what leaves
+drifts up out of its mask while it fades, what arrives rises from below.
+
+| | Reveal | The form's roll |
+|---|---|---|
+| Travel | `REVEAL.from`, 80% of the line | the same, both ways |
+| Leaving | n/a | 0.5s `power2.inOut`, fade 0.32s `power1.in` |
+| Arriving | 1.7s `power3.out`, fade 0.45s `power1.out` | 1.0s `power3.out`, the same fade |
+| Between lines / rows | 0.08s | 0.08s lines, 0.07s rows |
+| The newcomer starts | at once | 0.15s after the leaver, so they cross |
+
+Only the landing is shorter: it is feedback to a click, not a page's entrance. The
+fade stays at `REVEAL.fade` for the reason above (a slow fade is a pale ghost).
+
+- **The answers** (`rollAnswers.ts`, GSAP + SplitText, the same `reveal-line` masks as
+  `Reveal`). A field's own text cannot be transformed (and `::placeholder` allows no
+  `transform`), so each answer that has something in it gets a copy laid over it for
+  the length of the roll: the typed words and the placeholder, in the field's own
+  computed type, split into lines behind masks. The real field is emptied at once with
+  its text and placeholder transparent (`data-rolling`); when the timeline ends the copy
+  is removed and the real placeholder, the same words in the same place, shows. Check
+  that handoff by holding the copy over the real placeholder: they must coincide (they
+  do, at 1440 and 390), and the new line must come to rest where the typed text started
+  (646px and 1304px, before and after, at 1440). A one-line answer ends in "…" when it
+  does not fit, as the field does (`.rollOne`). The message box, which grows with what
+  is typed, closes to its **measured** empty height over 0.9s with a CSS transition
+  between two heights in pixels (it cannot move to or from `auto`); on a phone the empty
+  box is two lines, because its placeholder wraps.
+- **The note** is CSS only: two spans in one grid cell behind a mask (`overflow: clip`
+  with the descender room `.reveal-line-mask` has), `data-state` `on | in | out | off`,
+  and four keyframes: `note-rise` and `note-appear` for what arrives (`backwards` fill,
+  so nothing is held after), `note-leave` and `note-vanish` for what leaves. The
+  resting values are the plain ones, so no transform or opacity is left at rest
+  (checked: `none` and 1).
+- **Interruptions.** Typing before the roll starts means nothing is emptied; typing
+  during it removes the copies and releases the box's height, and what was typed stays.
+- **Checking it.** The Browser pane runs a page that is not in front at about 1 frame
+  per second, which makes any frame sampling meaningless: front the tab first
+  (`tabs_select`), then count `requestAnimationFrame` gaps over the roll (204 frames over
+  1.4s at 144Hz, none over 8ms). To see a mid-roll frame, arm the send in a `setTimeout`
+  and screenshot about 2s after the click.
+
 ## Justified or indented paragraphs
 
 SplitText turns a paragraph into one block per line while it is revealed, then puts

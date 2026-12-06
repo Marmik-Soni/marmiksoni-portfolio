@@ -93,8 +93,13 @@ export function validateContact({
  * Plain text, but the note comes from my own address, so nothing odd goes into it.
  */
 export function firstNameOf(name: string): string {
+  return plainFirstName(name) || 'there';
+}
+
+/** The first name if it looks like one, otherwise nothing (for words that read fine without it). */
+export function plainFirstName(name: string): string {
   const first = name.split(/\s+/)[0] ?? '';
-  return first && first.length <= 30 && !/[:/@\\<>\d]/.test(first) ? first : 'there';
+  return first && first.length <= 30 && !/[:/@\\<>\d]/.test(first) ? first : '';
 }
 
 /**

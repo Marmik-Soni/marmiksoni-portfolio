@@ -50,8 +50,11 @@ export const contactCopy = {
   },
 
   sent: {
+    /** Said to a screen reader (with `body`), so the button's "Delivered" is not the only sign. */
     heading: 'Message delivered.',
-    body: (name: string) => `Thanks, ${name}. I’ll respond soon.`,
+    /** Also the line that takes the place of "* Required" after a delivery. The name is optional. */
+    body: (name: string) =>
+      name ? `Thanks, ${name}. I’ll respond soon.` : 'Thanks. I’ll respond soon.',
   },
 
   /**

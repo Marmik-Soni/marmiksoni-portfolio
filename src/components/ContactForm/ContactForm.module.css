@@ -13,6 +13,9 @@
    row's padding: the same on both sides. */
 .form {
   --u: calc(18.45px + 8.97px * var(--p));
+  /* One ease for what moves in this form: the Send button's states, the note beside
+     it, and the message box closing after a delivery (the same as the page glide). */
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .form {
@@ -42,6 +45,8 @@
 .body {
   display: flex;
   flex-direction: column;
+  /* The roll after a delivery lays a copy of an answer over its field (rollAnswers.ts). */
+  position: relative;
 }
 
 .number {
@@ -110,6 +115,9 @@
   resize: vertical;
   /* Grows with the text where the browser supports it. */
   field-sizing: content;
+  /* Only runs when the script sets a height in pixels (the form emptying after a
+     delivery); while the height is `auto` there is nothing to move between. */
+  transition: height var(--roll-collapse, 0.9s) var(--ease);
 }
 
 /* No drag handle needed where the box grows by itself. */
@@ -164,16 +172,19 @@
 /* ── Send ──────────────────────────────────────────────────── */
 /* No closing line. The site's own pill (the owner chose it over a round button
    and over a bar as wide as the form), magnetic, on the form's right edge, with the
-   "* Required" note opposite it on the answers' left edge: the two balance each
-   other across the form.
+   note ("* Required", then the thank-you) on its own line below it, on the answers'
+   left edge (the owner's pick of three sketches, 2026-12-06: beside the button it was
+   squeezed into a 56 to 114px column on a phone).
 
    The button never changes size. What is inside it changes (data-phase, set in
    ContactForm.tsx), each state a layer in the same place, crossing with the next:
      idle     "Send message" (or "Try again" after a failed try); the outline pill.
      sending  a small spinner and "Sending…"; the button fills with ink and is
               disabled.
-     sent     a tick drawn in and "Delivered"; still filled, and it stays so (the
-              form stays as it is) until something in the form is changed.
+     sent     a tick drawn in and "Delivered"; still filled, and it stays so until
+              something in the form is changed. The form empties meanwhile (see
+              "The roll" below) and the note changes from "* Required" to the
+              thank-you line.
      failed   a cross drawn in and "Couldn't send"; in the error colour.
    The width is that of "Send message", kept by a hidden copy of it (`.ghost`) that
    is the only thing in the flow; the layers are laid over it and centred, so no
@@ -181,14 +192,15 @@
    glide. */
 .send {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-end;
+  /* From the button's bottom to the note's top. */
+  gap: calc(var(--u) * 1.1);
   padding: 0 0 0 var(--num-w);
 }
 
 /* Two classes, so these win over the shared pill's own colours and cursor. */
 .send .sendButton {
-  --ease: cubic-bezier(0.65, 0, 0.35, 1);
   position: relative;
   white-space: nowrap;
   transition:
@@ -305,12 +317,18 @@
 @media (prefers-reduced-motion: reduce) {
   .send .sendButton,
   .layer,
-  .layer[data-on='true'] .draw path {
+  .layer[data-on='true'] .draw path,
+  .textarea {
     transition: none;
   }
 
   .layer[data-on='true'] {
     transition-delay: 0s;
+  }
+
+  /* The note simply swaps (its resting opacity says which is on show). */
+  .note[data-state] {
+    animation: none;
   }
 
   .word {
@@ -337,10 +355,118 @@
   padding: calc(var(--u) * 1.1) 0 0 var(--num-w);
 }
 
+/* ── The roll ──────────────────────────────────────────────── */
+/* After a delivery the form says so without a new screen, and always the same way:
+   text rolls up out of its mask and the new text rises into its place, as in a
+   reveal (a short drift, `--roll-from`, then a long soft landing; the fade has its own,
+   shorter clock). Three places use it, all with the numbers in `SEND.roll` and
+   `REVEAL` (lib/motion.ts): the note below (here, in CSS), the typed answers and the
+   message box (`rollAnswers.ts`, below). Nothing is left transformed at rest: a
+   state's resting values are its plain ones, and the animations only add to them. */
+
+/* The note under the button: "* Required", or after a delivery the thank-you line.
+   Both lie in the same cell (the wider one sets its size), behind a mask: the one
+   leaving rolls up and out, the one arriving rises from below. */
 .hint {
+  align-self: flex-start;
+  display: grid;
+  justify-items: start;
   font-family: var(--font-2);
   color: var(--soft);
-  font-size: calc(var(--u) * 0.65);
+  font-size: calc(var(--u) * 0.7);
+  /* The mask, with room for descenders without changing the layout (like
+     `.reveal-line-mask`). */
+  overflow: clip;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+
+.note {
+  grid-area: 1 / 1;
+}
+
+/* Waiting (the thank-you before a delivery) and gone: invisible. */
+.note[data-state='off'],
+.note[data-state='out'] {
+  opacity: 0;
+}
+
+.note[data-state='in'] {
+  animation:
+    note-rise var(--roll-in) cubic-bezier(0.165, 0.84, 0.44, 1) var(--roll-wait) backwards,
+    note-appear var(--roll-in-fade) cubic-bezier(0.39, 0.575, 0.565, 1) var(--roll-wait) backwards;
+}
+
+.note[data-state='out'] {
+  animation:
+    note-leave var(--roll-out) cubic-bezier(0.455, 0.03, 0.515, 0.955),
+    note-vanish var(--roll-out-fade) cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+
+@keyframes note-rise {
+  from {
+    transform: translateY(var(--roll-from));
+  }
+}
+
+@keyframes note-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes note-leave {
+  to {
+    transform: translateY(calc(var(--roll-from) * -1));
+  }
+}
+
+@keyframes note-vanish {
+  from {
+    opacity: 1;
+  }
+}
+
+/* The thank-you is the one line that matters once it shows, so it is in full ink. */
+.thanks {
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* The answers. A field's own text cannot be moved, so for the length of the roll each
+   answer that had something in it gets a copy laid over it, the same size in the same
+   place (`.roll`, made by rollAnswers.ts): the typed words and the placeholder, which
+   the script splits into lines behind the site's own masks and rolls. The real field
+   is emptied at once, with its text and placeholder hidden; when the roll is over the
+   copy goes and the real placeholder, the same words in the same place, shows. */
+.roll {
+  position: absolute;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.rollText {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+}
+
+/* A one-line answer ends in "…" when it does not fit, as the field itself does. */
+.rollOne .rollText :global(.reveal-line) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.input[data-rolling],
+.input[data-rolling]::placeholder {
+  color: transparent;
+}
+
+/* Autofill paints its own text colour. */
+.input[data-rolling]:-webkit-autofill {
+  -webkit-text-fill-color: transparent;
 }
 
 .trap {

@@ -108,11 +108,33 @@ export const GLIDE = {
 /**
  * The contact form's Send button keeps its size and changes what is inside it (the
  * morph itself is CSS, `ContactForm.module.css`). A delivered message stays on the
- * button until the form is edited; this is how long (ms) a failure stays on it before
- * the button can be pressed again.
+ * button until the form is edited; `failedHold` is how long (ms) a failure stays on it
+ * before the button can be pressed again.
+ *
+ * After a delivery the form empties, as a roll: `clearDelay` (ms) after "Delivered"
+ * (the tick is drawn by then, about 0.75s in) what was typed drifts up out of its mask
+ * and the placeholder rises into its place, the way a reveal does (`lib/rollAnswers.ts`).
+ * "* Required" and the thank-you line roll into each other the same way (CSS, which
+ * `ContactForm.tsx` hands these numbers to as `--roll-*`, so the two never disagree).
+ * Same hand as `REVEAL`: a short drift (`REVEAL.from`), the same ease and fade for the
+ * arrival, only a shorter landing, since this is feedback and not an entrance. Seconds.
  */
 export const SEND = {
   failedHold: 2800,
+  clearDelay: 900,
+  roll: {
+    /** What leaves: drifts up (`power2.inOut`) while it fades (`power1.in`). */
+    out: 0.5,
+    outFade: 0.32,
+    /** What arrives: rises from below to rest (`REVEAL.ease`) and fades in (`REVEAL.fade`). */
+    in: 1,
+    /** The newcomer starts this long after the leaver, so the two cross. */
+    overlap: 0.15,
+    /** From one row to the next, and from one line to the next. */
+    row: 0.07,
+    /** The message box closing to its empty height (CSS, with the form's ease). */
+    collapse: 0.9,
+  },
 } as const;
 
 /**
