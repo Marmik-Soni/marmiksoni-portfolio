@@ -990,7 +990,7 @@ same 0.5s, same `settle` on click (it opens a page). 122 x 38px at 779px, the ol
 height.
 
 **"Live site": the pill's family, with its own twist** (`components/Chip/chip.module.css`,
-`ArrowIcon.tsx`; the owner, 2026-12-06: first "give live site some other quirky yet super
+`LiveSiteLink.tsx`; the owner, 2026-12-06: first "give live site some other quirky yet super
 minimalistic animation"; then, of the version that rose from the bottom edge in a straight
 line, "I like it, but now it looks too distinctive from our case study button: keep it
 unique while keeping our design code"). So it shares everything of the pill's hover that is

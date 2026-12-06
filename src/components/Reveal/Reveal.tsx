@@ -3,13 +3,7 @@
 import { useRef, type ComponentPropsWithoutRef, type ElementType } from 'react';
 import { afterFonts } from '@/lib/fonts';
 import { gsap, SplitText, useGSAP } from '@/lib/gsap';
-import {
-  LOAD_DELAY,
-  prefersReducedMotion,
-  REVEAL,
-  TRANSITION_CLASS,
-  TRANSITION_REVEAL_DELAY,
-} from '@/lib/motion';
+import { arrivalDelay, prefersReducedMotion, REVEAL } from '@/lib/motion';
 
 type RevealProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType;
@@ -100,12 +94,7 @@ export function Reveal({
     const textBlocks = find('[data-reveal]');
     const items = find('[data-reveal-item]');
 
-    let delay = 0;
-    if (when === 'load') {
-      delay = document.documentElement.classList.contains(TRANSITION_CLASS)
-        ? TRANSITION_REVEAL_DELAY
-        : LOAD_DELAY;
-    }
+    const delay = when === 'load' ? arrivalDelay() : 0;
 
     const animate = (lines: Element[], onDone: () => void) => {
       // Lines are now hidden behind their masks, so the blocks can be shown.

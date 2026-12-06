@@ -18,6 +18,42 @@ const LINES = {
   reduceWhiteSpace: false,
 } as const;
 
+/** The type a field's text is set in, for the copies laid over it. */
+function fieldLook(field: Field) {
+  const style = getComputedStyle(field);
+  return {
+    fontFamily: style.fontFamily,
+    fontSize: style.fontSize,
+    fontWeight: style.fontWeight,
+    fontStyle: style.fontStyle,
+    letterSpacing: style.letterSpacing,
+    wordSpacing: style.wordSpacing,
+    lineHeight: style.lineHeight,
+    whiteSpace: field instanceof HTMLTextAreaElement ? 'pre-wrap' : 'pre',
+    overflowWrap: 'break-word',
+  } satisfies Partial<CSSStyleDeclaration>;
+}
+
+/**
+ * A box laid exactly over a field (`height` tall), holding the text that leaves and the
+ * text that arrives. Hidden from screen readers: the field itself is the real thing.
+ */
+function overlayOver(field: Field, height: number, leaving: HTMLElement, arriving: HTMLElement) {
+  const root = document.createElement('div');
+  root.className =
+    field instanceof HTMLTextAreaElement ? styles.roll : `${styles.roll} ${styles.rollOne}`;
+  root.setAttribute('aria-hidden', 'true');
+  Object.assign(root.style, {
+    left: `${field.offsetLeft}px`,
+    top: `${field.offsetTop}px`,
+    width: `${field.offsetWidth}px`,
+    height: `${height}px`,
+  });
+  root.append(leaving, arriving);
+  field.parentElement?.append(root);
+  return root;
+}
+
 /** One piece of text laid over a field: same type, same place, in the colour given. */
 function textLayer(text: string, look: Partial<CSSStyleDeclaration>, color: string) {
   const element = document.createElement('div');
@@ -98,24 +134,11 @@ export function rollAnswersOut(form: HTMLFormElement): () => void {
   if (typed.every((value) => value === '')) return () => {};
 
   // Read everything the layers need before anything is hidden or emptied.
-  const looks = fields.map((field) => {
-    const style = getComputedStyle(field);
-    return {
-      look: {
-        fontFamily: style.fontFamily,
-        fontSize: style.fontSize,
-        fontWeight: style.fontWeight,
-        fontStyle: style.fontStyle,
-        letterSpacing: style.letterSpacing,
-        wordSpacing: style.wordSpacing,
-        lineHeight: style.lineHeight,
-        whiteSpace: field instanceof HTMLTextAreaElement ? 'pre-wrap' : 'pre',
-        overflowWrap: 'break-word',
-      } satisfies Partial<CSSStyleDeclaration>,
-      ink: style.color,
-      hint: getComputedStyle(field, '::placeholder').color,
-    };
-  });
+  const looks = fields.map((field) => ({
+    look: fieldLook(field),
+    ink: getComputedStyle(field).color,
+    hint: getComputedStyle(field, '::placeholder').color,
+  }));
   const message = form.elements.namedItem('message');
   const box = message instanceof HTMLTextAreaElement ? message : null;
   const from = box?.offsetHeight ?? 0;
@@ -149,22 +172,11 @@ export function rollAnswersOut(form: HTMLFormElement): () => void {
   fields.forEach((field, index) => {
     if (typed[index] === '') return;
     const { look, ink, hint } = looks[index];
-    const multiline = field instanceof HTMLTextAreaElement;
-
-    const root = document.createElement('div');
-    root.className = multiline ? styles.roll : `${styles.roll} ${styles.rollOne}`;
-    root.setAttribute('aria-hidden', 'true');
-    Object.assign(root.style, {
-      left: `${field.offsetLeft}px`,
-      top: `${field.offsetTop}px`,
-      width: `${field.offsetWidth}px`,
-      height: `${multiline ? Math.max(from, to) : field.offsetHeight}px`,
-    });
     const leaving = textLayer(typed[index], look, ink);
     const arriving = textLayer(field.placeholder, look, hint);
-    root.append(leaving, arriving);
-    field.parentElement?.append(root);
-    overlays.push(root);
+    // The message box is changing height: the copy keeps the taller of the two.
+    const height = field === box ? Math.max(from, to) : field.offsetHeight;
+    overlays.push(overlayOver(field, height, leaving, arriving));
 
     // Rows follow one another, top to bottom, like lines in a reveal.
     const at = rolling.indexOf(field) * motion.row;
@@ -217,38 +229,11 @@ export function rollPlaceholdersTo(
   const timeline = gsap.timeline({ onComplete: () => finish() });
 
   targets.forEach(({ field, name }, index) => {
-    const style = getComputedStyle(field);
-    const look = {
-      fontFamily: style.fontFamily,
-      fontSize: style.fontSize,
-      fontWeight: style.fontWeight,
-      fontStyle: style.fontStyle,
-      letterSpacing: style.letterSpacing,
-      wordSpacing: style.wordSpacing,
-      lineHeight: style.lineHeight,
-      whiteSpace: field instanceof HTMLTextAreaElement ? 'pre-wrap' : 'pre',
-      overflowWrap: 'break-word',
-    } satisfies Partial<CSSStyleDeclaration>;
-    const multiline = field instanceof HTMLTextAreaElement;
-
-    const root = document.createElement('div');
-    root.className = multiline ? styles.roll : `${styles.roll} ${styles.rollOne}`;
-    root.setAttribute('aria-hidden', 'true');
-    Object.assign(root.style, {
-      left: `${field.offsetLeft}px`,
-      top: `${field.offsetTop}px`,
-      width: `${field.offsetWidth}px`,
-      height: `${field.offsetHeight}px`,
-    });
-    const leaving = textLayer(
-      field.placeholder,
-      look,
-      getComputedStyle(field, '::placeholder').color
-    );
+    const look = fieldLook(field);
+    const hint = getComputedStyle(field, '::placeholder').color;
+    const leaving = textLayer(field.placeholder, look, hint);
     const arriving = textLayer(messages[name] ?? '', look, 'var(--error)');
-    root.append(leaving, arriving);
-    field.parentElement?.append(root);
-    overlays.push(root);
+    overlays.push(overlayOver(field, field.offsetHeight, leaving, arriving));
     field.setAttribute('data-rolling', '');
 
     rollLines(timeline, leaving, arriving, index * SEND.roll.row);

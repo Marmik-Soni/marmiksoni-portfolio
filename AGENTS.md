@@ -36,10 +36,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 5. Bezier Fluid Scaling Engine (`--p`)
 - **Single Source of Truth**: Sizing across all viewport widths (320px to 2560px) is driven by a single unified cubic bezier curve `cubic-bezier(0.35, 0.15, 0.65, 0.85)` exposed as CSS custom property `--p` (ranging from 0.0 to 1.0).
-- **Two In-Sync Implementation Files**: The bezier solver is intentionally implemented in exactly two places to eliminate FOUC (Flash of Unstyled Content):
-  1. `src/app/layout.tsx` (inline `<script id="fluid-scale-init">` runs before React hydration).
-  2. `src/hooks/useFluidScale.ts` (React hook tracking viewport resize after hydration).
-  *Rule*: Any change to the mathematical constants (`MIN_W`, `MAX_W`, `X1`, `Y1`, `X2`, `Y2`) MUST be mirrored in both files identically.
+- **One Implementation, Run Twice**: The bezier solver lives only in `fluidScale()` (`src/lib/fluidScale.ts`), with its constants (`MIN_W`, `MAX_W`, `X1`, `Y1`, `X2`, `Y2`). It runs in two places:
+  1. `src/app/layout.tsx`: its source is inlined into `<script id="fluid-scale-init">`, which sets `--p` before the first paint (no FOUC).
+  2. `src/hooks/useFluidScale.ts`: keeps `--p` right as the viewport is resized, after hydration.
+  *Rule*: because its source text is inlined, `fluidScale()` must stay self-contained: no imports, no module-level constants, no outside helpers.
 - **Sizing via `--p` Token Math**: Font sizes, gaps, and margins are calculated using:
   `calc(min + (max - min) * var(--p))`
   Desktop values (at 1024px, `p ≈ 0.2656`) are mathematically calibrated to match exact design requirements.

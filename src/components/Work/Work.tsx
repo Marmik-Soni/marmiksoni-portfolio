@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ArrowIcon } from '@/components/Chip/ArrowIcon';
-import chip from '@/components/Chip/chip.module.css';
+import { LiveSiteLink } from '@/components/Chip/LiveSiteLink';
 import { Picture } from '@/components/Picture/Picture';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import { PillLink } from '@/components/PillButton/PillLink';
@@ -12,7 +11,6 @@ import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import { featured, type Project } from '@/content/projects';
 import { gsap } from '@/lib/gsap';
 import { prefersReducedMotion } from '@/lib/motion';
-import { tapIn } from '@/lib/tap';
 import styles from './Work.module.css';
 
 function ProjectFrame({ project }: { project: Project }) {
@@ -102,19 +100,7 @@ function ProjectFrame({ project }: { project: Project }) {
                 >
                   Case study
                 </TransitionLink>
-                {project.liveUrl && (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={chip.chip}
-                    onClick={tapIn}
-                  >
-                    <span>Live site</span>
-                    <ArrowIcon />
-                    <span className="sr-only"> ({project.title}, opens in a new tab)</span>
-                  </a>
-                )}
+                {project.liveUrl && <LiveSiteLink href={project.liveUrl} name={project.title} />}
               </div>
             </RevealItem>
           </Reveal>

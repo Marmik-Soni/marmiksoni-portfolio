@@ -43,6 +43,23 @@ type SendPhase = 'idle' | 'sending' | 'sent' | 'failed';
 /** Which way the note opposite the button is facing: shown, arriving, leaving, or waiting. */
 type NoteState = 'on' | 'in' | 'out' | 'off';
 
+/**
+ * The five answers, in order, and what differs between them (their words are in
+ * contactCopy, their limits in LIMITS). One with no `type` is the message box.
+ */
+const ANSWERS: ReadonlyArray<{
+  name: ContactField;
+  type?: 'text' | 'email';
+  autoComplete?: string;
+  required?: true;
+}> = [
+  { name: 'name', type: 'text', autoComplete: 'name', required: true },
+  { name: 'email', type: 'email', autoComplete: 'email', required: true },
+  { name: 'organization', type: 'text', autoComplete: 'organization' },
+  { name: 'services', type: 'text', autoComplete: 'off' },
+  { name: 'message', required: true },
+];
+
 /** One state of the button: laid over the others and faded in only while it is the one. */
 function SendLayer({ on, icon, children }: { on: boolean; icon?: ReactNode; children: ReactNode }) {
   return (
@@ -369,113 +386,50 @@ export function ContactForm() {
           } as CSSProperties
         }
       >
-        <Row number="01">
-          <Question htmlFor="name">{copy.fields.name.question}</Question>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            className={`${styles.input} trim`}
-            placeholder={placeholderOf('name', copy.fields.name.placeholder)}
-            autoComplete="name"
-            required
-            maxLength={LIMITS.name}
-            defaultValue={state.values.name}
-            {...describe('name')}
-          />
-          <FieldError
-            id="name-error"
-            message={errors.name}
-            inline={!isMissingError('name', errors.name)}
-          />
-        </Row>
-
-        <Row number="02">
-          <Question htmlFor="email">{copy.fields.email.question}</Question>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            className={`${styles.input} trim`}
-            placeholder={placeholderOf('email', copy.fields.email.placeholder)}
-            autoComplete="email"
-            required
-            maxLength={LIMITS.email}
-            defaultValue={state.values.email}
-            {...describe('email')}
-          />
-          <FieldError
-            id="email-error"
-            message={errors.email}
-            inline={!isMissingError('email', errors.email)}
-          />
-        </Row>
-
-        <Row number="03">
-          <Question htmlFor="organization" optional={copy.fields.organization.optional}>
-            {copy.fields.organization.question}
-          </Question>
-          <input
-            id="organization"
-            name="organization"
-            type="text"
-            className={`${styles.input} trim`}
-            placeholder={placeholderOf('organization', copy.fields.organization.placeholder)}
-            autoComplete="organization"
-            maxLength={LIMITS.organization}
-            defaultValue={state.values.organization}
-            {...describe('organization')}
-          />
-          <FieldError
-            id="organization-error"
-            message={errors.organization}
-            inline={!isMissingError('organization', errors.organization)}
-          />
-        </Row>
-
-        <Row number="04">
-          <Question htmlFor="services" optional={copy.fields.services.optional}>
-            {copy.fields.services.question}
-          </Question>
-          <input
-            id="services"
-            name="services"
-            type="text"
-            className={`${styles.input} trim`}
-            placeholder={placeholderOf('services', copy.fields.services.placeholder)}
-            autoComplete="off"
-            maxLength={LIMITS.services}
-            defaultValue={state.values.services}
-            {...describe('services')}
-          />
-          <FieldError
-            id="services-error"
-            message={errors.services}
-            inline={!isMissingError('services', errors.services)}
-          />
-        </Row>
-
-        <Row number="05" closing>
-          <Question htmlFor="message">{copy.fields.message.question}</Question>
-          <textarea
-            id="message"
-            name="message"
-            className={`${styles.input} ${styles.textarea} trim`}
-            placeholder={placeholderOf('message', copy.fields.message.placeholder)}
-            rows={1}
-            required
-            maxLength={LIMITS.message}
-            defaultValue={state.values.message}
-            // Let long messages scroll inside the box, not the whole page.
-            data-lenis-prevent=""
-            {...describe('message')}
-          />
-          <FieldError
-            id="message-error"
-            message={errors.message}
-            inline={!isMissingError('message', errors.message)}
-          />
-        </Row>
+        {ANSWERS.map(({ name, type, autoComplete, required }, index) => {
+          const text = copy.fields[name];
+          const answer = {
+            id: name,
+            name,
+            placeholder: placeholderOf(name, text.placeholder),
+            required,
+            maxLength: LIMITS[name],
+            defaultValue: state.values[name],
+            ...describe(name),
+          };
+          return (
+            <Row
+              key={name}
+              number={String(index + 1).padStart(2, '0')}
+              closing={index === ANSWERS.length - 1}
+            >
+              <Question htmlFor={name} optional={'optional' in text ? text.optional : undefined}>
+                {text.question}
+              </Question>
+              {type ? (
+                <input
+                  {...answer}
+                  type={type}
+                  className={`${styles.input} trim`}
+                  autoComplete={autoComplete}
+                />
+              ) : (
+                <textarea
+                  {...answer}
+                  className={`${styles.input} ${styles.textarea} trim`}
+                  rows={1}
+                  // Let long messages scroll inside the box, not the whole page.
+                  data-lenis-prevent=""
+                />
+              )}
+              <FieldError
+                id={`${name}-error`}
+                message={errors[name]}
+                inline={!isMissingError(name, errors[name])}
+              />
+            </Row>
+          );
+        })}
 
         <div className={styles.trap} aria-hidden="true">
           <label>

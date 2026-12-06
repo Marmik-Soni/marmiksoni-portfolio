@@ -77,6 +77,18 @@ export const TRANSITION_REVEAL_DELAY = 0.45;
 export const TRANSITION_CLASS = 'page-transition';
 
 /**
+ * How long something on screen as the page opens waits before it starts: `LOAD_DELAY`
+ * on a first load, `TRANSITION_REVEAL_DELAY` on a page arriving through the transition.
+ * Call it when the component mounts: the transition's class is only on <html> while it
+ * runs.
+ */
+export function arrivalDelay(): number {
+  return document.documentElement.classList.contains(TRANSITION_CLASS)
+    ? TRANSITION_REVEAL_DELAY
+    : LOAD_DELAY;
+}
+
+/**
  * Swapping the Work list and the Work cards (components/WorkIndex), in three
  * beats studied from a reference recording (see docs/TEXT_REVEAL.md). Seconds.
  */

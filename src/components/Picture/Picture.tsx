@@ -3,14 +3,8 @@
 import { useRef, type ComponentPropsWithoutRef } from 'react';
 import { afterFonts } from '@/lib/fonts';
 import { gsap, useGSAP } from '@/lib/gsap';
-import {
-  LOAD_DELAY,
-  prefersReducedMotion,
-  REVEAL,
-  REVEAL_PICTURE,
-  TRANSITION_CLASS,
-  TRANSITION_REVEAL_DELAY,
-} from '@/lib/motion';
+import { arrivalDelay, prefersReducedMotion, REVEAL_PICTURE } from '@/lib/motion';
+import { riseIn } from '@/lib/riseIn';
 import styles from './Picture.module.css';
 
 type PictureProps = ComponentPropsWithoutRef<'div'> & {
@@ -20,7 +14,7 @@ type PictureProps = ComponentPropsWithoutRef<'div'> & {
 
 /**
  * A picture frame that drifts up a short way while it fades in, on the same
- * clock as the text reveal (same ease and duration, see docs/TEXT_REVEAL.md).
+ * clock as the text reveal (`riseIn`, see docs/TEXT_REVEAL.md).
  * Put the image inside it and size it with a className: the frame gives it a
  * rounded, clipped box.
  *
@@ -35,13 +29,7 @@ export function Picture({ when = 'scroll', className, children, ...props }: Pict
     // Reduced motion: the CSS never hides the frame.
     if (!el || prefersReducedMotion()) return;
 
-    // Read now: the page transition's class is only on <html> while it runs.
-    const delay =
-      when === 'load'
-        ? document.documentElement.classList.contains(TRANSITION_CLASS)
-          ? TRANSITION_REVEAL_DELAY
-          : LOAD_DELAY
-        : 0;
+    const delay = when === 'load' ? arrivalDelay() : 0;
 
     // After the fonts, like the text it sits with (Reveal): otherwise, on a slow first
     // load, the picture would arrive before its title. Measured then too, because the
@@ -50,28 +38,11 @@ export function Picture({ when = 'scroll', className, children, ...props }: Pict
       // A share of the frame's height, within limits, so a small picture and a
       // large one both feel like the same gentle lift.
       const { share, min, max } = REVEAL_PICTURE.drift;
-      const drift = gsap.utils.clamp(min, max, el.offsetHeight * share);
-
-      const tl = gsap.timeline({
+      riseIn(el, {
+        drift: gsap.utils.clamp(min, max, el.offsetHeight * share),
         delay,
-        scrollTrigger:
-          when === 'scroll' ? { trigger: el, start: REVEAL.start, once: true } : undefined,
-        // AGENTS.md §2: nothing left on the element at rest.
-        onComplete: () => {
-          el.style.transform = 'none';
-          el.style.opacity = '';
-        },
+        trigger: when === 'scroll' ? el : undefined,
       });
-
-      tl.from(el, { y: drift, duration: REVEAL.duration, ease: REVEAL.ease }).from(
-        el,
-        { opacity: 0, duration: REVEAL_PICTURE.fade.duration, ease: REVEAL_PICTURE.fade.ease },
-        0
-      );
-
-      // The timeline now holds the starting state itself, so the CSS pre-state
-      // (and its 4s safety net) can step aside.
-      el.setAttribute('data-open', '');
     });
   });
 

@@ -82,14 +82,14 @@ Where `p₁₀₂₄ = 0.2656` (the bezier output at 1024px in the 320→2560 ra
 
 ## Where The Code Lives
 
-The bezier math exists in **exactly two files** (intentionally duplicated for FOUC prevention):
+The bezier math exists **once**, in `fluidScale()` (`src/lib/fluidScale.ts`), and runs in two places:
 
 | File | Purpose | Runs When |
 |---|---|---|
-| `src/app/layout.tsx` (initScript) | Inline `<script>` — computes and sets `--p` before first paint | Before React hydrates |
-| `src/hooks/useFluidScale.ts` | React hook — listens to resize events and keeps `--p` updated | After hydration, on every resize |
+| `src/app/layout.tsx` (initScript) | Inline `<script>`: `fluidScale`'s source is inlined into it, and it sets `--p` before first paint | Before React hydrates |
+| `src/hooks/useFluidScale.ts` | React hook: calls `applyFluidScale()` on resize to keep `--p` updated | After hydration, on every resize |
 
-Both files have `⚠️ KEEP IN SYNC` comments. If you change constants in one, you **must** update the other.
+Because its source text is inlined into the script, `fluidScale()` must stay self-contained: every constant and helper it uses is inside it.
 
 ### CSS Token Definitions
 - **Global tokens:** `src/app/globals.css` (`:root` block)
@@ -150,12 +150,12 @@ The bezier system handles **all sizing** (fonts, margins, gaps). The `@media (ma
 3. The bezier curve handles everything in between automatically.
 
 ### Changing the Curve
-1. Update `X1, Y1, X2, Y2` in **both** `layout.tsx` and `useFluidScale.ts`.
+1. Update `X1, Y1, X2, Y2` in `fluidScale()` (`src/lib/fluidScale.ts`).
 2. Recompute `p₁₀₂₄` and verify all token outputs at 1024px haven't shifted unacceptably.
 3. Update this documentation with new computed values.
 
 ### Changing the Range
-1. Update `MIN_W` and/or `MAX_W` in both files.
+1. Update `MIN_W` and/or `MAX_W` in `fluidScale()`.
 2. Recompute all token `min` values using the recalibration formula: `new_min = (old_min - old_max * p_target) / (1 - p_target)`.
 3. Verify desktop values (1024px+) are preserved.
 

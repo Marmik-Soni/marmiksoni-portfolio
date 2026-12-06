@@ -16,7 +16,7 @@
      arrow: nothing of it at rest (the arrow is the mark, not a dot), far bigger than the
      pill hovered. Nothing is transformed on the text.
    - The arrow is two copies in a box exactly its size that clips what leaves it
-     (ArrowIcon.tsx). Only the two arrows' transforms move, and only while hovering.
+     (LiveSiteLink.tsx). Only the two arrows' transforms move, and only while hovering.
    - The word changes colour as the edge of the ink passes the middle of the text.
    - The same clock as the pill's (`--sweep`, its ease in and out). */
 .chip {
