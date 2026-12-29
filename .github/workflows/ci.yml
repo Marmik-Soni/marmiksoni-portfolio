@@ -45,3 +45,14 @@ jobs:
 
       - name: Run type check
         run: pnpm exec tsc --noEmit
+
+      - name: Run unit tests
+        run: pnpm test:unit
+
+      # Only the headless browser the tests use, in the version @playwright/test pins.
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      # Runs against the build made above.
+      - name: Run browser tests
+        run: pnpm test:browser
