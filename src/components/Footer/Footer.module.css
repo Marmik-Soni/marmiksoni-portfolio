@@ -129,7 +129,7 @@
 
 .label {
   color: var(--soft);
-  font-size: max(11px, calc(9.6px + 4.2px * var(--p)));
+  font-size: max(12px, calc(9.6px + 4.2px * var(--p)));
   letter-spacing: 0.05em;
   line-height: 1.4;
   text-transform: uppercase;

@@ -122,7 +122,7 @@ over a value, in groups (`Footer.module.css`, `.bottom`):
   `32px + 34px * --p` apart; at the right, Socials (LinkedIn, Bluesky, from
   `site.socials`), `20px + 21px * --p` between links. The three groups share one
   top and one bottom (measured: label tops equal and value bottoms equal at 1440,
-  1920, 769px). Labels are `max(11px, 9.6px + 4.2px * --p)`, uppercase, 0.05em,
+  1920, 769px). Labels are `max(12px, 9.6px + 4.2px * --p)`, uppercase, 0.05em,
   `--soft`; values are `15px + 2px * --p`, a step
   under the navbar's (the owner, 2026-12-29, found the footer's text too large), weight 500, `--ink`;
   a link goes `--soft` on hover (it used to be the other way round: the whole row
@@ -889,7 +889,7 @@ from those fits; the CSS comments carry the numbers.
   that `resize()`.
 - **Where we differ from the reference on purpose**: the Send button is the
   site's grey pill that morphs, not a coloured circle, with no line;
-  the details labels never go below 10px (the reference's are smaller); "* Required"
+  the details labels never go below 12px (10px until 2026-12-29, too small to read) (the reference's are smaller); "* Required"
   stays as a legend; the placeholder ends in an ellipsis on a phone instead of being
   cut.
 

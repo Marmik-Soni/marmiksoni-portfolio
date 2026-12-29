@@ -52,7 +52,7 @@
 /* The details hang from the same line the form starts on: the first label's
    capitals sit on it, so the aside is pulled up by the space above them. */
 .aside {
-  --label-fs: max(10px, calc(8.51px + 3.75px * var(--p)));
+  --label-fs: max(12px, calc(8.51px + 3.75px * var(--p)));
   grid-column: 4;
   align-self: start;
   display: flex;
