@@ -113,15 +113,23 @@ function mailtoFor(values: ContactValues) {
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 }
 
+/** The server gives the email service 10 seconds, so past this no answer is coming. */
+const GIVE_UP_AFTER = 30_000;
+
 /**
  * The send, for a browser. The request itself can fail (no connection, a server that is
- * down, a new version of the site since the page was opened), and an error thrown in an
- * action replaces the whole page, and what they wrote with it. So it becomes an ordinary
- * failed send, which keeps their words and offers the email link.
+ * down), and an error thrown in an action replaces the whole page, and what they wrote with
+ * it. So it becomes an ordinary failed send, which keeps their words and offers the email link.
  */
-async function sendFromBrowser(previous: ContactState, data: FormData): Promise<ContactState> {
+async function sendFromBrowser(_previous: ContactState, data: FormData): Promise<ContactState> {
   try {
-    return await submitContact(previous, data);
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      body: data,
+      signal: AbortSignal.timeout(GIVE_UP_AFTER),
+    });
+    if (!response.ok) throw new Error(`The server replied ${response.status}`);
+    return (await response.json()) as ContactState;
   } catch {
     return { status: 'failed', values: readContactForm(data) };
   }
