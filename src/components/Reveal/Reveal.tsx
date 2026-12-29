@@ -2,8 +2,15 @@
 
 import { useRef, type ComponentPropsWithoutRef, type ElementType } from 'react';
 import { afterFonts } from '@/lib/fonts';
-import { gsap, SplitText, useGSAP } from '@/lib/gsap';
-import { arrivalDelay, prefersReducedMotion, REVEAL, revealClock } from '@/lib/motion';
+import { gsap, ScrollTrigger, SplitText, useGSAP } from '@/lib/gsap';
+import {
+  arrivalDelay,
+  isPhoneWide,
+  phoneFade,
+  prefersReducedMotion,
+  REVEAL,
+  REVEAL_PHONE,
+} from '@/lib/motion';
 import { wasRestored } from '@/lib/restored';
 
 type RevealProps = ComponentPropsWithoutRef<'div'> & {
@@ -103,16 +110,89 @@ export function Reveal({
     }
 
     const delay = when === 'load' ? arrivalDelay() : 0;
-    const clock = revealClock();
 
-    const animate = (lines: Element[], onDone: () => void) => {
-      // The lines are about to be made see-through, so the blocks can be shown.
-      // A data attribute survives SplitText's revert; inline styles may not.
-      [...textBlocks, ...items].forEach((el) => el.setAttribute('data-revealed', ''));
+    // On a phone each line starts by itself (REVEAL_PHONE). Not for a block that waits for
+    // something else: its lines sit still while that moves.
+    const lineByLine = when === 'scroll' && !trigger && !start && isPhoneWide();
 
-      const all = [...lines, ...items].sort((a, b) =>
+    const inOrder = (lines: Element[]) =>
+      [...lines, ...items].sort((a, b) =>
         a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
       );
+
+    // The lines are about to be made see-through, so the blocks can be shown.
+    // A data attribute survives SplitText's revert; inline styles may not.
+    const showBlocks = () =>
+      [...textBlocks, ...items].forEach((el) => el.setAttribute('data-revealed', ''));
+
+    let waiting: ScrollTrigger[] = [];
+    let playing: gsap.core.Tween[] = [];
+    let splitBefore = false;
+    const stop = () => {
+      waiting.forEach((one) => one.kill());
+      playing.forEach((one) => one.kill());
+      waiting = [];
+      playing = [];
+    };
+
+    const animateEach = (lines: Element[], onDone: () => void) => {
+      stop();
+      const rest = (el: Element) => gsap.set(el, { clearProps: 'transform,opacity' });
+      let all = inOrder(lines);
+      if (splitBefore) {
+        // Split again (the phone was turned): what was on screen has been seen, so it stays.
+        const edge = window.innerHeight * 0.95;
+        const seen = all.filter((el) => el.getBoundingClientRect().top < edge);
+        seen.forEach(rest);
+        all = all.filter((el) => !seen.includes(el));
+      }
+      splitBefore = true;
+
+      let left = all.length;
+      if (left === 0) {
+        showBlocks();
+        onDone();
+        return;
+      }
+
+      // Measured where they rest, before they are moved down.
+      waiting = ScrollTrigger.batch(all, {
+        start: REVEAL_PHONE.start,
+        once: true,
+        onEnter: (batch, triggers) => {
+          const fade = phoneFade(triggers[0]?.getVelocity() ?? 0, REVEAL.fade.duration);
+          // Many lines at once (a flick) come in closer together, so the last is not late.
+          const stagger = Math.min(REVEAL.stagger, fade / 2 / batch.length);
+          playing.push(
+            gsap.to(batch, {
+              yPercent: 0,
+              duration: REVEAL.duration,
+              ease: REVEAL.ease,
+              stagger,
+              onComplete: () => {
+                batch.forEach(rest); // AGENTS.md §2
+                left -= batch.length;
+                if (left === 0) onDone();
+              },
+            }),
+            gsap.to(batch, {
+              opacity: 1,
+              duration: fade,
+              ease: REVEAL.fade.ease,
+              stagger,
+            })
+          );
+        },
+      });
+      gsap.set(all, { yPercent: REVEAL_PHONE.from, opacity: 0 });
+      showBlocks();
+    };
+
+    const animate = (lines: Element[], onDone: () => void) => {
+      if (lineByLine) return animateEach(lines, onDone);
+      showBlocks();
+
+      const all = inOrder(lines);
 
       // One timeline, because the drift and the fade run on different clocks.
       // Returned so SplitText can restore it if the text is split again.
@@ -120,7 +200,7 @@ export function Reveal({
         delay,
         scrollTrigger:
           when === 'scroll'
-            ? { trigger: trigger?.() ?? root, start: start ?? clock.start, once: true }
+            ? { trigger: trigger?.() ?? root, start: start ?? REVEAL.start, once: true }
             : undefined,
         onComplete: () => {
           // AGENTS.md §2: no transforms left at rest (Windows ClearType).
@@ -136,14 +216,14 @@ export function Reveal({
         yPercent: REVEAL.from,
         duration: REVEAL.duration,
         ease: REVEAL.ease,
-        stagger: clock.stagger,
+        stagger: REVEAL.stagger,
       }).from(
         all,
         {
           opacity: 0,
-          duration: clock.fade,
+          duration: REVEAL.fade.duration,
           ease: REVEAL.fade.ease,
-          stagger: clock.stagger,
+          stagger: REVEAL.stagger,
         },
         0
       );
@@ -174,7 +254,11 @@ export function Reveal({
 
     // The text is hidden until it is revealed, so it can wait for the fonts: split in
     // the fallback font, it would jump when the real one arrives (see fontsReady).
-    return afterFonts(contextSafe, begin);
+    const cancel = afterFonts(contextSafe, begin);
+    return () => {
+      cancel();
+      stop();
+    };
   });
 
   return (

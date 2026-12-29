@@ -42,19 +42,31 @@ export const REVEAL = {
 } as const;
 
 /**
- * The same reveal on a phone (768px and below), where a flick moves the page a screen in half a
- * second: on the desktop's clock whole paragraphs were still pale halfway up the screen (the
- * owner's recording, 2026-12-29: "unpolished"). It starts just before the text comes on
- * screen, fades faster and hardly staggers, so what is in view is always solid.
+ * The same reveal on a phone (768px and below), where the text is one tall column and a flick
+ * moves the page a screen in half a second. A block whose lines all start together plays its
+ * last lines below the screen, and one started early is over before it is seen ("there is no
+ * text reveal animation on phone", the owner, 2026-12-29). So here each line has its own start:
+ * once it is on screen. A slightly longer lift, because the lines are small.
  */
-const REVEAL_PHONE = { start: 'top 110%', fade: 0.25, stagger: 0.02 } as const;
+export const REVEAL_PHONE = {
+  start: 'top 95%',
+  from: 60,
+  /** The fade's length follows the scroll: a line is solid again within about this many px of
+   *  travel, so a flick never carries pale text up the screen (the owner's recording of the
+   *  same day: "unpolished"). Never shorter than `fadeLeast`, in seconds. */
+  solidWithin: 200,
+  fadeLeast: 0.15,
+} as const;
 
-/** When and how fast a block that is scrolled to appears, on this screen. */
-export function revealClock() {
-  const phone = window.matchMedia('(max-width: 768px)').matches;
-  return phone
-    ? REVEAL_PHONE
-    : { start: REVEAL.start, fade: REVEAL.fade.duration, stagger: REVEAL.stagger };
+/** On a screen that uses `REVEAL_PHONE`. */
+export function isPhoneWide(): boolean {
+  return window.matchMedia('(max-width: 768px)').matches;
+}
+
+/** How long a fade takes on a phone when the page moves at this speed (px/s). */
+export function phoneFade(velocity: number, longest: number): number {
+  const { solidWithin, fadeLeast } = REVEAL_PHONE;
+  return Math.min(longest, Math.max(fadeLeast, solidWithin / Math.max(1, Math.abs(velocity))));
 }
 
 /**
