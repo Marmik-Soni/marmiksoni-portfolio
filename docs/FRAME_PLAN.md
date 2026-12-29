@@ -456,8 +456,8 @@ title is one class, `.page-title` in `globals.css`, used by `/work`, `/about`,
 (`max-width`, `text-wrap: balance`), never a size, margin or `--L`.
 
 - **Size**: `--page-title`, about 80% of the reference's headline curve. Held between
-  28px (320px wide) and 34px (from about 375px) so "Creating next level" is one
-  line on a phone. Weight is `--wght`, `letter-spacing: -0.035em`.
+  26px (320px wide) and 34px (from about 400px) so About's "I help brands stand
+  out", the longest line, is one line on a phone. Weight is `--wght`, `letter-spacing: -0.035em`.
 - **Top**: `--page-title-top` (`180.47px + 184.34px * --p`) is where the capitals
   start. Each page's `padding-top` is that minus `--bar-h`, so the capitals land
   on it however tall the bar is. The title is `.trim`med (`--L: 1.04`), so what is
@@ -482,8 +482,8 @@ title is one class, `.page-title` in `globals.css`, used by `/work`, `/about`,
   Both sit at the bottom of a screen, like a hero, so they are not page titles.
 - Measured (cap top / baseline / left, 1440x900): Work, About and Contact are all
   `267.9 / 395.0 / 213.6`; at 1920 `315.6 / 485.4 / 315.2`; at 1064 `229.8 / 323.9 /
-  132.5`; at 768 `204.1 / 275.5 / 77.7`; at 375 `180.3 / 241.1 / 18.3` (About's
-  baseline is lower on a phone only because its title wraps to three lines). The
+  132.5`; at 768 `204.1 / 275.5 / 77.7`; at 375 `180.3 / 241.1 / 18.3` (before
+  2026-12-29, when phones got a slightly smaller title so About's is two lines too). The
   case study's name has exactly the same left edge (213.6 at 1440, 77.7 at 768,
   18.3 at 375) and its capitals are within 1px of the others' (267.2 at 1440).
 
@@ -501,9 +501,8 @@ its headline fit are the same as the contact page's (`--e` is `24.85px + 384.5px
   90px higher; the owner found the Work title's place "super clean" and asked for
   the same on the contact page). `--page-title` is about 80% of the reference's
   headline curve (`27px + 87.3px * --p`; the reference's was `33.8px + 109.1px *
-  --p`). Under that curve the size is held between 28px (320px wide) and 34px (from
-  about 375px), so "Creating next level" is one line at every width: at 320px
-  34px would wrap it to three lines with "level" alone.
+  --p`). Under that curve the size is held on phones (see "Titles"), so each title
+  is two lines at every width.
   Its capitals start `--page-title-top` = `180px + 184px * --p` down the page
   (measured), so each page's `padding-top` takes the bar off that. The `{' '}`
   before the `<br />` keeps the
@@ -1229,7 +1228,7 @@ scaling), where the lede had dropped under the headline in two lines, and asked 
 it to stay level with the headline and be allowed more lines. The hero is now a
 two-column grid: the headline's widest line, then the rest for the lede, with a
 column gap of 0.4 of the headline's size (at least `--gap`). The lede has no forced
-line break: it wraps (balanced) to the column's width and is never wider than 15em
+line break: it wraps (balanced) to the column's width and is never wider than 15.5em
 (two comfortable lines), so the two-line look of wide screens is unchanged and a
 narrower one gets three lines (946px: 3 lines, 95px clear; 900px: 3 lines, 52px
 clear; 1024px: 2 lines, 89px clear). Below about 900px even four short lines do not

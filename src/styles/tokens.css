@@ -84,10 +84,11 @@
 
   /* The title of the Work and Contact pages: one size and one place on both
      (docs/FRAME_PLAN.md, "/work"). --page-title is about 80% of the reference's
-     headline curve (`27px + 87.3px * --p`), held between 28px (320px wide) and
-     34px so "Creating next level" is one line at every width. --page-title-top is
+     headline curve (`27px + 87.3px * --p`), held between 26px (320px wide) and
+     34px so the longest line, About's "I help brands stand out", is one line at every
+     width, with a little to spare for browsers that set it wider. --page-title-top is
      how far down the page its capitals start (measured on the reference). */
-  --page-title: max(min(34px, calc(28.3px + 478px * var(--p))), calc(27px + 87.3px * var(--p)));
+  --page-title: min(calc(26.1px + 430px * var(--p)), max(34px, calc(27px + 87.3px * var(--p))));
   --page-title-top: calc(180.47px + 184.34px * var(--p));
 
   /* The two edges every page is set on, measured on the reference's pages at
