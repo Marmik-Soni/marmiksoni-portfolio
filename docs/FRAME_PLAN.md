@@ -412,14 +412,13 @@ is shown.
    Bands in one chapter touch and read as one backdrop. The laptop is two CSS shapes sized
    in container units, not a picture, so there is no device image to keep.
 5. The next project (`NextProject`), which ends the page, right down to the footer's curtain
-   (no `--section-gap` under it). It was a small centred teaser until the owner asked for
-   something better (2026-12-29). A label, the project's name set and placed like the title
-   of the page it opens, its role and year, "All work" at the other end, and a picture cut
-   off by the end of the page, so there is visibly more of it to open. The whole section is
-   one link; "All work" sits above it. A mouse on it brings the picture up a little (28px at
-   most, 0.9s). On phones "All work" sits across from the label.
-   It is the top of the next page as it is, on the page's own colour: the owner's pick over
-   a band of the next project's colour with its site on a laptop.
+   (no `--section-gap` under it). Short (under half a screen) and centred, so it reads as an
+   ending: "Next project", the name, a plain "See all work", and a small glimpse of the next
+   picture coming up from behind the page's end. The whole section is one link and "See all
+   work" sits above it; a mouse on it draws a line under the name and brings the picture up a
+   little. Tried before: a small centred teaser with a whole picture (the owner wanted
+   better) and the top of the next page as it is (commit 59a0984; "weird", because it looked
+   like a new page starting halfway down this one).
 
 The project data is placeholder text until the real projects go in: each placeholder says what
 to write there. The screens of the first two are made-up websites
