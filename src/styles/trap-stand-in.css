@@ -1,0 +1,32 @@
+/* Trap has no curly apostrophe and no ellipsis, so `--font` takes them from Satoshi. Until
+   Satoshi arrives they come from here: the system's own, drawn exactly as wide as Satoshi's,
+   so a headline with "you’re" in it does not move when it does. (Satoshi's width over
+   Arial's: 0.245 / 0.222 and 0.692 / 1 at 400, 0.262 / 0.222 and 0.737 / 1 at 500.) */
+@font-face {
+  font-family: 'Trap Stand-in';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 400;
+  unicode-range: U+2019;
+  size-adjust: 110.3%;
+}
+@font-face {
+  font-family: 'Trap Stand-in';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 400;
+  unicode-range: U+2026;
+  size-adjust: 69.2%;
+}
+@font-face {
+  font-family: 'Trap Stand-in';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 500;
+  unicode-range: U+2019;
+  size-adjust: 117.9%;
+}
+@font-face {
+  font-family: 'Trap Stand-in';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 500;
+  unicode-range: U+2026;
+  size-adjust: 73.7%;
+}

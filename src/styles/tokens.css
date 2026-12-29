@@ -2,7 +2,7 @@
 :root {
   /* Satoshi comes next because Trap has no curly apostrophe, ellipsis, dash or (c) sign: without
      it each device drew those from a font of its own. */
-  --font: 'Trap', 'Satoshi', 'Geist Sans', sans-serif;
+  --font: 'Trap', 'Satoshi', 'Trap Stand-in', 'Geist Sans', sans-serif;
   /* Secondary typeface: supporting text (ledes, descriptions, captions, form).
      Headlines, navigation and the large About paragraphs stay in Trap. */
   --font-2: 'Satoshi', 'Trap', 'Geist Sans', sans-serif;
