@@ -103,10 +103,9 @@ export function WorkIndex() {
   const rootRef = useRef<HTMLDivElement>(null);
   // The index of the first row a click on "Show more" added, to move focus to it.
   const focusIndex = useRef<number | null>(null);
-  // While the list and the cards swap places: the layout the visitor asked for last, and
-  // the fade that is running. A click during a swap stops it there and turns to the new one.
-  const wanted = useRef<View | null>(null);
-  const fade = useRef<gsap.core.Tween | null>(null);
+  // True while the list and the cards are swapping places, so a second click
+  // cannot start another swap halfway through the first.
+  const switching = useRef(false);
 
   const visible = projects.slice(0, shown);
   const more = shown < projects.length;
@@ -140,13 +139,10 @@ export function WorkIndex() {
    * glides and resizes from its old place to its new one, one after another, as
    * the layout changes underneath it (GSAP Flip); the new text fades in as they
    * settle. The layout switch itself is one React update in the middle.
-   *
-   * The last click wins, at any moment: a new one takes over from wherever the text and
-   * the pictures are (Flip.getState reads the pictures in flight).
    */
   const switchView = (next: View) => {
     const root = rootRef.current;
-    if (!root || next === (wanted.current ?? view)) return;
+    if (next === view || switching.current || !root) return;
 
     // No animation for reduced motion.
     if (prefersReducedMotion()) {
@@ -154,30 +150,11 @@ export function WorkIndex() {
       return;
     }
 
-    wanted.current = next;
-    fade.current?.kill();
+    switching.current = true;
     const fades = () => gsap.utils.toArray<HTMLElement>('[data-fade], [data-thumb] p', root);
     const thumbs = gsap.utils.toArray<HTMLElement>('[data-thumb]', root);
 
-    const settled = () => {
-      wanted.current = null;
-      fade.current = null;
-      ScrollTrigger.refresh();
-    };
-
-    // Changed their mind before anything moved: the text only has to come back.
-    if (next === view) {
-      fade.current = gsap.to(fades(), {
-        opacity: 1,
-        duration: VIEW_SWITCH.out,
-        ease: 'power1.out',
-        clearProps: 'opacity',
-        onComplete: settled,
-      });
-      return;
-    }
-
-    fade.current = gsap.to(fades(), {
+    gsap.to(fades(), {
       opacity: 0,
       duration: VIEW_SWITCH.out,
       ease: 'power1.out',
@@ -194,7 +171,7 @@ export function WorkIndex() {
           scale: false,
         });
 
-        fade.current = gsap.fromTo(
+        gsap.fromTo(
           fades(),
           { opacity: 0 },
           {
@@ -205,7 +182,10 @@ export function WorkIndex() {
             stagger: VIEW_SWITCH.inStagger,
             // AGENTS.md §2: nothing left inline once everything is at rest.
             clearProps: 'opacity',
-            onComplete: settled,
+            onComplete: () => {
+              switching.current = false;
+              ScrollTrigger.refresh();
+            },
           }
         );
       },
