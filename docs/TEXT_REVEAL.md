@@ -190,6 +190,12 @@ lines by dropping `word.length + 1` characters per word, so any delimiter that i
 separator character corrupts the measure inside spans: the justified About paragraph broke
 a line early (5 lines split, 4 plain) at 1280 and 1440px.
 
+**The test.** `pnpm test:browser` (`tests/browser/`, also in CI) checks both on every kind of
+page at 390, 1440 and 1536px, with fonts at once and 2s late: it notes where each word of every
+`data-reveal` block is laid out in each frame and fails if one moves more than 1px after its
+block appears. It covers revealed text only, and not fonts later than `FONT_WAIT`, where the
+text is shown in the fallback and does move. To look closer, or at other widths, by hand:
+
 **Checking it.** Headless Chrome over CDP (the Browser pane's timing is unreliable). For
 (1) hold the font files back with the Fetch domain (`Fetch.enable` on `*/fonts/*`, continue
 each request after 2.5s) and log every text block's width, height and top each frame:
