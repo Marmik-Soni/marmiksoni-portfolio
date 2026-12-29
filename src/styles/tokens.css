@@ -3,7 +3,7 @@
   --font: 'Trap', 'Geist Sans', sans-serif;
   /* Secondary typeface: supporting text (ledes, descriptions, captions, form).
      Headlines, navigation and the large About paragraphs stay in Trap. */
-  --font-2: 'Satoshi', 'Trap', 'Geist Sans', sans-serif;
+  --font-2: 'Satoshi', 'Satoshi Fallback', 'Trap', 'Geist Sans', sans-serif;
   /* Satoshi's measurements, in em (canvas measureText at 1000px: ascent and
      descent of the font box, cap height of "H"). A trimmed (.trim) block set in
      Satoshi swaps these in for the three --font-* values below it. */

@@ -14,8 +14,10 @@ export function prefersReducedMotion(): boolean {
 
 /**
  * The one reveal used across the site (see components/Reveal). Lines drift up
- * a short way out of a mask while they fade in, then take a long time to settle.
- * Little travel, a quick fade and a long soft landing are what keep it light.
+ * a short way out of a mask while they fade in, then settle softly.
+ * Little travel, a quick fade and a soft landing are what keep it light. Short, too: a
+ * visitor who scrolls is reading, and text that is still moving is in their way (the
+ * drift was 1.7s until the 2026-12-29 review).
  * Images share the drift's ease and duration so everything moves with the same
  * hand.
  *
@@ -23,23 +25,26 @@ export function prefersReducedMotion(): boolean {
  * of itself (worst on the light theme, where dark text and photos fade up from
  * almost white), and a slow fade keeps it that way for a full second. So the
  * fade does only one job: it hides the mask's edge at the start. Content is at
- * full strength within about half a second and spends the rest of the time
+ * full strength within about a third of a second and spends the rest of the time
  * drifting into place.
+ *
+ * The page titles have the same movement in CSS (components/Headline): change both.
  */
 export const REVEAL = {
   /** Start offset, in % of the line's own height. Small on purpose: a line that
    *  has far to travel arrives fast, and fast reads as heavy. */
   from: 80,
-  duration: 1.7,
+  duration: 0.8,
   ease: 'power3.out',
-  /** The fade has its own, much shorter clock: full strength in 0.45s (a quarter
+  /** The fade has its own, much shorter clock: full strength in 0.35s (under half
    *  of the drift), so a line never lingers pale while it travels. `power1.out`
    *  is the gentlest ease that still arrives early. */
-  fade: { duration: 0.45, ease: 'power1.out' },
+  fade: { duration: 0.35, ease: 'power1.out' },
   /** Delay between consecutive lines. */
-  stagger: 0.08,
-  /** ScrollTrigger start for reveals further down the page. */
-  start: 'top 90%',
+  stagger: 0.06,
+  /** ScrollTrigger start for reveals further down the page: as it comes on screen, so a
+   *  quick scroll never meets an empty space. */
+  start: 'top 98%',
 } as const;
 
 /**
@@ -50,8 +55,8 @@ export const REVEAL_PICTURE = {
   /** Travel as a share of the frame's height, kept between min and max (px). */
   drift: { share: 0.1, min: 24, max: 64 },
   /** A touch longer than the text's fade (it is a bigger surface), but still
-   *  well under a second: a half-faded photo is a pale wash over the page. */
-  fade: { duration: 0.6, ease: 'power2.out' },
+   *  short: a half-faded photo is a pale wash over the page. */
+  fade: { duration: 0.4, ease: 'power2.out' },
 } as const;
 
 /** Wait before above-the-fold text starts on first load. */
@@ -69,12 +74,15 @@ export const FONT_WAIT = { until: 3000, least: 400 } as const;
 /**
  * Wait before text starts on a page that is arriving through the page
  * transition, so lines rise as the new page settles. The transition itself is
- * defined in globals.css ("Page transition").
+ * defined in styles/transition.css.
  */
-export const TRANSITION_REVEAL_DELAY = 0.45;
+export const TRANSITION_REVEAL_DELAY = 0.25;
 
 /** Class on <html> while a page transition is running. */
 export const TRANSITION_CLASS = 'page-transition';
+
+/** Beside it when the link pressed was in the phone menu, whose words leave first. */
+export const FROM_MENU_CLASS = 'from-menu';
 
 /**
  * How long something on screen as the page opens waits before it starts: `LOAD_DELAY`
@@ -117,11 +125,12 @@ export const VIEW_SWITCH = {
  * asked it to go: the speed is kept from one tick to the next, so a tick changes how
  * the page accelerates and never how fast it is already going, and a reversal turns
  * round in a smooth curve. The numbers are matched to the old curve's finish (the page
- * is within 1% of its target in about 0.66s either way).
+ * was within 1% of its target in about 0.66s either way, at 10 rad/s). At 10 the page
+ * trailed the hand, so it is 18 now: within 1% in about 0.37s (2026-12-29 review).
  */
 export const SCROLL = {
   /** Spring stiffness in rad/s: the page is within 1% of a target after 6.64 / spring seconds. */
-  spring: 10,
+  spring: 18,
   /** In-page links (`#top`, `#contact`): a tween as before, since it has a fixed distance. */
   anchor: {
     duration: 1.2,
@@ -208,36 +217,6 @@ export const SEND = {
  */
 export const COPY = {
   hold: 1800,
-} as const;
-
-/**
- * The site's pill (`components/PillButton/pill.module.css`), studied from a reference
- * recording (frame by frame, 2026-12-06): a dot at rest that grows into a fill sweeping
- * the pill, the text sliding aside for an arrow; leaving plays it backwards.
- * The CSS owns the looks (`--sweep`: 0.5s hovering, an ease in and out; 0.42s once the pill
- * is pressed, `[data-leaving]`); this is what the code has to agree with.
- */
-export const PILL = {
-  /**
-   * ms. A pill that opens a page is let go of first: it plays back to rest while the
-   * page transition waits, because the transition photographs the old page and a pill
-   * caught mid-sweep would be frozen in that picture. A little under the pressed sweep
-   * (0.42s): its ease in and out has covered all but about 0.4% by 90% of it, 0.38s (at
-   * 84% the dot was still 4px too big, which showed as a small blob in the picture).
-   */
-  settle: 380,
-  /**
-   * ms. On a touch screen (`lib/tap.ts`) a pressed pill that opens a page plays its way in, one
-   * way, and the page transition does not wait for it to finish (owner, 2026-12-06: "we are
-   * still only transitioning after the animation completes: make it chained"). The old page has
-   * to be photographed once, though, and a pill photographed mid-sweep is a blob; so the
-   * sweep is a quick ease out (`.pill[data-tapped]`, 0.3s: 84% done at this time, the fill
-   * over the whole pill) and the pill is put at the very end of it (`finishTap`) as the
-   * page is photographed: the transition starts as the sweep does.
-   */
-  tap: 100,
-  /** ms. The pill may be hovered again this long after a click that did not change page. */
-  release: 1500,
 } as const;
 
 /**

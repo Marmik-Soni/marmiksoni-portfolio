@@ -1,0 +1,53 @@
+/* The page title's arrival (Headline.tsx): the text reveal's movement, in CSS. The numbers are
+   REVEAL's (lib/motion.ts): the same travel, durations, ease and gap between lines. */
+.headline {
+  /* Keeps a mask's negative margin inside the title. */
+  display: flow-root;
+}
+
+.mask {
+  display: block;
+  /* Only what is above and below is cut: a letter may reach past the side. */
+  overflow-y: clip;
+  /* Room for descenders without changing the layout, as in styles/reveal.css. */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+.line {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* `backwards`, so nothing is left on the text at rest (AGENTS.md section 2). The short wait
+     is for the browser to unpack the typeface (styles/fonts.css). */
+  .line {
+    --wait: 0.1s;
+    animation:
+      headline-rise 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) backwards,
+      headline-fade 0.35s ease-out backwards;
+    animation-delay: calc(var(--wait) + var(--i) * 0.06s);
+  }
+
+  /* Arriving through the page transition: TRANSITION_REVEAL_DELAY, as the window opens. */
+  .headline[data-arriving] .line {
+    --wait: 0.25s;
+  }
+
+  /* Brought back by the back button: already seen. */
+  .headline[data-still] .line {
+    animation: none;
+  }
+}
+
+@keyframes headline-rise {
+  from {
+    transform: translateY(80%);
+  }
+}
+
+@keyframes headline-fade {
+  from {
+    opacity: 0;
+  }
+}

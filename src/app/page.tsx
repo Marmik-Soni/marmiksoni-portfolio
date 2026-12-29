@@ -3,6 +3,7 @@ import { Editorial } from '@/components/Editorial/Editorial';
 import { Process } from '@/components/Process/Process';
 import { Work } from '@/components/Work/Work';
 import { Footer } from '@/components/Footer/Footer';
+import { PageReady } from '@/components/PageTransition/PageReady';
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
         <Work />
       </main>
       <Footer />
+      <PageReady />
     </>
   );
 }

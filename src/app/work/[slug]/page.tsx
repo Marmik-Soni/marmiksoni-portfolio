@@ -4,7 +4,9 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Picture } from '@/components/Picture/Picture';
 import { Footer } from '@/components/Footer/Footer';
+import { Headline } from '@/components/Headline/Headline';
 import { LiveButton } from '@/components/LiveButton/LiveButton';
+import { PageReady } from '@/components/PageTransition/PageReady';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import { PillLink } from '@/components/PillButton/PillLink';
 import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
@@ -40,9 +42,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
             right end of that row. The button is not text, so it is not marked for
             the reveal (its mask would clip the lean); it comes in on its own. */}
         <Reveal when="load" className={styles.header}>
-          <h1 className={`page-title trim ${styles.title}`} data-reveal="">
-            {project.title}
-          </h1>
+          <Headline lines={[project.title]} className={`page-title trim ${styles.title}`} />
           <div className={styles.factsRow}>
             <dl className={styles.facts}>
               <div className={styles.fact}>
@@ -147,6 +147,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
       </main>
 
       <Footer />
+      <PageReady />
     </>
   );
 }

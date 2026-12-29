@@ -914,25 +914,15 @@ How it is built (all in `pill.module.css`, no JavaScript for the hover):
   `--sweep-ease` `cubic-bezier(0.65, 0, 0.35, 1)`. The colours are the page's `--canvas`
   and `--ink`; the footer defines its own pair (`#1c1c1c`, `#f4f4f3`) so the pill inverts
   correctly on the slab.
-- Hover and focus selectors are `.pill:hover:where(:not([data-leaving]))`, which keeps
-  them at specificity (0,2,0), so the Send button's own phase rules (`data-phase`) win.
 - `.plain` is the old simple pill (padding, border, fills on hover) for the two round
   layout buttons on `/work`; "Show more" is a real `.pill`.
 
-**On click the pill goes back to rest while the page changes.** A View Transition
-photographs the old page as a still picture, so a pill pressed in the middle of its hover
-would be frozen in that picture, hovered. `TransitionLink` takes a `settle` prop (the pills
-pass it): a plain left click sets `data-leaving` on the link (the hover rules stop applying,
-so the pill plays back to rest) and the transition waits `PILL.settle` (380ms, `lib/motion.ts`)
-before it starts, through the `lead` argument of `navigate`, which is counted as running and
-is cancelled like the transition itself (a second link, a second click). A pressed pill
-goes back a little faster than a hover-out (`.pill[data-leaving] { --sweep: 0.42s }`, so the
-page does not wait the whole 0.5s); `settle` must stay a little under that 0.42s, at about
-90% of it: by then the ease in and out has all but finished (measured with the earlier 0.5s
-return, at 84% of it the dot was still 4px too big in the picture, a small blob; at 90% it
-is at rest). `data-leaving` goes when the pointer leaves, or after
-`PILL.release` (1500ms) if the click did not change the page (same path). Ctrl/Cmd/Shift
-clicks and middle clicks are not plain clicks and skip all this.
+**Nothing waits for a pressed pill** (2026-12-29 review). A View Transition photographs the old
+page as a still picture, and a pill caught in the middle of its sweep would be frozen in it as a
+blob. It used to be let go of first, and the page waited 380ms for it to play back. Now
+`TransitionLink`'s `settle` prop (the pills pass it) puts the pill at the end of its sweep, with
+no transition, the instant before the photograph (`finishTap`, `lib/tap.ts`): the picture holds
+the finished, filled pill, with a mouse as with a finger.
 
 **On a touch screen a tap plays the way in, one way** (owner, 2026-12-06: "on the phone there
 is no such thing as hover, so clicking the button had no effect: make it one way for a tap, in
@@ -952,16 +942,11 @@ visitor off the button is what comes next:
   when the animation finishes", then "we are still only transitioning after the animation
   completes: make it a chained action"). The sweep is a quick ease out with no slow start
   (`.pill[data-tapped]`: 0.3s on `cubic-bezier(0.2, 0.85, 0.3, 1)`, the fill over the whole pill
-  and the word and arrow done in about a third of it), and the transition starts `PILL.tap`
-  (100ms, `lib/motion.ts`) after the tap, as it is under way: 84% done by then. The old page is
-  photographed once, and a pill photographed mid-sweep is a blob, so `finishTap` (`lib/tap.ts`)
-  puts the pill at the very end of its sweep, with no transition (`data-snap`), the instant
-  before the photograph: the picture holds the finished pill and the window rises as the sweep
-  ends. (The first version waited 360ms for the whole sweep, then 0.4s on an ease in and out.
-  The sweep could not run inside the transition itself: a layer of the transition is painted
-  above the rising window, and a pill sits in the middle of the screen, where the window
-  arrives at about 0.3s. The menu's lines can be layers, because they are gone by then.)
-  With a mouse the same wait, `PILL.settle`, is for the pill to go back to rest.
+  and the word and arrow done in about a third of it), and the transition starts as soon as the
+  next page is loaded. `finishTap` puts the pill at the very end of its sweep the instant before
+  the photograph. (The sweep could not run inside the transition itself: a layer of the
+  transition is painted above the rising window, and a pill sits in the middle of the screen.
+  The menu's lines can be layers, because they are gone by then.)
 - "Live site" (a new tab) and "Show more" (the list grows): the button is put back to rest
   **at once, without a transition** (`data-snap`, `globals.css`: `transition: none` for the
   moment the state changes) when that cannot be seen: the tab goes away
@@ -971,8 +956,7 @@ visitor off the button is what comes next:
   own that answer a tap (sending, pressed).
 Checked in headless Chrome with real touch events (`Input.dispatchTouchEvent`) at 390px: a
 tap sets `data-tapped`, four transitions run, the chip ends filled, a tap elsewhere puts it
-back with none running; "Case study" starts the page transition about 110ms after the tap with
-the pill filled in the photograph; a mouse click still sets `data-leaving` and never
+back with none running; "Case study" is filled in the photograph; a mouse click never sets
 `data-tapped`.
 
 **A button inside a text reveal's mask needs room.** On the home page "Case study" and "Live site"
@@ -1096,14 +1080,16 @@ small and have no breathing space on top", the options "out of reach of the thum
   Transition layer of its own (`globals.css`, "The phone menu's lines": `menu-line-1` is the
   last line, up to `menu-line-5`; the menu has three, so five names are enough for a longer
   list; named there and not in the CSS module, which would rename them). Only the old state
-  has them, so each drops by its own height (`menu-line-away`, `translateY(110%)`, 0.34s on
+  has them, so each drops by its own height (`menu-line-away`, `translateY(110%)`, 0.16s on
   `cubic-bezier(0.32, 0, 0.67, 0)`, an ease-in: the arrival was an ease-out), the **last line
-  first** (0.04s between them), and the layer's `clip-path` is the mask. Everything else in
+  first** (0.02s between them), and the layer's `clip-path` is the mask. Everything else in
   the menu (its background, the name, "Close", the theme icon) stays in the old page's
   picture and is dimmed with it as the window rises. A layer is painted above the new page,
   so each line has to be gone before the window has grown over it: they are (the last at
-  0.42s of the 0.95s window; checked in headless Chrome at 390px, paused at 0, 120, 250, 400
-  and 600ms: the lines clip as they drop, nothing is left on the window). The tap changes
+  0.2s, while the window, which sets off 0.12s later when it opens from the menu,
+  `FROM_MENU_CLASS`, is still a small box at the bottom; with the first, slower lines "Let's
+  talk" floated over the new page. Checked at 390px and sideways at 740px, paused at 60 to
+  420ms). The tap changes
   the menu to `instant` (hidden at once, no fade) only once the old page is photographed
   (`onCovered`), so the layers are made from the open menu. Tapping the page you are on,
   Close and Escape are the ordinary close, with its fade, and start no transition.
@@ -1152,6 +1138,10 @@ small and have no breathing space on top", the options "out of reach of the thum
   (`::before`) as its minimum height and the photo fills it (`next/image` `fill`),
   so the row is as tall as the taller of photo and text, and the photo crops
   rather than distorts.
+- **Being decided (2026-12-29 review, item 7):** the wheel left to the browser (the default for
+  now) against a stiffer spring (`SCROLL.spring` 18), compared with `?wheel=native` and
+  `?wheel=quick` (`wheelFeel`, `SmoothScrollProvider`, temporary). What follows is how the
+  spring came about, at 10 rad/s.
 - **Scrolling with the wheel or the trackpad is a spring** (`lib/wheelSpring.ts`,
   `SCROLL` in `lib/motion.ts`, `SmoothScrollProvider`). The owner felt the page
   "jitter" when scrolling up and down, most when the page had not finished moving and

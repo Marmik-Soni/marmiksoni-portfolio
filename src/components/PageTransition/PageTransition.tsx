@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   type ComponentProps,
@@ -14,177 +15,204 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { jumpTo } from '@/components/providers/SmoothScrollProvider';
 import { ScrollTrigger } from '@/lib/gsap';
-import { PILL, prefersReducedMotion, TRANSITION_CLASS } from '@/lib/motion';
+import { FROM_MENU_CLASS, prefersReducedMotion, TRANSITION_CLASS } from '@/lib/motion';
+import { closeGate } from '@/lib/pageGate';
+import { forgetRestored } from '@/lib/restored';
 import { finishTap, tapIn } from '@/lib/tap';
 
 /**
  * Page transition: one masked window, once.
  *
- * The window is a CSS animation ("Page transition" in globals.css): the new page
- * is cut to a small rounded window at the bottom centre of the screen that rises
- * and grows to fill it while the old page stays still and dims behind it. The
- * browser's View Transitions API runs it, keeping both pages on screen and
- * leaving no transform behind. Without the API (or with reduced motion) the page
- * simply changes.
+ * Load first, animate after. A pressed link asks for the new page and nothing else happens:
+ * the page on screen stays alive (it scrolls, it answers clicks) until the new one is
+ * completely ready behind a gate (`lib/pageGate.ts`). Only then does the screen change, so
+ * the network never holds an animation, or the browser's drawing, up.
  *
- * The back/forward buttons are plain navigation too.
+ * The window is a CSS animation (styles/transition.css): the new page is cut to a small
+ * rounded window at the bottom centre of the screen that rises and grows to fill it while the
+ * old page stays still and dims behind it. The browser's View Transitions API runs it, keeping
+ * both pages on screen and leaving no transform behind. Without the API (or with reduced
+ * motion) the page simply changes.
+ *
+ * The back/forward buttons are plain navigation too, and what they bring back is simply there
+ * (`lib/restored.ts`).
  */
-type Navigate = (
-  href: string,
-  covered?: () => void,
-  lead?: number,
-  /** Runs just before the old page is photographed (after `lead`). */
-  beforePhoto?: () => void
-) => void;
+type Navigate = (href: string, link: HTMLElement, options: Options) => void;
+
+interface Options {
+  /** Runs once the new page replaces the old one: for what sits on top of the page. */
+  covered?: () => void;
+  /** Runs just before the old page is photographed. */
+  beforePhoto?: () => void;
+}
 
 const NavigateContext = createContext<Navigate | null>(null);
 
-/** Never leave the screen frozen if a route is slow to arrive. */
-const ARRIVAL_TIMEOUT = 3000;
+/** The new page is loaded when its gate opens, so it is on screen in a moment. If something
+ *  goes wrong, never hold the screen longer than this (ms). */
+const PLACE_TIMEOUT = 1000;
 
 interface Running {
   href: string;
   /** Drops whatever is on screen so another link can take over at once. */
   cancel: () => void;
+  /** The new page (this path) is in the DOM. */
+  arrived: (pathname: string) => void;
+  /** The animation, while it plays. */
+  transition: ViewTransition | null;
 }
 
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const arrive = useRef<(() => void) | null>(null);
   const running = useRef<Running | null>(null);
   const pathname = usePathname();
 
   // Runs once the new route is in the DOM, after its own effects.
   useLayoutEffect(() => {
-    arrive.current?.();
+    running.current?.arrived(pathname);
   }, [pathname]);
 
+  useClicksDuringTransition(running);
+
+  // Back or forward while a page is still loading: that is where the visitor is going now.
+  useEffect(() => {
+    const onPopState = () => running.current?.cancel();
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const navigate = useCallback<Navigate>(
-    (href, covered, lead = 0, beforePhoto) => {
-      if (running.current) {
-        if (running.current.href === href) return; // double click
-        // Another link: never swallow a click. Drop the animation and go.
-        running.current.cancel();
-        covered?.();
-        router.push(href);
-        return;
-      }
+    (href, link, { covered, beforePhoto }) => {
+      if (running.current?.href === href) return; // double click
+      // Another link: the last press wins. Drop what is loading or playing.
+      running.current?.cancel();
+      forgetRestored();
 
       const url = new URL(href, window.location.href);
-      if (
-        typeof document.startViewTransition !== 'function' ||
-        url.pathname === window.location.pathname ||
-        document.visibilityState === 'hidden' ||
-        prefersReducedMotion()
-      ) {
+      if (url.pathname === window.location.pathname) {
         covered?.();
         router.push(href);
         return;
       }
 
       const root = document.documentElement;
-      let transition: ViewTransition | null = null;
       let done = false;
+      let inPlace = false;
+      let resolvePlaced = () => {};
+      const placed = new Promise<void>((resolve) => (resolvePlaced = resolve));
 
       const cleanUp = () => {
         if (done) return;
         done = true;
-        root.classList.remove(TRANSITION_CLASS);
-        running.current = null;
-        arrive.current = null;
-        ScrollTrigger.refresh();
+        link.removeAttribute('aria-busy');
+        root.classList.remove(TRANSITION_CLASS, FROM_MENU_CLASS);
+        if (running.current === me) running.current = null;
+        resolvePlaced();
       };
 
-      /** Changes route and resolves once the new page is in place and scrolled. */
-      const go = () =>
-        new Promise<void>((resolve) => {
-          // Position the new page before the browser captures it.
-          const place = () => {
-            const target = url.hash
-              ? document.getElementById(decodeURIComponent(url.hash.slice(1)))
-              : null;
-            jumpTo(target ?? 0);
-          };
-
-          const finish = () => {
-            window.clearTimeout(timeout);
-            arrive.current = null;
-            if (done) {
-              // Cancelled while waiting for the route: leave the scroll alone.
-              resolve();
-              return;
-            }
-            try {
-              place();
-              resolve();
-            } catch {
-              // GSAP can throw while it measures a page whose scroll triggers were
-              // created a moment ago ("Cannot read properties of undefined (reading
-              // 'end')"), if one of those (once-only) triggers is already in view and
-              // removes itself mid-loop. A moment later every trigger is set up and the
-              // same call is safe. If it still fails the new page is shown where it is
-              // rather than the screen being stuck. A timer and not requestAnimationFrame:
-              // while this callback is pending the browser holds back rendering, so no frame
-              // comes until it gives up (4s, "DOM update timed out") and the transition is
-              // thrown away. Seen on a touch screen's first tap into a case study.
-              window.setTimeout(() => {
-                try {
-                  place();
-                } catch {
-                  window.scrollTo(0, 0);
-                }
-                resolve();
-              }, 60);
-            }
-          };
-          const timeout = window.setTimeout(finish, ARRIVAL_TIMEOUT);
-          arrive.current = finish;
-          router.push(href, { scroll: false });
-        });
-
-      let wait: number | undefined;
-
-      running.current = {
-        href,
-        cancel: () => {
-          window.clearTimeout(wait);
-          transition?.skipTransition();
-          cleanUp();
-        },
+      // Position the new page before the browser captures it.
+      const place = () => {
+        const target = url.hash
+          ? document.getElementById(decodeURIComponent(url.hash.slice(1)))
+          : null;
+        jumpTo(target ?? 0);
       };
 
-      const play = async () => {
-        if (done) return;
+      /** The new page, loaded, takes the old one's place. */
+      const show = () => {
+        // What sits on top of the old page (the phone menu) goes with it: it is already in the
+        // photograph, so the window opens over the screen the visitor was looking at. flushSync
+        // so it is out of the DOM before the browser takes its second picture.
+        if (covered) flushSync(covered);
+        gate.open();
+        return placed;
+      };
+
+      /** Everything is here: photograph the old page and open the window on the new one. */
+      const play = () => {
+        if (done || inPlace) return;
+        link.removeAttribute('aria-busy');
+
+        if (
+          typeof document.startViewTransition !== 'function' ||
+          document.visibilityState === 'hidden' ||
+          prefersReducedMotion()
+        ) {
+          void show();
+          return;
+        }
+
         beforePhoto?.();
         // The window's CSS only applies while this class is on <html>. It also
         // tells the new page's text to wait for the window (TRANSITION_REVEAL_DELAY).
         root.classList.add(TRANSITION_CLASS);
+        if (covered) root.classList.add(FROM_MENU_CLASS);
 
-        // The browser photographs the old page now and the new one once this
-        // callback is done.
-        transition = document.startViewTransition(async () => {
-          // Skipping a transition still runs this a moment later: if another link
-          // has taken over by then, that link navigates and this one must not.
+        const transition = document.startViewTransition(async () => {
+          // Skipping a transition still runs this a moment later: if another link has taken
+          // over by then, that link navigates and this one must not.
           if (done) return;
-          // The old page is already photographed, so whatever sits on top of it
-          // (the phone menu) can go now: the window opens over the screen the
-          // visitor was looking at, menu and all. flushSync so React has updated
-          // the DOM before the browser takes its second snapshot.
-          if (covered) flushSync(covered);
-          await go();
+          const timeout = window.setTimeout(resolvePlaced, PLACE_TIMEOUT);
+          await show();
+          window.clearTimeout(timeout);
         });
+        me.transition = transition;
         // A skipped animation is not an error: the page still changes.
         transition.ready.catch(() => {});
-        await transition.finished.catch(() => {});
-        cleanUp();
+        void transition.finished
+          .catch(() => {})
+          .then(() => {
+            const current = !done;
+            cleanUp();
+            if (current) ScrollTrigger.refresh();
+          });
       };
 
-      // `lead`: the link that was pressed (a pill) is still going back to rest, and the
-      // browser is about to photograph the old page, so the transition waits for it. The
-      // link counts as running meanwhile (a second press is a double click), and another
-      // link cancels the wait like it cancels the animation.
-      if (lead > 0) wait = window.setTimeout(() => void play(), lead);
-      else void play();
+      const me: Running = {
+        href,
+        transition: null,
+        cancel: () => {
+          me.transition?.skipTransition();
+          cleanUp();
+        },
+        arrived: (current) => {
+          if (done || current !== url.pathname) return;
+          inPlace = true;
+          const finish = () => {
+            resolvePlaced();
+            // Nothing is playing: this was the whole change.
+            if (!me.transition) cleanUp();
+          };
+          try {
+            place();
+            finish();
+          } catch {
+            // GSAP can throw while it measures a page whose scroll triggers were created a
+            // moment ago ("Cannot read properties of undefined (reading 'end')"), if one of
+            // those (once-only) triggers is already in view and removes itself mid-loop. A
+            // moment later every trigger is set up and the same call is safe. If it still
+            // fails the new page is shown where it is rather than the screen being stuck. A
+            // timer and not requestAnimationFrame: no frame comes while the browser waits for
+            // the transition's second picture. Seen on a touch screen's first tap into a
+            // case study.
+            window.setTimeout(() => {
+              if (done) return;
+              try {
+                place();
+              } catch {
+                window.scrollTo(0, 0);
+              }
+              finish();
+            }, 60);
+          }
+        },
+      };
+      running.current = me;
+
+      // Seen only if the page takes a moment (`a[aria-busy]`, styles/transition.css).
+      link.setAttribute('aria-busy', 'true');
+      const gate = closeGate(url.pathname, play);
+      router.push(href, { scroll: false });
     },
     [router]
   );
@@ -193,28 +221,61 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * A pill that has been pressed lets go: `data-leaving` makes its CSS stop treating it as
- * hovered or focused, so it plays back to rest (pill.module.css). It may be hovered
- * again when the pointer leaves, or after `PILL.release` ms if the page did not change.
+ * While the window opens the browser shows pictures of the two pages, and a click lands on
+ * neither: it goes to <html> and would be lost. So the first click that lands on something
+ * ends the animation, and is given to whatever is really there. The page is already the new
+ * one, so that is what the visitor pressed.
  */
-function letGo(element: HTMLElement) {
-  element.setAttribute('data-leaving', '');
-  const clear = () => {
-    window.clearTimeout(timer);
-    element.removeEventListener('pointerleave', clear);
-    element.removeAttribute('data-leaving');
-  };
-  const timer = window.setTimeout(clear, PILL.release);
-  element.addEventListener('pointerleave', clear);
+function useClicksDuringTransition(running: { current: Running | null }) {
+  useEffect(() => {
+    const root = document.documentElement;
+    /** Pressed during the animation: the click may come a moment after its end. */
+    let pressed = false;
+
+    const onPointerDown = (event: PointerEvent) => {
+      pressed = event.target === root && Boolean(running.current?.transition);
+    };
+
+    const onClick = async (event: MouseEvent) => {
+      const transition = running.current?.transition;
+      if (event.target !== root || !(transition || pressed)) return;
+      pressed = false;
+      event.stopPropagation();
+
+      const { clientX: x, clientY: y } = event;
+      if (transition) {
+        // A click on nothing leaves the animation alone.
+        const near = [...document.querySelectorAll(PRESSABLE)].some((el) => {
+          const box = el.getBoundingClientRect();
+          return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+        });
+        if (!near) return;
+        transition.skipTransition();
+        await transition.finished.catch(() => {});
+      }
+
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || hit === root) return;
+      hit.closest<HTMLElement>('input, textarea, select')?.focus();
+      hit.dispatchEvent(new MouseEvent('click', event));
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, [running]);
 }
 
-/** next/link that changes page with the transition. `onCovered` runs once the
- *  new page replaces the old one under the transition (or at once when the page
- *  simply changes): for things that sit on top of the page and must go.
- *  `settle`: a pill. With a mouse it plays back to rest when pressed, and the transition
- *  waits for it (`PILL.settle`), so the old page is photographed with the pill at rest. With
- *  a finger there is no hover to play back from: the pill plays its way in, one way
- *  (`tapIn`, lib/tap.ts), and the transition waits for that (`PILL.tap`) instead. */
+const PRESSABLE = 'a[href], button, input, textarea, select, label';
+
+/** next/link that changes page with the transition. `onCovered` runs once the new page
+ *  replaces the old one: for things that sit on top of the page and must go.
+ *  `settle`: a pill. It is never waited for: whatever it was doing (a hover's sweep, a tap's
+ *  way in, `tapIn`, lib/tap.ts) is put at its end the moment the old page is photographed, so
+ *  the picture holds a finished pill and not a blob. */
 export function TransitionLink({
   href,
   onNavigate,
@@ -224,7 +285,7 @@ export function TransitionLink({
   ...props
 }: ComponentProps<typeof Link> & { href: string; onCovered?: () => void; settle?: boolean }) {
   const navigate = useContext(NavigateContext);
-  const tapped = useRef<HTMLElement | null>(null);
+  const pressed = useRef<HTMLElement | null>(null);
 
   return (
     <Link
@@ -232,29 +293,22 @@ export function TransitionLink({
       href={href}
       onClick={(event) => {
         onClick?.(event);
+        pressed.current = event.currentTarget;
         const plain =
           event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
-        tapped.current = null;
-        if (settle && plain && !event.defaultPrevented) {
-          // A finger plays the pill's way in and holds it (nothing to hover out of); a mouse
-          // lets go and the pill plays back to rest.
-          if (tapIn(event)) tapped.current = event.currentTarget;
-          else letGo(event.currentTarget);
-        }
+        if (settle && plain && !event.defaultPrevented) tapIn(event);
       }}
       // Fires only for real in-app navigations, so Ctrl/Cmd+click still opens
       // a new tab as normal.
       onNavigate={(event) => {
         onNavigate?.(event);
-        if (!navigate) return;
+        const link = pressed.current;
+        if (!navigate || !link) return;
         event.preventDefault();
-        const pill = tapped.current;
-        navigate(
-          href,
-          onCovered,
-          settle ? (pill ? PILL.tap : PILL.settle) : 0,
-          pill ? () => finishTap(pill) : undefined
-        );
+        navigate(href, link, {
+          covered: onCovered,
+          beforePhoto: settle ? () => finishTap(link) : undefined,
+        });
       }}
     />
   );

@@ -4,6 +4,7 @@ import { useRef, type ComponentPropsWithoutRef, type ElementType } from 'react';
 import { afterFonts } from '@/lib/fonts';
 import { gsap, SplitText, useGSAP } from '@/lib/gsap';
 import { arrivalDelay, prefersReducedMotion, REVEAL } from '@/lib/motion';
+import { wasRestored } from '@/lib/restored';
 
 type RevealProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType;
@@ -93,6 +94,13 @@ export function Reveal({
     ];
     const textBlocks = find('[data-reveal]');
     const items = find('[data-reveal-item]');
+
+    // Back to a page they have seen: everything is simply there.
+    if (wasRestored()) {
+      textBlocks.forEach(keepHyphenatedWordsWhole);
+      [...textBlocks, ...items].forEach((el) => el.setAttribute('data-revealed', ''));
+      return;
+    }
 
     const delay = when === 'load' ? arrivalDelay() : 0;
 

@@ -42,7 +42,7 @@ test.fail(
   }
 );
 
-test.fail('3: a click during a page change is not lost', async ({ page }) => {
+test('3: a click during a page change is not lost', async ({ page }) => {
   await open(page, '/');
   const about = await nav(page, 'About').boundingBox();
   const work = await nav(page, 'Work').boundingBox();
@@ -56,7 +56,7 @@ test.fail('3: a click during a page change is not lost', async ({ page }) => {
   await expect(page).toHaveURL(/\/work$/);
 });
 
-test.fail('4: a slow next page never freezes the screen', async ({ page }) => {
+test('4: a slow next page never freezes the screen', async ({ page }) => {
   // Everything Next.js asks for to change page, ahead of time or not, is late.
   await page.route(/[?&]_rsc=/, async (route) => {
     await after(1500);
@@ -86,7 +86,7 @@ test.fail('4: a slow next page never freezes the screen', async ({ page }) => {
   expect(longest, 'longest time without a new frame (ms)').toBeLessThan(500);
 });
 
-test.fail('5: the first headline does not wait for the scripts', async ({ page }) => {
+test('5: the first headline does not wait for the scripts', async ({ page }) => {
   await page.route('**/_next/static/**/*.js', async (route) => {
     await after(10_000); // longer than the test looks
     await route.continue().catch(() => {});

@@ -4,6 +4,7 @@ import { useRef, type ComponentPropsWithoutRef } from 'react';
 import { afterFonts } from '@/lib/fonts';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { arrivalDelay, prefersReducedMotion, REVEAL_PICTURE } from '@/lib/motion';
+import { wasRestored } from '@/lib/restored';
 import { riseIn } from '@/lib/riseIn';
 import styles from './Picture.module.css';
 
@@ -28,6 +29,12 @@ export function Picture({ when = 'scroll', className, children, ...props }: Pict
     const el = ref.current;
     // Reduced motion: the CSS never hides the frame.
     if (!el || prefersReducedMotion()) return;
+
+    // Back to a page they have seen.
+    if (wasRestored()) {
+      el.setAttribute('data-open', '');
+      return;
+    }
 
     const delay = when === 'load' ? arrivalDelay() : 0;
 

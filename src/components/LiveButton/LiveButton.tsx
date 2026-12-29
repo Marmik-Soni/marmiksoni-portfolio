@@ -6,11 +6,12 @@ import { useMagnetic } from '@/hooks/useMagnetic';
 import { afterFonts } from '@/lib/fonts';
 import { useGSAP } from '@/lib/gsap';
 import { arrivalDelay, MAGNET, prefersReducedMotion, REVEAL_PICTURE } from '@/lib/motion';
+import { wasRestored } from '@/lib/restored';
 import { riseIn } from '@/lib/riseIn';
 import styles from './LiveButton.module.css';
 
 /** The button arrives after the facts beside it, whose lines rise one by one. */
-const AFTER_FACTS = 0.45;
+const AFTER_FACTS = 0.25;
 
 /**
  * The "Live site" button of a case study: the site's small chip (the same as the
@@ -31,6 +32,12 @@ export function LiveButton({ href, className }: { href: string; className?: stri
     const el = holder.current;
     // Reduced motion: the CSS never hides the button.
     if (!el || prefersReducedMotion()) return;
+
+    // Back to a page they have seen.
+    if (wasRestored()) {
+      el.setAttribute('data-open', '');
+      return;
+    }
 
     const delay = arrivalDelay() + AFTER_FACTS;
 

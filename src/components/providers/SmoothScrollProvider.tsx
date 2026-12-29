@@ -133,19 +133,35 @@ export function lockScroll(locked: boolean) {
   }
 }
 
+/**
+ * TEMPORARY, for the owner to compare on the preview (review item 7): `?wheel=native` leaves
+ * the wheel to the browser, `?wheel=quick` follows it with a stiffer spring. Remembered for
+ * the tab. Once one is chosen, delete this and keep that one.
+ */
+function wheelFeel(): 'native' | 'quick' {
+  try {
+    const asked = new URLSearchParams(window.location.search).get('wheel');
+    if (asked) window.sessionStorage.setItem('wheel', asked);
+    return window.sessionStorage.getItem('wheel') === 'quick' ? 'quick' : 'native';
+  } catch {
+    return 'native';
+  }
+}
+
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    const wheel = wheelFeel();
     // No `duration` or `easing` here on purpose: the wheel is followed by a spring that
     // keeps its speed from one tick to the next (`springWheel`, see `SCROLL`), and a
     // slide that wants a duration says so itself (`glideTo`, the links below).
     const lenis = new Lenis({
       orientation: 'vertical',
       gestureOrientation: 'vertical',
-      smoothWheel: true,
+      smoothWheel: wheel === 'quick',
       wheelMultiplier: 1,
       touchMultiplier: 2,
     });
-    springWheel(lenis, SCROLL.spring);
+    if (wheel === 'quick') springWheel(lenis, SCROLL.spring);
     activeLenis = lenis;
 
     // Smooth-scroll same-page links like <a href="#contact">. Lenis's own
@@ -193,8 +209,11 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     gsap.ticker.add(lenisRaf);
 
-    // Disable GSAP's default lag smoothing to prevent conflicts with Lenis
-    gsap.ticker.lagSmoothing(0);
+    // After a stall (a busy phone, a heavy picture) animations carry on from where they were
+    // instead of jumping to where they would have been. GSAP does this from 500ms by
+    // default, which lets a jump of half a reveal through. The scroll is on the same clock,
+    // so the two stay together.
+    gsap.ticker.lagSmoothing(100, 33);
 
     return () => {
       unmounted = true;
