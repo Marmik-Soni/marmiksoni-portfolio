@@ -1,31 +1,16 @@
-/* Frame 2 (docs/FRAME_PLAN.md): the portrait on the right with the About text beside
-   it. The text's first capitals meet the portrait's top edge, at every width. The row
-   is as tall as the taller of the two; the portrait stretches (and crops) if the text
-   is ever taller. */
+/* Frame 2 (docs/FRAME_PLAN.md): the portrait alone, over the large About paragraph. It starts
+   at the third column, where that paragraph's first line and the step titles start, and runs
+   to the page's right edge. */
 .editorial {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  column-gap: calc(15px + (48px - 15px) * var(--p));
-  row-gap: var(--block-gap);
   margin-top: var(--section-gap);
-  align-items: stretch;
 }
 
-.imageWrapper {
+.portrait {
   position: relative;
-  grid-column: 7 / -1;
-  grid-row: 1;
+  aspect-ratio: 16 / 9;
+  margin-left: calc((100% - 11 * var(--gap)) / 12 * 2 + 2 * var(--gap));
   overflow: hidden;
   border-radius: 4px;
-  margin-left: calc(-0.5 * (15px + (48px - 15px) * var(--p)));
-  width: calc(100% + 0.5 * (15px + (48px - 15px) * var(--p)));
-}
-
-/* 16:9 is the shortest the portrait gets. */
-.imageWrapper::before {
-  content: '';
-  display: block;
-  padding-top: 56.25%;
 }
 
 .image {
@@ -33,60 +18,9 @@
   object-position: center 20%;
 }
 
-/* The two text blocks are trimmed to their capitals and baselines (.trim), so
-   they are spaced with gap, never margins: one blank line between them. */
-.textWrapper {
-  --lead-size: calc(18px + (26px - 18px) * var(--p));
-
-  grid-column: 1 / 6;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--lead-size) * 1.45);
-}
-
-.lead {
-  --L: 1.45;
-  font-size: var(--lead-size);
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  text-wrap: pretty;
-}
-
-/* The closing line, one line down and in the lighter grey. */
-.aside {
-  color: var(--soft);
-}
-
-/* Phones: the portrait, then the text, at the page margins. */
-@media (max-width: 768px) {
-  .imageWrapper {
-    grid-column: 1 / -1;
-    margin-left: 0;
-    width: 100%;
-  }
-
-  .textWrapper {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-}
-
-/* The portrait is in the hero here (the same condition as in Hero.module.css), so the
-   text stands alone, from the column the Process titles start at. */
+/* The portrait is in the hero here (the same condition as in Hero.module.css). */
 @media (max-width: 899px) and (min-height: 480.02px), (max-width: 559.98px) {
-  .imageWrapper {
+  .editorial {
     display: none;
-  }
-
-  .textWrapper {
-    grid-column: 3 / -1;
-    grid-row: 1;
-  }
-}
-
-@media (max-width: 768px) and (min-height: 480.02px), (max-width: 559.98px) {
-  .textWrapper {
-    grid-column: 1 / -1;
   }
 }

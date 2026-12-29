@@ -8,7 +8,7 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 | # | Frame | Rule |
 |---|---|---|
 | 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede stands on the headline's left edge (right-aligned until 2026-12-29), and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
-| 2 | **About** | One row: smaller text on the left and the portrait on the right. The text's first capitals meet the portrait's top edge. |
+| 2 | **About** | The portrait alone, 16:9, from the third column to the right edge: the edge the large paragraph and the step titles under it start at. |
 | 3 | **Process** | The About intro in large type (see "About and the set paragraph"), then five steps, text only (no photos). Each row is a small step label, a big title and the description, all starting on the same top line (each is trimmed to its capitals). See "Process" below. |
 | 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
 
@@ -231,16 +231,13 @@ in three parts:
    need the reveal changed first).
    `text-wrap: pretty` keeps a lone word off the last line (`balance` changes nothing:
    the paragraphs are over its line limit).
-2. **Lead**: "I'm passionate about web technologies ..." as smaller text (`.lead`,
-   `calc(18px + 8px * var(--p))`) in columns 1 to 5, beside the portrait (columns 7
-   to 12). Its first capitals meet the portrait's top edge at every width (within
-   1px at 1920, 1440 and 770px). The row is as tall as the taller of the two, and
-   the portrait stretches (and crops) if the text is ever taller.
-3. **Aside**: "Away from the screen, you'll find me reading ..." under the lead, one blank
-   line down (`gap`, 1.45 x the lead size) and in the lighter grey.
-
-Both text blocks are trimmed (`.trim`), so they are spaced with `gap`. On phones the portrait is in the hero, and the lead and aside follow at the page
-margins.
+2. **Lead** ("I'm passionate about web technologies ...") and 3. **Aside** ("Away from the
+   screen ..."): on the About page only. On the home page they stood beside the portrait until
+   2026-12-29, when the owner called the lead "super redundant" next to the paragraph below it.
+   The aside went with it: one grey line alone beside a photo looked left over. The portrait
+   then took the room (`components/Editorial`): from the third column, where the paragraph's
+   first line and the step titles start, to the right edge. On phones and small tablets, with
+   the portrait in the hero, nothing is left of the section and it is not shown.
 
 Phrases can be set in the lighter grey by passing parts instead of a string to
 `SetParagraph` (the About intro does, for everything but "stand out", "creativity meets user-friendly
@@ -1184,10 +1181,6 @@ small and have no breathing space on top", the options "out of reach of the thum
   header the Satoshi and Trap capitals start on the same line (within 0.2px).
   Text that is not trimmed (chips, pills, the form's small text, the footer) just
   sets `font-family: var(--font-2)`.
-- The About row uses `align-items: stretch`. The portrait wrapper has a 16:9 spacer
-  (`::before`) as its minimum height and the photo fills it (`next/image` `fill`),
-  so the row is as tall as the taller of photo and text, and the photo crops
-  rather than distorts.
 - **Scrolling with the wheel or the trackpad is a slightly heavy glide with momentum**
   (`lib/wheelGlide.ts`, `SCROLL` in `lib/motion.ts`, `SmoothScrollProvider`). The owner tried
   the browser's own scroll and a stiff spring (18 rad/s) side by side and found them smoother
