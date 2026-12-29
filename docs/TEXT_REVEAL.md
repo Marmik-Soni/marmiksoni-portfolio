@@ -138,8 +138,7 @@ The fade stays at `REVEAL.fade` for the reason above (a slow fade is a pale ghos
 
 ## Justified or indented paragraphs
 
-No paragraph on the site is justified since 2026-12-29 (`SetParagraph` is left-aligned);
-the notes on justifying are for anyone who brings it back. The indent notes still apply.
+`SetParagraph` is justified from 1024px up and left-aligned below (2026-12-29).
 
 SplitText turns a paragraph into one block per line while it is revealed, then puts
 the plain paragraph back. Two things that belong to the paragraph as a whole are

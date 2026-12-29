@@ -192,11 +192,17 @@ in three parts:
    creativity meets ..." in the set-paragraph style, the same as the Process intro.
    The style lives in one place, `components/SetParagraph`: from tablet width up
    the first line starts at the third column and the rest at the left edge (at 768px and
-   below the first line is set in by 25% instead). Left-aligned at every width (owner,
+   below the first line is set in by 25% instead). Below 1024px it is left-aligned (owner,
    2026-12-29; justified before, which left wide holes between the words, worst on
    phones), leading is tight (1.12) and the size is the smaller of
    `calc(26px + 34px * var(--p))` and `22px + 64px * --p` (they meet at about 750px;
-   52px at 1920px, 22.7px at 375px). Words are never cut (owner, 2026-12-06): no hyphenation, and a word
+   52px at 1920px, 22.7px at 375px). From 1024px up it
+   is justified (owner, later the same day), and sized from its own width instead:
+   `100cqi / 34.15`, so it breaks after the same words ("... My work sits where / ... in
+   design, / ...") at every width, three nearly full lines, and no gap is over about 0.3em
+   (a plain space is 0.23em; on the curve they reached 0.9em). That number belongs to this
+   text: if the copy changes, try values between 28 and 42 and keep the one with the
+   smallest widest gap. Words are never cut (owner, 2026-12-06): no hyphenation, and a word
    with a hyphen inside ("user-friendly") is held on one line (see "Justified or
    indented paragraphs" in `docs/TEXT_REVEAL.md`, which also says why hyphenation would
    need the reveal changed first).

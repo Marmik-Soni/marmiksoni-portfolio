@@ -59,7 +59,7 @@ function softWords(text: string) {
 /**
  * A "set" paragraph in large type, used above the Process steps: the
  * first line starts at the third column of the 12-column grid (where the step
- * titles start), the lines after it start at the left edge, with tight leading. Lines
+ * titles start), the lines after it run to both edges on wide screens (left-aligned below 1024px). Lines
  * rise out of a mask one after another (components/Reveal).
  *
  * See SetParagraph.module.css for how the reveal keeps the lines identical to
@@ -70,7 +70,7 @@ export function SetParagraph({ text, className, when }: SetParagraphProps) {
   const parts = typeof text === 'string' ? [{ text }] : text;
 
   return (
-    <Reveal className={className} when={when}>
+    <Reveal className={`${styles.measure} ${className ?? ''}`} when={when}>
       <p className={styles.paragraph} data-reveal="">
         {parts.map((part, index) =>
           part.soft ? (
