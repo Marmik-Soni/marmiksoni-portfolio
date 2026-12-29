@@ -90,8 +90,8 @@ function ProjectFrame({ project }: { project: Project }) {
   return (
     <li ref={frameRef} className={styles.frame}>
       {/* The photo at the left, the text column at its right: the title at the top,
-          level with the photo's top edge, the description and buttons at the bottom,
-          level with its bottom edge. The text comes first in the markup (title,
+          with the description right under it, the areas of expertise and the buttons at
+          the bottom, both ends a little inside the photo's edges. The text comes first in the markup (title,
           then the rest, then the picture), and the grid puts the photo first. */}
       <div className={styles.body}>
         <div className={styles.aside}>
@@ -99,12 +99,19 @@ function ProjectFrame({ project }: { project: Project }) {
             <h3 className={`${styles.title} trim`} data-reveal="">
               {project.title}
             </h3>
-          </Reveal>
-
-          <Reveal className={styles.details}>
             <p className={`${styles.tagline} trim sans`} data-reveal="">
               {project.tagline}
             </p>
+          </Reveal>
+
+          <Reveal className={styles.details}>
+            <ul className={styles.expertise} aria-label="Areas of expertise">
+              {project.expertise.map((area) => (
+                <li key={area} className="trim sans" data-reveal="">
+                  {area}
+                </li>
+              ))}
+            </ul>
             {/* Not split: they are links, and splitting rewrites the text. The holder
                 sits above the cover link so the buttons stay clickable. */}
             <RevealItem className={styles.actions}>

@@ -272,11 +272,14 @@ with the subject near the middle.
   the picture, so a screen reader reads the heading before the image and a phone
   stacks title, text, photo with no reordering; the grid places the photo first on
   wider screens. The column is as tall as the photo and `justify-content:
-  space-between` puts the title (its own `Reveal`) at the top and the description and
-  buttons (`.details`, a second `Reveal`) at the bottom; `gap: var(--stack)` is the least
-  space between them. The title is trimmed, so its capitals sit on the photo's top
-  edge, and the chips' bottom edge is the photo's bottom edge (measured at 770, 1006,
-  1440 and 1920px: equal; the photo stays 16:10 at all of them). The description
+  space-between` puts the title and the description (`.header`) at the top and the areas of
+  expertise (`expertise` in projects.ts, one per
+  line, side by side below 1024px) and the buttons (`.details`) at the
+  bottom; `gap: var(--stack)` is the least
+  space between them. The title is trimmed, so its capitals sit about 10px under the
+  photo's top edge and the chips' bottom edge 10px above its bottom one: level with the edges
+  they looked off (the owner, 2026-12-29, who also asked for the description under the title
+  and the expertise). The description
   (`tagline` in projects.ts, written to run two or three lines, at most 26em wide) is
   trimmed too. **Why the text is anchored at both ends**: with the text in one block
   at the top, the column was 140px of text beside a 500px photo and a void under it
@@ -317,7 +320,7 @@ with the subject near the middle.
   (the owner: not balanced, twice). The two other sketches they saw and did not
   pick: all text in one block at the left with the photo at the right (B), and the
   photo first with the title and description underneath (C).
-- Phones (768px and below): title, description and buttons (left-aligned), then the
+- Phones (768px and below): title, description, expertise and buttons (left-aligned), then the
   photo across the page, each one `--stack` apart (the title's baseline to the
   description's capitals is one `--stack`, the same as the desktop minimum). The body
   is a column there and must have `align-items: stretch`: the photo has no width of

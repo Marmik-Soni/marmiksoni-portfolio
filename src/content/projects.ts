@@ -50,6 +50,8 @@ export interface Project {
   year: string;
   /** What you did on it. Shown as "Role" on /work. */
   role: string;
+  /** The areas of expertise it drew on, one short line each: beside its picture on the home page. */
+  expertise: string[];
   /**
    * Where the client is, for the Location column on /work. Every project below
    * says "Placeholder": put the real city or country there.
@@ -84,6 +86,7 @@ export const projects: Project[] = [
     title: 'Project One',
     year: '2026',
     role: 'Design and development',
+    expertise: ['Design', 'Development'],
     location: 'Placeholder',
     tagline:
       'A placeholder description of this project: what it is, who it was for and what I did, in two or three short lines.',
@@ -116,6 +119,7 @@ export const projects: Project[] = [
     title: 'Project Two',
     year: '2025',
     role: 'Design',
+    expertise: ['Design'],
     location: 'Placeholder',
     tagline:
       'Another placeholder description, a little shorter than the first, to see how the layout copes.',
@@ -159,6 +163,7 @@ export const projects: Project[] = [
       title,
       year,
       role,
+      expertise: [role],
       location: 'Placeholder',
       tagline: 'A placeholder description of this project, in two or three short lines.',
       stack: ['Placeholder'],

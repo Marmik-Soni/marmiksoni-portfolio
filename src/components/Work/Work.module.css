@@ -1,8 +1,8 @@
 /* Work: the projects, one after another, in normal scroll (nothing pins or
    steps). Each is one wide photo on the left (the first eight of twelve columns) and
-   a text column at its right: the title at the top, level with the photo's top edge,
-   then the short description and two small buttons at the bottom, level with the
-   photo's bottom. */
+   a text column at its right: the title at the top with the short description right under
+   it, then the areas of expertise and two small buttons at the bottom. Both ends sit 10px
+   inside the photo's edges. */
 .work {
   margin-top: var(--section-gap);
 }
@@ -22,8 +22,8 @@
 }
 
 .frame {
-  /* The least space between the title and the description (at the text column's two
-     ends), and between the text and the photo when they stack on a phone. */
+  /* The least space between the text column's two ends (title and description, expertise
+     and buttons), and between the text and the photo when they stack on a phone. */
   --stack: calc(20px + (40px - 20px) * var(--p));
 
   /* The link below covers the whole project. */
@@ -34,8 +34,7 @@
 
 /* ── Title ─────────────────────────────────────────────────── */
 /* The title is trimmed to its capitals and baseline (.trim), with a descender's room
-   under it so the "j" in Project stays clear. It is the top of the text column, so its
-   capitals sit on the photo's top edge. */
+   under it so the "j" in Project stays clear. */
 
 /* A step below the other project titles (--work-title, which the case study's next
    project and the 404 still use): the owner found the first size too big for this
@@ -54,8 +53,8 @@
 
 /* ── Photo and text column ─────────────────────────────────── */
 /* The 12-column grid: the photo in the first eight columns, the text in the last four.
-   The text column is as tall as the photo (stretch): the title hangs from the photo's
-   top edge and the description and buttons rest on its bottom edge, so the column has
+   The text column is as tall as the photo (stretch): the title and description hang from
+   its top and the expertise and buttons rest on its bottom, so the column has
    the photo's height instead of a void under a short block of text (the owner found
    the title-over-photo layouts unbalanced twice, 2026-12-04, and chose this one from
    four sketches). The markup has the text first (the heading before the picture); the
@@ -67,7 +66,9 @@
   align-items: stretch;
 }
 
-/* The title at the top, the description and buttons at the bottom, on one left edge.
+/* The title and description at the top, the expertise and buttons at the bottom, on one left
+   edge, 10px in from the photo's top and bottom: exactly level with it looked off (the owner,
+   2026-12-29).
    Spaced with `gap` (the least space between them on a short photo), never margins
    (trimmed blocks, see .trim in globals.css). The left padding is one more gutter
    between the photo and the text. */
@@ -79,9 +80,10 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--stack);
-  padding-left: var(--gap);
+  padding: 10px 0 10px var(--gap);
 }
 
+.header,
 .details {
   display: flex;
   flex-direction: column;
@@ -94,6 +96,17 @@
   max-width: 26em;
   font-size: calc(15px + (20px - 15px) * var(--p));
   text-wrap: pretty;
+}
+
+/* One area per line, in the lighter grey: it is there to be glanced at. */
+.expertise {
+  --L: 1.4;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  color: var(--soft);
+  font-size: calc(15px + (20px - 15px) * var(--p));
 }
 
 /* ── Buttons ───────────────────────────────────────────────── */
@@ -120,6 +133,8 @@
 .photo {
   grid-column: 1 / 9;
   grid-row: 1;
+  /* Beside a longer column it grows taller, never wider than its columns. */
+  width: 100%;
   aspect-ratio: 16 / 10;
 }
 
@@ -182,8 +197,16 @@
   z-index: 2;
 }
 
+/* A narrow text column: the areas share a line, so the column stays within the photo. */
+@media (max-width: 1023px) {
+  .expertise {
+    flex-flow: row wrap;
+    column-gap: 1.2em;
+  }
+}
+
 /* ── Phones ────────────────────────────────────────────────── */
-/* Title, then the description and the buttons, then the photo across the page. */
+/* Title, description, expertise and buttons, then the photo across the page. */
 @media (max-width: 768px) {
   .title {
     padding-bottom: 0;
@@ -198,11 +221,9 @@
     gap: var(--stack);
   }
 
-  /* One --stack from the title's baseline to the description's capitals, as on a
-     desktop's shortest photo. */
   .aside {
     justify-content: flex-start;
-    padding-left: 0;
+    padding: 0;
   }
 
   .photo {
