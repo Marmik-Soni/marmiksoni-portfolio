@@ -85,16 +85,23 @@ function Question({
   optional?: string;
   children: string;
 }) {
+  // The star is held to the last word, or on a narrow phone it drops to a line of its own.
+  const lastWord = children.lastIndexOf(' ') + 1;
+
   return (
     <label htmlFor={htmlFor} className={`${styles.question} trim`} data-reveal="">
-      {children}
       {optional ? (
         <>
-          {' '}
-          <span className={styles.optional}>{optional}</span>
+          {children} <span className={styles.optional}>{optional}</span>
         </>
       ) : (
-        <span aria-hidden="true"> *</span>
+        <>
+          {children.slice(0, lastWord)}
+          <span className={styles.starred}>
+            {children.slice(lastWord)}
+            <span aria-hidden="true"> *</span>
+          </span>
+        </>
       )}
     </label>
   );

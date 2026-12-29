@@ -36,13 +36,17 @@ function subscribe(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-/** Whether the visitor has picked a theme, now or on an earlier visit. */
-function hasStoredTheme(): boolean {
+const DARK_SYSTEM = '(prefers-color-scheme: dark)';
+
+/** What the visitor picked, now or on an earlier visit, or else what their system is set to. */
+function preferredTheme(): Theme {
   try {
-    return window.localStorage.getItem('theme') !== null;
+    const stored = window.localStorage.getItem('theme');
+    if (stored === 'light' || stored === 'dark') return stored;
   } catch {
-    return false;
+    // Storage can be unavailable: then only the system counts.
   }
+  return window.matchMedia(DARK_SYSTEM).matches ? 'dark' : 'light';
 }
 
 // The server cannot know the visitor's theme; hydration renders 'light' and
@@ -57,11 +61,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Until the visitor picks a theme, the page follows their system, also when it changes
   // while the page is open (many switch by themselves in the evening).
   useEffect(() => {
-    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    const root = document.documentElement;
+    const dark = window.matchMedia(DARK_SYSTEM);
     const follow = () => {
-      if (chosen.current || hasStoredTheme()) return;
-      document.documentElement.setAttribute('data-theme', dark.matches ? 'dark' : 'light');
+      if (!chosen.current) root.setAttribute('data-theme', preferredTheme());
     };
+    // A page that breaks while it loads is drawn again from scratch, and <html> loses what
+    // the init script set.
+    if (!root.hasAttribute('data-theme')) follow();
     dark.addEventListener('change', follow);
     return () => dark.removeEventListener('change', follow);
   }, []);
