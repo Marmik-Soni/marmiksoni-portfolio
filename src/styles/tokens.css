@@ -114,7 +114,8 @@
   --soft: #a0a0a0;
   --line: rgba(244, 244, 243, 0.15);
   --rule: rgba(244, 244, 243, 0.2);
-  --band: #1c1c1c;
+  /* A step lighter than the footer (#1c1c1c), which it touches. */
+  --band: #262626;
   --error: #ff8a80;
   color-scheme: dark;
 }

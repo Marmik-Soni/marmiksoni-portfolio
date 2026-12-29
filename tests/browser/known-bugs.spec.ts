@@ -547,3 +547,38 @@ test.describe('on a touch screen', () => {
     await expect(page).toHaveURL(/\/work\/project-one$/);
   });
 });
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the achievements run right up to the footer, and the two are told apart: ${theme}`, async ({
+    page,
+  }) => {
+    await page.addInitScript((theme) => localStorage.setItem('theme', theme), theme);
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+    await open(page, '/about');
+    const seen = await page.evaluate(async () => {
+      /** The colour drawn at the left edge of the screen at this height. */
+      const colourAt = (y: number) => {
+        for (const el of document.elementsFromPoint(2, y)) {
+          const colour = getComputedStyle(el).backgroundColor;
+          if (!/, 0\)$|transparent/.test(colour)) return colour;
+        }
+        return '';
+      };
+      const footer = document.querySelector('footer')!;
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      window.scrollBy({ top: -200, behavior: 'instant' });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const end = document.querySelector('main')!.getBoundingClientRect().bottom;
+      const heading = [...document.querySelectorAll('h2')].find((el) => el.closest('main'))!;
+      let band = '';
+      for (let el: Element | null = heading; el && !band; el = el.parentElement) {
+        const colour = getComputedStyle(el).backgroundColor;
+        if (!/, 0\)$|transparent/.test(colour)) band = colour;
+      }
+      return { above: colourAt(end - 4), band, footer: getComputedStyle(footer).backgroundColor };
+    });
+    expect(seen.above).toBe(seen.band);
+    expect(seen.band).not.toBe(seen.footer);
+  });
+}

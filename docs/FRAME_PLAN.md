@@ -52,7 +52,8 @@ grey).
   step lighter than the dark page (`#121212`). The footer carries its own tokens
   (`.footer` in `Footer.module.css`: `--canvas #1c1c1c`, `--ink #f4f4f3`, `--soft
   #a0a0a0`, `--rule`), so the pill, the labels and the focus ring inside it never flip
-  with the theme. In the dark theme the About band (`--band`) is the same `#1c1c1c`.
+  with the theme. In the dark theme the About band (`--band`) is
+  `#262626`, a step lighter again, because the two touch.
 - **How it is built** (`globals.css`, "Footer curtain"): `footer[data-curtain]` is
   `position: sticky; bottom: 0; z-index: 0`, and the `main` before it
   (`main:has(+ [data-curtain])`) is `position: relative; z-index: 1` with the canvas as its
@@ -617,8 +618,9 @@ numbers. `about.module.css` and `components/Achievements`.
   (parallax); this one does not.
 - **The photo ends where the band begins**, with no space between, as in the
   reference.
-- **Achievements band**: a full-width band (`--band`: `#e8e8e6`, `#1c1c1c` on the
-  dark theme) with the heading "Achievements" at `--c` and three columns. Each
+- **Achievements band**: a full-width band (`--band`: `#e8e8e6`, `#262626` on the
+  dark theme) that runs right up to the footer, with no strip of the page's colour between
+  them (`--page-end`; the owner, 2026-12-29), with the heading "Achievements" at `--c` and three columns. Each
   column is a small line (what kind of recognition it is), a hairline (`--rule`),
   a title and a description. The reference numbers its columns "01 02 03"; the
   owner dislikes number labels, so the line says "Professional Certificate" (or

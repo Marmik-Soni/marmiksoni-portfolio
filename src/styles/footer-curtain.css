@@ -25,8 +25,10 @@ main {
     z-index: 1;
     margin-inline: calc(-1 * var(--px));
     padding-inline: var(--px);
-    /* The space above a section (docs/FRAME_PLAN.md, "Sections"); the slab is one. */
-    padding-bottom: var(--section-gap);
+    /* The space above a section (docs/FRAME_PLAN.md, "Sections"); the slab is one. A page
+       that ends in a band of colour sets --page-end to 0: the band has its own space inside,
+       and the page's colour under it showed as an extra strip. */
+    padding-bottom: var(--page-end, var(--section-gap));
   }
 
   [data-curtain]:not([data-curtain='off']) {
