@@ -39,7 +39,7 @@ function subscribe(onChange: () => void) {
 const DARK_SYSTEM = '(prefers-color-scheme: dark)';
 
 /** What the visitor picked, now or on an earlier visit, or else what their system is set to. */
-function preferredTheme(): Theme {
+export function preferredTheme(): Theme {
   try {
     const stored = window.localStorage.getItem('theme');
     if (stored === 'light' || stored === 'dark') return stored;
