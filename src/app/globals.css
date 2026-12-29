@@ -3,6 +3,7 @@
    ═══════════════════════════════════════════════════════════
    One file per part, in this order (it is the cascade's order): */
 @import '../styles/fonts.css'; /* the two typefaces, 400 and 500 only */
+@import '../styles/trap-stand-in.css'; /* Trap's missing apostrophe and ellipsis, until Satoshi loads */
 @import '../styles/tokens.css'; /* colours, sizes on the --p curve, spacing, themes */
 @import '../styles/base.css'; /* reset, html, body, focus */
 @import '../styles/reveal.css'; /* the text reveal's hidden state and masks */

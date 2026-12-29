@@ -825,7 +825,7 @@ from those fits; the CSS comments carry the numbers.
   instead of turning. The success path was first checked by faking a sent result on
   the server for two runs (not left in the code); it has since been run for real
   against a local stand-in for Resend (see the next point).
-- **What a send does on the server** (`app/contact/actions.ts`, `lib/sendContact.ts`,
+- **What a send does on the server** (`lib/deliverContact.ts`, `lib/sendContact.ts`,
   `lib/contact.ts`; setup in `.env.example`, values in the git-ignored `.env.local`
   and, online, in Vercel's environment variables). Two emails, both plain text,
   through the Resend REST API, from `CONTACT_FROM` (`Marmik Soni <hello@marmiksoni.co>`,

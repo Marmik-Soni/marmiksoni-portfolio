@@ -85,16 +85,23 @@ function Question({
   optional?: string;
   children: string;
 }) {
+  // The star is held to the last word, or on a narrow phone it drops to a line of its own.
+  const lastWord = children.lastIndexOf(' ') + 1;
+
   return (
     <label htmlFor={htmlFor} className={`${styles.question} trim`} data-reveal="">
-      {children}
       {optional ? (
         <>
-          {' '}
-          <span className={styles.optional}>{optional}</span>
+          {children} <span className={styles.optional}>{optional}</span>
         </>
       ) : (
-        <span aria-hidden="true"> *</span>
+        <>
+          {children.slice(0, lastWord)}
+          <span className={styles.starred}>
+            {children.slice(lastWord)}
+            <span aria-hidden="true"> *</span>
+          </span>
+        </>
       )}
     </label>
   );
@@ -106,8 +113,33 @@ function mailtoFor(values: ContactValues) {
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 }
 
+/** The server gives the email service 10 seconds, so past this no answer is coming. */
+const GIVE_UP_AFTER = 30_000;
+
+/**
+ * The send, for a browser. The request itself can fail (no connection, a server that is
+ * down), and an error thrown in an action replaces the whole page, and what they wrote with
+ * it. So it becomes an ordinary failed send, which keeps their words and offers the email link.
+ */
+async function sendFromBrowser(_previous: ContactState, data: FormData): Promise<ContactState> {
+  try {
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      body: data,
+      signal: AbortSignal.timeout(GIVE_UP_AFTER),
+    });
+    if (!response.ok) throw new Error(`The server replied ${response.status}`);
+    return (await response.json()) as ContactState;
+  } catch {
+    return { status: 'failed', values: readContactForm(data) };
+  }
+}
+
 export function ContactForm() {
-  const [state, formAction, pending] = useActionState(submitContact, INITIAL_CONTACT_STATE);
+  // Without JavaScript the browser posts the form to the server action itself, which only
+  // works with the action as it is, not wrapped. The answer comes with the next page.
+  const [posted, postAction] = useActionState(submitContact, INITIAL_CONTACT_STATE);
+  const [state, send, pending] = useActionState(sendFromBrowser, posted);
   const [clientErrors, setClientErrors] = useState<ContactErrors | null>(null);
   // The last failed result whose time on the button is over. A result that came with
   // the page itself (a send without JavaScript) starts out over, so it shows at once.
@@ -238,7 +270,7 @@ export function ContactForm() {
     setClientErrors(null);
     sending.current = true;
     const data = new FormData(form);
-    startTransition(() => formAction(data));
+    startTransition(() => send(data));
   };
 
   // Changing anything after a delivery makes the button a Send button again. And once
@@ -266,7 +298,7 @@ export function ContactForm() {
     <Reveal when="load">
       <form
         ref={formRef}
-        action={formAction}
+        action={postAction}
         onSubmit={handleSubmit}
         onInput={handleInput}
         noValidate

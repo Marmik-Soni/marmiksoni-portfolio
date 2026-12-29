@@ -23,26 +23,56 @@ async function open(page: Page, path: string) {
 const nav = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name, exact: true });
 
-test.fail(
-  '1: a lost connection keeps the message and offers another way to send it',
-  async ({ page }) => {
-    const message = 'A small site for an engine.';
-    await open(page, '/contact');
-    await page.locator('[name=name]').fill('Ada Lovelace');
-    await page.locator('[name=email]').fill('ada@example.com');
-    await page.locator('[name=message]').fill(message);
+test('1: a lost connection keeps the message and offers another way to send it', async ({
+  page,
+}) => {
+  const message = 'A small site for an engine.';
+  await open(page, '/contact');
+  await page.locator('[name=name]').fill('Ada Lovelace');
+  await page.locator('[name=email]').fill('ada@example.com');
+  await page.locator('[name=message]').fill(message);
 
-    // Nothing leaves the browser: the send fails on the way out.
-    await page.route('**/*', (route) =>
-      route.request().method() === 'POST' ? route.abort('internetdisconnected') : route.fallback()
-    );
-    await page.getByRole('button', { name: contactCopy.send }).click();
+  // Nothing leaves the browser: the send fails on the way out.
+  await page.route('**/*', (route) =>
+    route.request().method() === 'POST' ? route.abort('internetdisconnected') : route.fallback()
+  );
+  await page.getByRole('button', { name: contactCopy.send }).click();
 
-    const byEmail = page.locator(`a[href^="mailto:"][href*="${encodeURIComponent(message)}"]`);
-    await expect(byEmail).toBeVisible();
-    await expect(page.locator('[name=message]')).toHaveValue(message);
-  }
-);
+  const byEmail = page.locator(`a[href^="mailto:"][href*="${encodeURIComponent(message)}"]`);
+  await expect(byEmail).toBeVisible();
+  await expect(page.locator('[name=message]')).toHaveValue(message);
+});
+
+test('1: a page opened before the site was updated can still send', async ({ page }) => {
+  await open(page, '/contact');
+  await page.locator('[name=name]').fill('Ada Lovelace');
+  await page.locator('[name=email]').fill('ada@example.com');
+  await page.locator('[name=message]').fill('A small site for an engine.');
+
+  // What a new build does to an old page: it no longer knows the page's server actions.
+  await page.route('**/*', (route) =>
+    route.request().headers()['next-action'] ? route.fulfill({ status: 404 }) : route.fallback()
+  );
+  await page.getByRole('button', { name: contactCopy.send }).click();
+
+  // The server's own answer without an email key, and not "Your message didn't send".
+  await expect(page.getByText(contactCopy.notices.unavailable)).toBeVisible();
+});
+
+test('1: the form also sends without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/contact');
+  await page.locator('[name=name]').fill('Ada Lovelace');
+  await page.locator('[name=email]').fill('ada@example.com');
+  await page.locator('[name=message]').fill('A small site for an engine.');
+  await page.locator('button[type=submit]').click();
+
+  // The tests have no email key, so the server's answer is the email link.
+  await expect(page.locator('a[href^="mailto:"][href*="engine"]')).toBeVisible();
+  await expect(page.locator('[name=message]')).toHaveValue('A small site for an engine.');
+  await context.close();
+});
 
 test('3: a click during a page change is not lost', async ({ page }) => {
   await open(page, '/');
@@ -186,9 +216,15 @@ test.describe('11: the theme', () => {
 
   test.use({ colorScheme: 'dark' });
 
-  test.fail('follows a system set to dark', async ({ page }) => {
+  test('follows a system set to dark', async ({ page }) => {
     await open(page, '/');
     expect(await lightness(page)).toBeLessThan(80);
+  });
+
+  test('changes with the system while the page is open', async ({ page }) => {
+    await open(page, '/');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect.poll(() => lightness(page)).toBeGreaterThan(200);
   });
 
   test('keeps what the visitor chose, whatever the system says', async ({ page }) => {
@@ -206,7 +242,6 @@ test.describe('11: the theme', () => {
 for (const theme of ['light', 'dark'] as const) {
   for (const path of ['/', '/about', '/work', '/work/project-one', '/contact']) {
     test(`12: text is dark enough to read: ${path}, ${theme}`, async ({ page }) => {
-      test.fail(theme === 'light', 'the lighter grey is too light');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
       await open(page, path);
@@ -440,13 +475,24 @@ for (const path of ['/', '/work/project-one']) {
     page,
     baseURL,
   }) => {
-    // The page's HTML arrives in two parts, cut just before the footer.
+    // The page's HTML arrives in two parts, cut just before the footer. Everything else is
+    // passed on, from the same address, so the page's scripts run as they do on the site.
     const html = await (await fetch(baseURL + path)).text();
     const cut = html.indexOf('<footer');
     expect(cut).toBeGreaterThan(0);
-    const server = createServer((_, response) => {
+    const server = createServer(async (request, response) => {
+      if (request.url !== path) {
+        const file = await fetch(baseURL + request.url!, {
+          headers: request.headers.rsc ? { rsc: '1' } : {},
+        });
+        response.writeHead(file.status, {
+          'content-type': file.headers.get('content-type') ?? 'text/plain',
+        });
+        response.end(Buffer.from(await file.arrayBuffer()));
+        return;
+      }
       response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      response.write(html.slice(0, cut).replace('<head>', `<head><base href="${baseURL}/">`));
+      response.write(html.slice(0, cut));
       setTimeout(() => response.end(html.slice(cut)), 700);
     });
     await new Promise<void>((resolve) => server.listen(0, () => resolve()));
@@ -464,10 +510,10 @@ for (const path of ['/', '/work/project-one']) {
         };
         look();
       });
-      await page.goto(`http://localhost:${(server.address() as AddressInfo).port}/`);
+      await page.goto(`http://localhost:${(server.address() as AddressInfo).port}${path}`);
       await after(1200);
       const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
-      expect(seen.length).toBeGreaterThan(2);
+      expect(seen.length).toBeGreaterThan(20);
       expect(Math.min(...seen)).toBeGreaterThan(0.98);
     } finally {
       server.close();
@@ -582,3 +628,29 @@ for (const theme of ['light', 'dark'] as const) {
     expect(seen.band).not.toBe(seen.footer);
   });
 }
+
+test('the star stays with its question on a narrow phone', async ({ page }) => {
+  for (const width of [320, 342]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, '/contact');
+    const label = page.locator('label[for=name]');
+    // From its first moment on screen to its rest.
+    for (let look = 0; look < 8; look += 1) {
+      await after(250);
+      const apart = await label.evaluate((el) => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const tops: number[] = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const match of (node.nodeValue ?? '').matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            tops.push(range.getBoundingClientRect().top);
+          }
+        }
+        return Math.abs(tops[tops.length - 1] - tops[tops.length - 2]);
+      });
+      expect(apart, `at ${width}px`).toBeLessThan(5);
+    }
+  }
+});

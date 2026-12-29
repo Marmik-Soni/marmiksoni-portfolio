@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, useCallback, useContext, useSyncExternalStore, ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  ReactNode,
+} from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -28,16 +36,47 @@ function subscribe(onChange: () => void) {
   return () => observer.disconnect();
 }
 
+const DARK_SYSTEM = '(prefers-color-scheme: dark)';
+
+/** What the visitor picked, now or on an earlier visit, or else what their system is set to. */
+export function preferredTheme(): Theme {
+  try {
+    const stored = window.localStorage.getItem('theme');
+    if (stored === 'light' || stored === 'dark') return stored;
+  } catch {
+    // Storage can be unavailable: then only the system counts.
+  }
+  return window.matchMedia(DARK_SYSTEM).matches ? 'dark' : 'light';
+}
+
 // The server cannot know the visitor's theme; hydration renders 'light' and
 // React re-renders with the real value right after.
 const getServerTheme = (): Theme => 'light';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore(subscribe, readTheme, getServerTheme);
+  // Also remembered here, for a browser that does not allow storage.
+  const chosen = useRef(false);
+
+  // Until the visitor picks a theme, the page follows their system, also when it changes
+  // while the page is open (many switch by themselves in the evening).
+  useEffect(() => {
+    const root = document.documentElement;
+    const dark = window.matchMedia(DARK_SYSTEM);
+    const follow = () => {
+      if (!chosen.current) root.setAttribute('data-theme', preferredTheme());
+    };
+    // A page that breaks while it loads is drawn again from scratch, and <html> loses what
+    // the init script set.
+    if (!root.hasAttribute('data-theme')) follow();
+    dark.addEventListener('change', follow);
+    return () => dark.removeEventListener('change', follow);
+  }, []);
 
   const toggleTheme = useCallback(() => {
     const next: Theme = readTheme() === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
+    chosen.current = true;
     try {
       window.localStorage.setItem('theme', next);
     } catch {

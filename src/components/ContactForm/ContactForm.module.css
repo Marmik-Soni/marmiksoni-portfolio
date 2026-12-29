@@ -141,6 +141,10 @@
   }
 }
 
+.starred {
+  white-space: nowrap;
+}
+
 .optional {
   color: var(--soft);
   font-family: var(--font-2);

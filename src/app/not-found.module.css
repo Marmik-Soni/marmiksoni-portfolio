@@ -8,7 +8,8 @@
   padding-bottom: var(--edge);
 }
 
-.content {
+.content,
+.words {
   display: flex;
   flex-direction: column;
   align-items: flex-start;

@@ -25,8 +25,14 @@ const initScript = `
     // Marks that JS runs. Pre-animation hidden states in CSS are scoped to
     // html.js, so without JS (crawlers, blocked scripts) content stays visible.
     root.classList.add('js');
+    // What the visitor chose, or else what their system is set to (ThemeProvider follows it).
+    var theme = null;
+    try { theme = window.localStorage.getItem('theme'); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    root.setAttribute('data-theme', theme);
     try {
-      root.setAttribute('data-theme', window.localStorage.getItem('theme') || 'light');
       var fluidScale = ${fluidScale.toString()};
       root.style.setProperty('--p', fluidScale(root.clientWidth || window.innerWidth).toFixed(4));
     } catch (e) {}
