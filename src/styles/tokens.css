@@ -38,6 +38,13 @@
   /* Page frames (docs/FRAME_PLAN.md) ------------------------------------
      The hero and the contact section are each exactly one screen tall. */
 
+  /* Screen height on a phone. The browser's bars hide on the way down and come back on
+     the way up, so one screen has two heights: 100svh with the bars, 100lvh without.
+     Neither moves while the bars do (100dvh and window.innerHeight do), so frames are
+     built from these two only: what must be readable fits in 100svh, what must fill the
+     screen covers 100lvh. --bars is the difference: 0 where there are no such bars. */
+  --bars: 0px;
+
   /* The one margin used at the edges of those frames. */
   --edge: var(--px);
 
@@ -96,6 +103,12 @@
      is the smaller space between the parts inside one section. */
   --section-gap: calc(96px + (288px - 96px) * var(--p));
   --block-gap: calc(40px + (96px - 40px) * var(--p));
+}
+
+@supports (height: 100svh) {
+  :root {
+    --bars: calc(100lvh - 100svh);
+  }
 }
 
 /* Phones: the text and the cards both sit on the page padding. */

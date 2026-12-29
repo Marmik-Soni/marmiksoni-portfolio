@@ -1,5 +1,7 @@
-/* Frame 4: the contact section is exactly one screen tall, so when the page is
-   scrolled to the end nothing from the section above shows. The call to action
+/* Frame 4: the contact section is exactly one screen tall, the tall one (a phone with
+   the browser's bars hidden: --bars, tokens.css), so when the page is scrolled to the
+   end nothing from the section above shows. With the bars on screen only empty grey is
+   cut off, at the top: the words fit in what is left. The call to action
    is centred in the space above the bottom row, which sits on the same margin
    (--edge) as the bottom of the hero. All sizing comes from the --p curve; the
    media query below only changes the layout (AGENTS.md §5). */
@@ -16,12 +18,16 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  min-height: 100vh;
+  min-height: 100lvh;
   /* Full width: out past the page's side padding and back in for the content. */
   margin-inline: calc(-1 * var(--px));
   padding-inline: var(--px);
   padding-top: calc(var(--m) * 2);
   background: var(--canvas);
+  /* The same grey below it, for the moment the bars slide away and the screen is
+     already taller than the browser has laid the page out for. */
+  box-shadow: 0 var(--bars) 0 var(--canvas);
   color: var(--ink);
 }
 
@@ -71,9 +77,23 @@
   flex-direction: column;
   align-items: center;
   flex: 1;
-  justify-content: center;
-  gap: calc(36px + (72px - 36px) * var(--p));
   text-align: center;
+}
+
+/* Centred in the tall screen, but never up in the part the bars cut off. */
+.cta::before,
+.cta::after {
+  content: '';
+  flex: 1;
+}
+
+.cta::before {
+  min-height: var(--bars);
+}
+
+/* On a phone on its side the button would touch the row under it. */
+.cta::after {
+  min-height: 28px;
 }
 
 /* A full screen of its own, so the message is sized for the screen like the
@@ -94,6 +114,8 @@
   /* The pill's own measures (pill.module.css), in this button's size. */
   --pad-y: 0.78em;
   --pad-x: 1.9em;
+  flex: none;
+  margin-top: calc(36px + (72px - 36px) * var(--p));
   font-size: calc(19px + (28px - 19px) * var(--p));
 }
 
