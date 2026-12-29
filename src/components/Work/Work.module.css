@@ -4,6 +4,10 @@
    it, then the areas of expertise, and two small buttons at the bottom. Both ends sit 10px
    inside the photo's edges. */
 .work {
+  /* Between projects, and above "All work". The second line is a phone's: roomier, so a
+     picture belongs to the text under it and not to the project above. */
+  --row-gap: max(calc(40px + (112px - 40px) * var(--p)), calc(68px - 40px * var(--p)));
+
   margin-top: var(--section-gap);
 }
 
@@ -11,14 +15,14 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: calc(40px + (112px - 40px) * var(--p));
+  gap: var(--row-gap);
 }
 
 /* "All work": centred under the last project, with the space between rows. */
 .all {
   display: flex;
   justify-content: center;
-  margin-top: calc(40px + (112px - 40px) * var(--p));
+  margin-top: var(--row-gap);
 }
 
 .frame {
@@ -39,10 +43,10 @@
 /* A step below the other project titles (--work-title, which the case study's next
    project and the 404 still use): the owner found the first size too big for this
    layout (2026-12-04), then a step smaller again (0.75 to 0.7) when the layout still
-   looked top-heavy. 77px at 1440px wide, 29px on a phone. */
+   looked top-heavy. 77px at 1440px wide; held at 33px on a phone, over the steps' titles. */
 .title {
   --L: calc(var(--lh) + 0.08);
-  font-size: calc(var(--work-title) * 0.7);
+  font-size: max(calc(var(--work-title) * 0.7), calc(33px - 10px * var(--p)));
   font-weight: var(--wght);
   letter-spacing: var(--track);
   margin-left: -0.05em;
@@ -93,7 +97,7 @@
 .tagline {
   --L: 1.4;
   max-width: 26em;
-  font-size: calc(15px + (20px - 15px) * var(--p));
+  font-size: max(16px, calc(15px + (20px - 15px) * var(--p)));
   text-wrap: pretty;
 }
 
@@ -214,7 +218,8 @@
 }
 
 /* ── Phones ────────────────────────────────────────────────── */
-/* Title, description, expertise and buttons, then the photo across the page. */
+/* The photo across the page, then title, description, expertise and buttons, in the order of
+   the desktop's columns. The picture is what tells the projects from the steps above. */
 @media (max-width: 768px) {
   .title {
     padding-bottom: 0;
@@ -235,6 +240,15 @@
   }
 
   .photo {
+    order: -1;
     aspect-ratio: 3 / 2;
+  }
+
+  /* Always shown on a touch screen: in the photo's corner, which is not the project's here.
+     The photo is as wide as the page and starts the project, so its height is known. */
+  .label {
+    top: calc((100vw - 2 * var(--px)) * 2 / 3 - 12px);
+    bottom: auto;
+    translate: 0 -100%;
   }
 }

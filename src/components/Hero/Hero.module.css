@@ -77,11 +77,13 @@
     grid-area: auto;
   }
 
-  /* Still at the right and still no wider than two comfortable lines (15em), so a
-     tablet keeps two lines and a narrow phone wraps to three, balanced. */
+  /* On the headline's own left edge, like everything under it, and still no wider than two
+     comfortable lines (15em). */
   .lede {
     grid-area: auto;
+    justify-self: start;
     margin-top: var(--lede-drop);
+    text-align: left;
   }
 }
 

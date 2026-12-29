@@ -12,6 +12,10 @@
   z-index: 2;
   margin-inline: calc(-1 * var(--px));
   padding-inline: var(--px);
+  /* One pixel over the page below. The bar's height is rarely a whole number, and where the
+     two met the dark footer behind them showed through as a thin line. */
+  margin-bottom: -1px;
+  padding-bottom: 1px;
   background: var(--canvas);
   transition: background-color 0.4s ease;
 }
@@ -28,11 +32,17 @@
   font-size: var(--bar-font);
 }
 
-/* Pre-animation state. Only applies when JS is running (html.js, set by the
-   init script in layout.tsx) and motion is allowed — otherwise the bar is
-   simply visible. Navbar.tsx animates it in. */
+/* The bar fades in with the headline, on its clock (Headline.module.css), and in CSS like it:
+   waiting for the site's scripts, it came a second after everything else. A plain fade, so
+   the only moving text is the headline. */
 @media (prefers-reduced-motion: no-preference) {
-  :global(html.js) .bar {
+  .bar {
+    animation: bar-fade 0.45s ease-out 0.1s backwards;
+  }
+}
+
+@keyframes bar-fade {
+  from {
     opacity: 0;
   }
 }

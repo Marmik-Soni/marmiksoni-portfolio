@@ -7,7 +7,7 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 
 | # | Frame | Rule |
 |---|---|---|
-| 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede's last line is one `--edge` above the screen edge, right-aligned, two lines on a tablet and three on a narrow phone, and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
+| 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede stands on the headline's left edge (right-aligned until 2026-12-29), and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
 | 2 | **About** | One row: smaller text on the left and the portrait on the right. The text's first capitals meet the portrait's top edge. |
 | 3 | **Process** | The About intro in large type (see "About and the set paragraph"), then five steps, text only (no photos). Each row is a small step label, a big title and the description, all starting on the same top line (each is trimmed to its capitals). See "Process" below. |
 | 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
@@ -189,6 +189,16 @@ over a value, in groups (`Footer.module.css`, `.bottom`):
   condition; a hidden lazy image is not downloaded. The text is therefore no longer
   centred on phones; older notes below about centring describe the version before this.
 
+### One left edge and one type scale on phones
+
+The owner's recording of the phone home page (2026-12-29, "unpolished") showed three left
+edges and seven sizes of text. Everything now starts at the page margin, and there are five
+sizes under the headline: 33px project titles, 26px for the large paragraph and the step
+titles, 20px for the lede, 18px for the About text, 16px for descriptions (labels are 15px).
+Sections are about 120px apart, more than any space inside one. Each is a second `--p` line in
+a `min()` or `max()` that meets the desktop's curve between 600 and 1000px, so desktop sizes are as
+they were.
+
 ### About and the set paragraph
 
 The About copy is the owner's own words (`src/content/about.ts`, as of 2026-12-03),
@@ -198,11 +208,9 @@ in three parts:
    creativity meets ..." in the set-paragraph style, the same as the Process intro.
    The style lives in one place, `components/SetParagraph`: from tablet width up
    the first line starts at the third column and the rest at the left edge (at 768px and
-   below the first line is set in by 25% instead). Below 1024px it is left-aligned (owner,
+   below there is no indent). Below 1024px it is left-aligned (owner,
    2026-12-29; justified before, which left wide holes between the words, worst on
-   phones), leading is tight (1.12) and the size is the smaller of
-   `calc(26px + 34px * var(--p))` and `22px + 64px * --p` (they meet at about 750px;
-   52px at 1920px, 22.7px at 375px). From 1024px up it
+   phones), leading is tight (1.12) and the size is `calc(26px + 34px * var(--p))`. From 1024px up it
    is justified (owner, later the same day), and sized from its own width instead:
    `100cqi / 34.15`, so it breaks after the same words ("... My work sits where / ... in
    design, / ...") at every width, three nearly full lines, and no gap is over about 0.3em
@@ -288,9 +296,8 @@ with the subject near the middle.
 - **Body**: a 12-column grid (`.body`, `align-items: stretch`). The photo is columns 1
   to 8 (`grid-row: 1`); the text column (`.aside`) is columns 9 to 12 with one more
   gutter of left padding between it and the photo. The markup has the text first, then
-  the picture, so a screen reader reads the heading before the image and a phone
-  stacks title, text, photo with no reordering; the grid places the photo first on
-  wider screens. The column is as tall as the photo and `justify-content:
+  the picture, so a screen reader reads the heading before the image; the photo is drawn first at
+  every width (on phones since 2026-12-29: it marks where the projects start after the steps). The column is as tall as the photo and `justify-content:
   space-between` puts the title, the description and the areas of expertise
   (`.header`) at the top and the buttons at the bottom; `gap: var(--stack)` is the least
   space between them. The title is trimmed, so its capitals sit about 10px under the

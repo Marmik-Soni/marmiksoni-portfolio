@@ -124,7 +124,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
         </Reveal>
 
         {/* The first picture. */}
-        <Picture when="load" className={styles.cover}>
+        <Picture when="load" hasText className={styles.cover}>
           <ProjectPreview project={project} sizes="(max-width: 560px) 100vw, 90vw" priority />
         </Picture>
 

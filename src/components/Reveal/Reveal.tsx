@@ -3,7 +3,7 @@
 import { useRef, type ComponentPropsWithoutRef, type ElementType } from 'react';
 import { afterFonts } from '@/lib/fonts';
 import { gsap, SplitText, useGSAP } from '@/lib/gsap';
-import { arrivalDelay, prefersReducedMotion, REVEAL } from '@/lib/motion';
+import { arrivalDelay, prefersReducedMotion, REVEAL, revealClock } from '@/lib/motion';
 import { wasRestored } from '@/lib/restored';
 
 type RevealProps = ComponentPropsWithoutRef<'div'> & {
@@ -103,6 +103,7 @@ export function Reveal({
     }
 
     const delay = when === 'load' ? arrivalDelay() : 0;
+    const clock = revealClock();
 
     const animate = (lines: Element[], onDone: () => void) => {
       // The lines are about to be made see-through, so the blocks can be shown.
@@ -119,7 +120,7 @@ export function Reveal({
         delay,
         scrollTrigger:
           when === 'scroll'
-            ? { trigger: trigger?.() ?? root, start: start ?? REVEAL.start, once: true }
+            ? { trigger: trigger?.() ?? root, start: start ?? clock.start, once: true }
             : undefined,
         onComplete: () => {
           // AGENTS.md §2: no transforms left at rest (Windows ClearType).
@@ -135,14 +136,14 @@ export function Reveal({
         yPercent: REVEAL.from,
         duration: REVEAL.duration,
         ease: REVEAL.ease,
-        stagger: REVEAL.stagger,
+        stagger: clock.stagger,
       }).from(
         all,
         {
           opacity: 0,
-          duration: REVEAL.fade.duration,
+          duration: clock.fade,
           ease: REVEAL.fade.ease,
-          stagger: REVEAL.stagger,
+          stagger: clock.stagger,
         },
         0
       );

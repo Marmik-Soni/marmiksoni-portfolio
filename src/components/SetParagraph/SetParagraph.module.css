@@ -14,11 +14,7 @@
 .paragraph {
   --indent: calc((100% - 11 * var(--gap)) / 12 * 2 + 2 * var(--gap));
 
-  /* The smaller of two --p lines: the desktop curve, and a phone curve that is lower
-     and steeper. They meet at about 750px, so from there up nothing changed. Below it
-     the type is about 85% of what it was (22.4px, not 26.4px, at 375px),
-     which gives a narrow line room for more words. */
-  font-size: min(calc(26px + (60px - 26px) * var(--p)), calc(22px + 64px * var(--p)));
+  font-size: calc(26px + (60px - 26px) * var(--p));
   /* For wide screens (the end of this file): the paragraph is this many ems wide. */
   --ems: 34.15;
   font-weight: 500;
@@ -59,11 +55,11 @@
   white-space: nowrap;
 }
 
-/* Phones: the grid's two columns are too wide a step at 335px, so the first line is
-   set in by a quarter of the row. */
+/* Phones: no indent, every line on the page's one left edge. In a narrow column the step
+   read as a mistake and not as a paragraph's first line. */
 @media (max-width: 768px) {
   .paragraph {
-    --indent: 25%;
+    --indent: 0px;
   }
 }
 

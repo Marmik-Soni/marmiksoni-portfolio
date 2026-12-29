@@ -474,3 +474,60 @@ for (const path of ['/', '/work/project-one']) {
     }
   });
 }
+
+/** The page's scripts are held back, as on a slow phone. */
+async function holdScripts(page: Page) {
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    await after(10_000); // longer than the test looks
+    await route.continue().catch(() => {});
+  });
+}
+
+test('the first screen of a phone arrives as one, without waiting for the scripts', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await holdScripts(page);
+  await page.goto('/', { waitUntil: 'commit' });
+  const shown = (selector: string) =>
+    page.evaluate((selector) => {
+      const all = [...document.querySelectorAll(selector)].filter((el) => el.clientWidth);
+      let opacity = all.length ? 1 : 0;
+      for (let el: Element | null = all[0] ?? null; el; el = el.parentElement)
+        opacity *= Number(getComputedStyle(el).opacity);
+      return opacity;
+    }, selector);
+  // Under the 4s after which hidden things are shown anyway.
+  for (const part of ['h1', 'header', 'main img'])
+    await expect.poll(() => shown(part), { message: part, timeout: 2500 }).toBe(1);
+});
+
+test.describe('on a screen with a fractional pixel ratio', () => {
+  test.use({ viewport: { width: 384, height: 687 }, deviceScaleFactor: 1.34, isMobile: true });
+
+  test('no line shows under the header while the page loads', async ({ page }) => {
+    await holdScripts(page);
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await after(200);
+    // The empty strip between the header's words and the headline is all one colour.
+    const shot = (await page.screenshot({ animations: 'allow' })).toString('base64');
+    const difference = await page.evaluate(async (shot) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${shot}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const ratio = image.width / window.innerWidth;
+      const end = document.querySelector('h1')!.getBoundingClientRect().top * ratio;
+      const { data } = context.getImageData(image.width / 2, 0, 1, Math.floor(end));
+      const greys = [];
+      for (let i = 0; i < data.length; i += 4) greys.push(data[i]);
+      return Math.max(...greys) - Math.min(...greys);
+    }, shot);
+    expect(difference).toBeLessThan(6);
+  });
+});

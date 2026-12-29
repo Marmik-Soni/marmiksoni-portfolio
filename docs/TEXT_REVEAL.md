@@ -17,7 +17,7 @@ How heavy a motion feels is mostly how fast it starts and how far it travels.
 | Fade | none, so a hard mask edge was visible the whole way | own clock: 0.4s, `power1.out` (see "The pale ghost" below) |
 | Position | 1.5s `power3.out` | 0.9s `butter` (1.7s `power3.out` until 2026-12-29) |
 | Gap between lines | 0.1s | 0.05s |
-| Starts when | the block's top is at 90% of the screen | at 98%, as it comes on screen |
+| Starts when | the block's top is at 90% of the screen | at 98%, as it comes on screen (phones: 110%, just before, with a 0.25s fade and a 0.02s stagger, `revealClock`) |
 
 **Clean, not dramatic** (the owner, 2026-12-29: "clean and to the point yet minimalistic and super
 smooth"). Two versions were tried on the way and turned down: a snappy 0.8s on `power3.out` ("much

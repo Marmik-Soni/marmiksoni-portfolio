@@ -39,7 +39,9 @@
 .title {
   --L: 1.05;
   grid-column: 3 / 9;
-  font-size: calc(30px + (88px - 30px) * var(--p));
+  /* On a phone the size of the paragraph above (26px), a step under the projects' titles;
+     the desktop's curve from about 740px up. */
+  font-size: min(calc(30px + (88px - 30px) * var(--p)), calc(26px + 100px * var(--p)));
   font-weight: 500;
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -50,7 +52,8 @@
 .desc {
   --L: 1.5;
   grid-column: 9 / -1;
-  font-size: calc(15px + (19px - 15px) * var(--p));
+  /* Never under 16px, the size for reading on a phone. */
+  font-size: max(16px, calc(15px + (19px - 15px) * var(--p)));
   text-wrap: pretty;
 }
 

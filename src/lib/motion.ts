@@ -42,6 +42,22 @@ export const REVEAL = {
 } as const;
 
 /**
+ * The same reveal on a phone (768px and below), where a flick moves the page a screen in half a
+ * second: on the desktop's clock whole paragraphs were still pale halfway up the screen (the
+ * owner's recording, 2026-12-29: "unpolished"). It starts just before the text comes on
+ * screen, fades faster and hardly staggers, so what is in view is always solid.
+ */
+const REVEAL_PHONE = { start: 'top 110%', fade: 0.25, stagger: 0.02 } as const;
+
+/** When and how fast a block that is scrolled to appears, on this screen. */
+export function revealClock() {
+  const phone = window.matchMedia('(max-width: 768px)').matches;
+  return phone
+    ? REVEAL_PHONE
+    : { start: REVEAL.start, fade: REVEAL.fade.duration, stagger: REVEAL.stagger };
+}
+
+/**
  * Pictures follow the text (components/Picture): the frame drifts up a little
  * while it fades in, using REVEAL's duration and ease. Only the frame moves.
  */
