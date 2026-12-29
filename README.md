@@ -21,6 +21,11 @@ pnpm test:browser # text must not move after it appears; needs `pnpm build` firs
 The browser tests need Playwright's Chromium once: `pnpm exec playwright install chromium`. They
 start their own server without an email key, so no test can send an email.
 
+`tests/browser/known-bugs.spec.ts` has a test per bug found in a review. One marked `test.fail()` is
+still there: CI passes while it fails, and asks for the mark to be deleted once it is fixed. Write
+a new one the same way: say what a visitor must get, not how the code does it, and see it fail
+before the fix.
+
 For the contact form to send, copy `.env.example` to `.env.local` and fill it in (it explains
 each variable). Without a key the form sends nothing and offers the visitor an email link.
 
