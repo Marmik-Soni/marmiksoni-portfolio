@@ -88,6 +88,7 @@ function watch() {
 
     const words: Word[] = [];
     const drawn: string[] = [];
+    let shown = false;
     const range = document.createRange();
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -98,6 +99,7 @@ function watch() {
       for (let el = node.parentElement; el; el = el.parentElement) {
         opacity *= Number(getComputedStyle(el).opacity);
       }
+      shown ||= opacity > 0;
       for (const { 0: text, index } of found) {
         range.setStart(node, index);
         range.setEnd(node, index + text.length);
@@ -113,7 +115,7 @@ function watch() {
         });
       }
     }
-    return { words, drawn: drawn.join(' ') };
+    return { words, shown, drawn: drawn.join(' ') };
   };
 
   const compare = (first: Word[], now: Word[]): string | undefined => {
@@ -132,7 +134,12 @@ function watch() {
   const look = () => {
     for (const block of textBlocks()) {
       if (!block.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-      const { words, drawn } = wordsOf(block);
+      const { words, shown, drawn } = wordsOf(block);
+      // Its lines may be see-through while the block itself is not: it is about to appear.
+      if (!shown) {
+        lastChange = performance.now();
+        continue;
+      }
       const record = seen.get(block) ?? { first: words, drawn: '' };
       seen.set(block, record);
 

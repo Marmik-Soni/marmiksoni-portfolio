@@ -96,27 +96,27 @@
   min-height: 28px;
 }
 
-/* A full screen of its own, so the message is sized for the screen like the
-   hero: 36px on phones, about 82px at 1440px wide, 104px at 1920px and 128px
-   at 2560px. */
+/* Calm, with a lot of empty grey round it: 28px on phones, about 49px at 1440px wide and
+   59px at 1920px. It was nearly twice that, "too large ... too much" (the owner,
+   2026-12-29). */
 .heading {
   max-width: 13em;
-  font-size: calc(36px + (128px - 36px) * var(--p));
+  font-size: calc(28px + (70px - 28px) * var(--p));
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.1;
   text-wrap: balance;
 }
 
-/* The shared pill, scaled up with the message. Padding is in em so the shape
+/* The shared pill, scaled with the message. Padding is in em so the shape
    stays the same at every size. */
 .cta .button {
   /* The pill's own measures (pill.module.css), in this button's size. */
   --pad-y: 0.78em;
   --pad-x: 1.9em;
   flex: none;
-  margin-top: calc(36px + (72px - 36px) * var(--p));
-  font-size: calc(19px + (28px - 19px) * var(--p));
+  margin-top: calc(28px + (52px - 28px) * var(--p));
+  font-size: calc(17px + (21px - 17px) * var(--p));
 }
 
 /* ── Bottom row ────────────────────────────────────────────── */
@@ -130,10 +130,8 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: var(--space);
-  /* The values are the navbar's size from about 1020px up (17px + 3px * --p). Below
-     that the second curve takes over, a little smaller on a phone (15.5px), and meets
-     the first where they cross, so there is no jump: still one --p curve. */
-  font-size: min(calc(17px + (20px - 17px) * var(--p)), calc(15.5px + 8.7px * var(--p)));
+  /* A step under the navbar's size, so the row stays quiet. */
+  font-size: calc(15px + (17px - 15px) * var(--p));
   /* Puts the descenders of this row (the lowest ink) on the margin. The line's
      own spacing puts the baseline (line-height 1.5 - 1) / 2 em above its box. */
   padding-bottom: calc(var(--edge) - 0.25em);
@@ -153,7 +151,7 @@
 
 .label {
   color: var(--soft);
-  font-size: max(11px, calc(9.6px + 4.2px * var(--p)));
+  font-size: max(12px, calc(9.6px + 4.2px * var(--p)));
   letter-spacing: 0.05em;
   line-height: 1.4;
   text-transform: uppercase;

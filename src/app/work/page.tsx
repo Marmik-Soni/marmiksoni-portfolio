@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Footer } from '@/components/Footer/Footer';
-import { Reveal } from '@/components/Reveal/Reveal';
+import { Headline } from '@/components/Headline/Headline';
+import { PageReady } from '@/components/PageTransition/PageReady';
 import { WorkIndex } from '@/components/WorkIndex/WorkIndex';
 import styles from './work.module.css';
 
@@ -13,17 +14,13 @@ export default function WorkPage() {
   return (
     <>
       <main id="top" className={styles.main}>
-        <Reveal when="load">
-          <h1 className="page-title trim" data-reveal="">
-            Creating next level <br />
-            digital products
-          </h1>
-        </Reveal>
+        <Headline lines={['Creating next level', 'digital products']} className="page-title trim" />
 
         <WorkIndex />
       </main>
 
       <Footer />
+      <PageReady />
     </>
   );
 }

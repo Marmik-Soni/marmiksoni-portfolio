@@ -8,10 +8,10 @@ import pill from '@/components/PillButton/pill.module.css';
 import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal } from '@/components/Reveal/Reveal';
 import { projects, type Project } from '@/content/projects';
-import { Flip } from '@/lib/flip';
-import { gsap, ScrollTrigger } from '@/lib/gsap';
+import { ScrollTrigger } from '@/lib/gsap';
 import { prefersReducedMotion, VIEW_SWITCH } from '@/lib/motion';
 import { tapIn } from '@/lib/tap';
+import { glidePictures, seenAt } from './glidePictures';
 import styles from './WorkIndex.module.css';
 
 /** How many projects show at first, and how many each "Show more" adds. */
@@ -103,9 +103,11 @@ export function WorkIndex() {
   const rootRef = useRef<HTMLDivElement>(null);
   // The index of the first row a click on "Show more" added, to move focus to it.
   const focusIndex = useRef<number | null>(null);
-  // True while the list and the cards are swapping places, so a second click
-  // cannot start another swap halfway through the first.
-  const switching = useRef(false);
+  // While the list and the cards swap places: the layout the visitor asked for last, and
+  // what is playing. A click during a swap takes over from wherever everything is.
+  const wanted = useRef<View | null>(null);
+  const glides = useRef<Animation[]>([]);
+  const fades = useRef<Animation[]>([]);
 
   const visible = projects.slice(0, shown);
   const more = shown < projects.length;
@@ -134,15 +136,14 @@ export function WorkIndex() {
   }, [shown]);
 
   /**
-   * List to cards and back, in three beats (studied from a reference recording,
-   * see docs/TEXT_REVEAL.md): the text fades out where it is; every picture then
-   * glides and resizes from its old place to its new one, one after another, as
-   * the layout changes underneath it (GSAP Flip); the new text fades in as they
-   * settle. The layout switch itself is one React update in the middle.
+   * List to cards and back, in three beats (see "Layout switch" in docs/TEXT_REVEAL.md): the
+   * text fades out where it is; the layout changes at once, and every picture glides from its
+   * old place to its new one, one after another (`glidePictures`); each row's text fades in as
+   * its picture lands. The last click wins, at any moment.
    */
-  const switchView = (next: View) => {
+  const switchView = async (next: View) => {
     const root = rootRef.current;
-    if (next === view || switching.current || !root) return;
+    if (!root || next === (wanted.current ?? view)) return;
 
     // No animation for reduced motion.
     if (prefersReducedMotion()) {
@@ -150,46 +151,66 @@ export function WorkIndex() {
       return;
     }
 
-    switching.current = true;
-    const fades = () => gsap.utils.toArray<HTMLElement>('[data-fade], [data-thumb] p', root);
-    const thumbs = gsap.utils.toArray<HTMLElement>('[data-thumb]', root);
+    wanted.current = next;
+    const texts = [...root.querySelectorAll<HTMLElement>('[data-fade], [data-thumb] p')];
+    const pictures = [...root.querySelectorAll<HTMLElement>('[data-thumb]')];
 
-    gsap.to(fades(), {
-      opacity: 0,
-      duration: VIEW_SWITCH.out,
-      ease: 'power1.out',
-      onComplete: () => {
-        const state = Flip.getState(thumbs);
-        flushSync(() => setChosen(next));
+    /** Replaces the fades that are running, and resolves once these are over: true, or false
+     *  if other ones have taken their place. */
+    const fade = async (play: (text: HTMLElement) => Animation) => {
+      const before = fades.current;
+      const mine = texts.map(play);
+      fades.current = mine;
+      before.forEach((animation) => animation.cancel());
+      await Promise.all(mine.map((animation) => animation.finished)).catch(() => {});
+      return fades.current === mine && root.isConnected;
+    };
+    const strengths = new Map(texts.map((text) => [text, getComputedStyle(text).opacity]));
+    const ms = (seconds: number) => seconds * 1000;
 
-        // scale: false animates width and height (not a stretch), so a picture
-        // re-crops as it changes shape instead of distorting.
-        Flip.from(state, {
-          duration: VIEW_SWITCH.move,
-          ease: VIEW_SWITCH.ease,
-          stagger: VIEW_SWITCH.stagger,
-          scale: false,
-        });
+    if (next === view) {
+      // Changed their mind before anything moved: the text only has to come back.
+      const back = await fade((text) =>
+        text.animate([{ opacity: strengths.get(text), offset: 0 }], ms(VIEW_SWITCH.out))
+      );
+      if (back) wanted.current = null;
+      return;
+    }
 
-        gsap.fromTo(
-          fades(),
-          { opacity: 0 },
-          {
-            opacity: 1,
-            duration: VIEW_SWITCH.in,
-            ease: 'power1.out',
-            delay: VIEW_SWITCH.inDelay,
-            stagger: VIEW_SWITCH.inStagger,
-            // AGENTS.md §2: nothing left inline once everything is at rest.
-            clearProps: 'opacity',
-            onComplete: () => {
-              switching.current = false;
-              ScrollTrigger.refresh();
-            },
-          }
-        );
-      },
+    const gone = await fade((text) =>
+      text.animate([{ opacity: strengths.get(text) }, { opacity: 0 }], {
+        duration: ms(VIEW_SWITCH.out),
+        easing: 'ease-out',
+        fill: 'forwards',
+      })
+    );
+    if (!gone) return;
+
+    const seen = pictures.map(seenAt);
+    glides.current.forEach((animation) => animation.cancel());
+    flushSync(() => setChosen(next));
+    // Rows that had not been scrolled to yet may be on screen now: they are simply there.
+    ScrollTrigger.getAll().forEach((trigger) => {
+      if (!trigger.trigger || !root.contains(trigger.trigger)) return;
+      trigger.animation?.progress(1);
+      trigger.kill();
     });
+    glides.current = glidePictures(pictures, seen);
+
+    const settled = await fade((text) => {
+      const row = Number(text.closest<HTMLElement>('[data-index]')?.dataset.index ?? 0);
+      return text.animate([{ opacity: 0, offset: 0 }], {
+        duration: ms(VIEW_SWITCH.in),
+        delay: ms(VIEW_SWITCH.inDelay + Math.min(row, 5) * VIEW_SWITCH.stagger),
+        easing: 'ease-out',
+        // Nothing is left on the text at rest.
+        fill: 'backwards',
+      });
+    });
+    if (!settled) return;
+    wanted.current = null;
+    // The page's height has changed.
+    ScrollTrigger.refresh();
   };
 
   return (
@@ -203,7 +224,7 @@ export function WorkIndex() {
             className={`${pill.plain} ${styles.view}`}
             aria-label="List"
             aria-pressed={view === 'list'}
-            onClick={() => switchView('list')}
+            onClick={() => void switchView('list')}
           >
             <ListIcon />
           </button>
@@ -212,7 +233,7 @@ export function WorkIndex() {
             className={`${pill.plain} ${styles.view}`}
             aria-label="Grid"
             aria-pressed={view === 'grid'}
-            onClick={() => switchView('grid')}
+            onClick={() => void switchView('grid')}
           >
             <GridIcon />
           </button>

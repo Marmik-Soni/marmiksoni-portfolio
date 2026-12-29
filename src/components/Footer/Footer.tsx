@@ -92,7 +92,8 @@ export function Footer({ compact = false }: FooterProps) {
     };
   }, [compact]);
 
-  // As the page's bottom edge climbs from the bottom of the screen to its top, the headline and button settle up into place and the shade thins out.
+  // As the page's bottom edge climbs from the bottom of the screen to its top, the headline
+  // and button settle up into place and the shade thins out.
   // Scrubbed with the scroll, so it is exactly as fast as the wheel: nothing of its own.
   useGSAP(
     () => {

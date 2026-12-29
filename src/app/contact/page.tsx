@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { ContactForm } from '@/components/ContactForm/ContactForm';
 import { EmailLink } from '@/components/EmailLink/EmailLink';
 import { Footer } from '@/components/Footer/Footer';
+import { Headline } from '@/components/Headline/Headline';
 import { LocalTime } from '@/components/LocalTime/LocalTime';
 import { MagneticLink } from '@/components/MagneticLink/MagneticLink';
+import { PageReady } from '@/components/PageTransition/PageReady';
 import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import { contactCopy as copy } from '@/content/contactCopy';
 import { site } from '@/content/site';
@@ -24,11 +26,9 @@ export default function ContactPage() {
     <>
       {/* Order matters on phones: heading, then the form, then the details. */}
       <main id="top" className={styles.main}>
-        <Reveal when="load" className={styles.header}>
-          <h1 className={`page-title trim ${styles.heading}`} data-reveal="">
-            {copy.heading}
-          </h1>
-        </Reveal>
+        <div className={styles.header}>
+          <Headline lines={[copy.heading]} className={`page-title trim ${styles.heading}`} />
+        </div>
 
         <div className={styles.form}>
           <ContactForm />
@@ -71,6 +71,7 @@ export default function ContactPage() {
       </main>
 
       <Footer compact />
+      <PageReady />
     </>
   );
 }

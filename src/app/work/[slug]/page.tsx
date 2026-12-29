@@ -4,13 +4,15 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Picture } from '@/components/Picture/Picture';
 import { Footer } from '@/components/Footer/Footer';
+import { Headline } from '@/components/Headline/Headline';
+import { Laptop } from '@/components/Laptop/Laptop';
 import { LiveButton } from '@/components/LiveButton/LiveButton';
-import { TransitionLink } from '@/components/PageTransition/PageTransition';
-import { PillLink } from '@/components/PillButton/PillLink';
+import { PageReady } from '@/components/PageTransition/PageReady';
 import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal } from '@/components/Reveal/Reveal';
-import { getNextProject, getProject, projects } from '@/content/projects';
+import { getNextProject, getProject, projects, type Scene } from '@/content/projects';
 import styles from './case.module.css';
+import { NextProject } from './NextProject';
 
 type Params = { slug: string };
 
@@ -27,6 +29,55 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
+/** The website on one band: in a laptop, on its own, edge to edge, or on three phones. */
+function SceneBand({ scene }: { scene: Scene }) {
+  if (scene.show === 'phones') {
+    return (
+      <div className={styles.scene}>
+        <div className={styles.phones}>
+          {scene.screens.map((screen) => (
+            <Picture key={screen.alt} className={styles.phone}>
+              <Image
+                src={screen.src}
+                alt={screen.alt}
+                fill
+                placeholder="blur"
+                sizes="(max-width: 768px) 30vw, 20vw"
+              />
+            </Picture>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const image = (
+    <Image
+      src={scene.src}
+      alt={scene.alt}
+      fill
+      placeholder="blur"
+      sizes={scene.show === 'full' ? '100vw' : '(max-width: 768px) 100vw, 70vw'}
+    />
+  );
+
+  if (scene.show === 'laptop') {
+    return (
+      <div className={styles.scene}>
+        <Picture className={styles.laptop}>
+          <Laptop>{image}</Laptop>
+        </Picture>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`${styles.scene} ${scene.show === 'full' ? styles.sceneFull : ''}`}>
+      <Picture className={scene.show === 'full' ? styles.full : styles.screen}>{image}</Picture>
+    </div>
+  );
+}
+
 export default async function CaseStudyPage({ params }: { params: Promise<Params> }) {
   const project = getProject((await params).slug);
   if (!project) notFound();
@@ -40,9 +91,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
             right end of that row. The button is not text, so it is not marked for
             the reveal (its mask would clip the lean); it comes in on its own. */}
         <Reveal when="load" className={styles.header}>
-          <h1 className={`page-title trim ${styles.title}`} data-reveal="">
-            {project.title}
-          </h1>
+          <Headline lines={[project.title]} className={`page-title trim ${styles.title}`} />
           <div className={styles.factsRow}>
             <dl className={styles.facts}>
               <div className={styles.fact}>
@@ -75,78 +124,62 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
         </Reveal>
 
         {/* The first picture. */}
-        <Picture when="load" className={styles.cover}>
-          <ProjectPreview project={project} sizes="100vw" priority />
+        <Picture when="load" hasText className={styles.cover}>
+          <ProjectPreview project={project} sizes="(max-width: 560px) 100vw, 90vw" priority />
         </Picture>
 
-        <section className={styles.story} aria-label="Case study">
-          {project.story.map((part) => (
-            <Reveal key={part.heading} className={styles.block}>
-              <h2 className={`${styles.label} trim sans`} data-reveal="">
-                {part.heading}
-              </h2>
-              <p className={`${styles.text} trim sans`} data-reveal="">
-                {part.body}
-              </p>
-            </Reveal>
-          ))}
-        </section>
+        {/* The project in one breath, large. */}
+        <Reveal className={`${styles.chapterText} ${styles.overview}`}>
+          <p className={`${styles.label} trim sans`} data-reveal="">
+            Overview
+          </p>
+          <p className={`${styles.summary} trim`} data-reveal="">
+            {project.tagline}
+          </p>
+        </Reveal>
 
-        {/* One full-width band per picture. The band is the project's colour;
-            the picture rises into it as it scrolls into view. */}
-        {project.scenes.length > 0 && (
-          <div className={styles.scenes}>
-            {project.scenes.map((scene) => (
-              <div
-                key={scene.alt}
-                className={`${styles.scene} ${scene.fit === 'full' ? styles.sceneFull : styles.sceneFramed}`}
-                style={scene.tone ? ({ '--tone': scene.tone } as CSSProperties) : undefined}
-              >
-                <Picture className={styles.sceneImage}>
-                  <Image
-                    src={scene.src}
-                    alt={scene.alt}
-                    fill
-                    placeholder="blur"
-                    sizes={scene.fit === 'full' ? '100vw' : '(max-width: 768px) 100vw, 64vw'}
-                  />
-                </Picture>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {next && (
-          <section className={styles.next} aria-label="Next project">
-            {/* One link over the label, title and picture. "All work" sits outside
-                it, so the two never overlap. */}
-            <div className={styles.nextCase}>
-              <Reveal className={styles.nextHeader}>
-                <p className={`${styles.nextLabel} trim sans`} data-reveal="">
-                  Next project
+        {/* The chapters: a short title beside its text, then the website itself on
+            full-width bands of the project's colour. */}
+        <div
+          className={styles.chapters}
+          style={project.tone ? ({ '--tone': project.tone } as CSSProperties) : undefined}
+        >
+          {project.chapters.map((chapter) => (
+            <section key={chapter.label} className={styles.chapter}>
+              <Reveal className={styles.chapterText}>
+                <p className={`${styles.label} trim sans`} data-reveal="">
+                  {chapter.label}
                 </p>
-                <h2 className={`${styles.nextTitle} trim`} data-reveal="">
-                  {next.title}
+                <h2 className={`${styles.chapterTitle} trim`} data-reveal="">
+                  {chapter.title}
                 </h2>
+                <div className={styles.body}>
+                  {chapter.body.map((paragraph) => (
+                    <p key={paragraph} className="trim sans" data-reveal="">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
               </Reveal>
-              <Picture className={styles.nextPhoto}>
-                <ProjectPreview project={next} sizes="(max-width: 768px) 80vw, 30vw" />
-              </Picture>
-              <TransitionLink
-                href={`/work/${next.slug}`}
-                className={styles.nextLink}
-                aria-label={`Next project: ${next.title}`}
-              />
-            </div>
+              {chapter.scenes && (
+                <div className={styles.scenes}>
+                  {chapter.scenes.map((scene) => (
+                    <SceneBand
+                      key={scene.show === 'phones' ? scene.screens[0].alt : scene.alt}
+                      scene={scene}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
 
-            <div className={styles.allWork}>
-              <PillLink href="/work">All work</PillLink>
-            </div>
-          </section>
-        )}
+        {next && <NextProject project={next} />}
       </main>
 
       <Footer />
+      <PageReady />
     </>
   );
 }

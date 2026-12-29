@@ -1,5 +1,5 @@
 import { gsap } from '@/lib/gsap';
-import { REVEAL, REVEAL_PICTURE } from '@/lib/motion';
+import { REVEAL, REVEAL_PICTURE, revealClock } from '@/lib/motion';
 
 interface RiseIn {
   /** How far below its place it starts, in px. */
@@ -20,9 +20,10 @@ interface RiseIn {
  * the element at rest (AGENTS.md §2).
  */
 export function riseIn(el: HTMLElement, { drift, delay = 0, trigger }: RiseIn) {
+  const clock = revealClock();
   const tl = gsap.timeline({
     delay,
-    scrollTrigger: trigger ? { trigger, start: REVEAL.start, once: true } : undefined,
+    scrollTrigger: trigger ? { trigger, start: clock.start, once: true } : undefined,
     onComplete: () => {
       el.style.transform = 'none';
       el.style.opacity = '';
@@ -31,7 +32,11 @@ export function riseIn(el: HTMLElement, { drift, delay = 0, trigger }: RiseIn) {
 
   tl.from(el, { y: drift, duration: REVEAL.duration, ease: REVEAL.ease }).from(
     el,
-    { opacity: 0, duration: REVEAL_PICTURE.fade.duration, ease: REVEAL_PICTURE.fade.ease },
+    {
+      opacity: 0,
+      duration: Math.min(clock.fade, REVEAL_PICTURE.fade.duration),
+      ease: REVEAL_PICTURE.fade.ease,
+    },
     0
   );
 

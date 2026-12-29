@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import { site } from '@/content/site';
 import { useMagnetic } from '@/hooks/useMagnetic';
-import { gsap } from '@/lib/gsap';
-import { MAGNET, prefersReducedMotion, REVEAL } from '@/lib/motion';
+import { MAGNET } from '@/lib/motion';
 import { ThemeToggle } from '@/components/ThemeToggle/ThemeToggle';
 import { MobileMenu } from './MobileMenu';
 import styles from './Navbar.module.css';
@@ -37,33 +36,15 @@ function NavItem({ href, className, current, children }: NavItemProps) {
 }
 
 export function Navbar() {
-  const barRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const isHome = pathname === '/';
-
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-
-    const ctx = gsap.context(() => {
-      // A plain fade, so the only moving text on arrival is the headline.
-      // The starting opacity comes from Navbar.module.css.
-      gsap.to(barRef.current, {
-        opacity: 1,
-        duration: REVEAL.duration,
-        ease: REVEAL.ease,
-        delay: 0.4, // Delays just enough so the eye is drawn to the Hero text first
-      });
-    });
-
-    return () => ctx.revert();
-  }, []);
 
   return (
     // The bar fades in (opacity), so it cannot be the opaque layer itself: `.top` is, and
     // it sits above the footer that waits pinned under the page (globals.css "Footer
     // curtain"), the same layer as the page's `main`.
     <div className={styles.top}>
-      <header className={styles.bar} ref={barRef}>
+      <header className={styles.bar}>
         <NavItem href={isHome ? '#top' : '/'} className={styles.name}>
           {site.name}
         </NavItem>
