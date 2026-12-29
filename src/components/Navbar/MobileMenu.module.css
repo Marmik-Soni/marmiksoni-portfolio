@@ -41,10 +41,10 @@
   inset: 0;
   /* Above the page. */
   z-index: 900;
-  display: flex;
-  flex-direction: column;
   padding: 0 var(--px);
   background: var(--canvas);
+  /* And below it, for the moment the browser's bars slide away (--bars, tokens.css). */
+  box-shadow: 0 var(--bars) 0 var(--canvas);
   /* No `color` here on purpose: the text takes the page's own (body's), which fades
      once over 0.4s when the theme switches. A `color` of its own, with a transition,
      restarted itself on every frame and took about twice as long as the background:
@@ -71,6 +71,15 @@
     background-color 0.4s ease;
 }
 
+/* The menu fills whatever screen there is, but what is on it is laid out in the screen
+   with the browser's bars, so nothing under the thumb moves when they hide or return. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
 /* A tapped link: gone at once, once the page transition has photographed the screen. The
    lines are not hidden by this: while the transition runs each one is a layer of its own
    and drops into its mask as the window rises (globals.css, "The phone menu's lines"). */
@@ -93,16 +102,21 @@
 /* Low and to the right, where a thumb rests (owner, 2026-12-06: the top left is out
    of reach, "bottom right but not too bottom right"): flush with the right edge, the
    same one "Close" sits on, and a clear space above the bottom of the screen
-   (a share of the screen's height, never less than three margins). `margin-top: auto`
-   puts it there; on a short screen (a phone on its side) it simply scrolls. */
+   (a share of the screen's height, never less than a margin). `margin-top: auto` puts it
+   there. On a short screen (a phone on its side) the spaces and the links shrink so that
+   all of it, the theme switch included, is on the screen. */
 .bottom {
+  --over: min(var(--block-gap), 4svh);
+  --under: max(var(--edge), 11svh);
+  --between: min(calc(40px + (72px - 40px) * var(--p)), 8svh);
+  --line-gap: calc(6px + (14px - 6px) * var(--p));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: calc(40px + (72px - 40px) * var(--p));
+  gap: var(--between);
   margin-top: auto;
-  padding-top: var(--block-gap);
-  padding-bottom: max(calc(var(--edge) * 3), 11svh);
+  padding-top: var(--over);
+  padding-bottom: var(--under);
   text-align: right;
 }
 
@@ -113,8 +127,22 @@
   /* The whole width of the menu, so each line's mask is as wide as the screen and the
      hover arrow (left of the word) has room inside it. */
   align-self: stretch;
-  gap: calc(6px + (14px - 6px) * var(--p));
-  font-size: calc(44px + (120px - 44px) * var(--p));
+  gap: var(--line-gap);
+  /* What the screen leaves for three lines of 1.08, never under 28px. (1.2 bar-fonts is
+     the theme switch.) A fourth page would need its own share here. */
+  font-size: min(
+    calc(44px + (120px - 44px) * var(--p)),
+    max(
+      28px,
+      calc(
+        (
+            100svh - var(--bar-h) - var(--over) - var(--under) - var(--between) - 2 *
+              var(--line-gap) - 1.2 * var(--bar-font)
+          ) /
+          3.24
+      )
+    )
+  );
 }
 
 /* Each line rises out of its own mask (the site's text reveal, in CSS so it is

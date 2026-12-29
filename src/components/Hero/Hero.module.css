@@ -7,14 +7,15 @@
      - the --p curve (docs/BEZIER_FLUID_SCALING.md), which is 100px at 1024px
      - on phones the curve is too small (32px), so the headline instead grows
        with the screen up to 100px, as the old mobile rule did
-     - never taller than the frame allows (landscape phones, short windows) */
+     - no taller than the frame allows (landscape phones, short windows), but never
+       under 56px for that: on a shorter screen still, the frame grows instead */
   --hero-extra: 0px;
   --title: min(
     max(calc(32px + (288px - 32px) * var(--p)), min(15vw, 100px)),
-    calc((100svh - var(--bar-h) - var(--edge) - 32px - var(--hero-extra)) / 3.1)
+    max(56px, calc((100svh - var(--bar-h) - var(--edge) - 32px - var(--hero-extra)) / 3.1))
   );
   --lede: calc(20px + (28px - 20px) * var(--p));
-  /* The space over the lede once it goes under the headline (899px and below). Sized
+  /* The space over the lede once it goes under the headline (see below). Sized
      here, so the media query below only switches it on (AGENTS.md §5). */
   --lede-drop: calc(24px + var(--m) * 3);
 
@@ -63,8 +64,10 @@
 
 /* Under 900px even a lede of four short lines does not fit beside the headline
    (the headline is 100px from about 670px up, and takes 566px of the width), so it
-   goes under the headline, as on phones. This covers phones and small tablets. */
-@media (max-width: 899px) {
+   goes under the headline, as on phones. This covers phones and small tablets.
+   Not a phone on its side (480px tall at most, 560px wide at least): there is no height
+   to stack them in, and the headline is small enough there to leave the lede its room. */
+@media (max-width: 899px) and (min-height: 480.02px), (max-width: 559.98px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
     /* Room for the lede under the headline. */

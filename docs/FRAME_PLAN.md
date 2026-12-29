@@ -78,9 +78,17 @@ grey).
   `--section-gap` (it is a section; the `main`'s own bottom padding is replaced).
 - **It must fit on one screen.** A pinned footer taller than the screen could never be
   uncovered from its top, so `Footer.tsx` sets `data-curtain="off"` (the footer then
-  scrolls like any block) when its height is more than `innerHeight`: a phone on its side
+  scrolls like any block) when its words push it past its own `min-height`: a phone on its side
   (700 x 360: footer 405px), or a page zoomed in far. Checked at 915x786 (footer 786),
   375x812 (812) and 700x360 (off).
+- **A phone's bars** (2026-12-29). Chrome hides its bars on the way down and shows them on
+  the way up, so the footer is `100lvh` tall, the screen without bars. At `100svh` it was
+  too short once they hid: a pale strip of the page stayed above it and the shade never
+  cleared. With the bars shown, only empty grey is off the top: the words are centred in
+  the tall screen but kept out of its top `--bars` (`tokens.css`, `100lvh - 100svh`). Not
+  `100dvh`: that changes the page's height every time the bars move. The scrub ends at the
+  page's edge reaching the top of the screen, not at a height measured earlier. Tests:
+  `tests/browser/phone.spec.ts`.
 - **Two quiet things, scrubbed with the scroll** (`CURTAIN`, `lib/motion.ts`; a
   ScrollTrigger on the `main` from its bottom edge at the screen's bottom to where the
   footer's own top would be, so it is exactly as fast as the wheel and has no clock of
@@ -1072,9 +1080,11 @@ small and have no breathing space on top", the options "out of reach of the thum
   1440px and up are as they were (82px). The hero is still exactly one screen (820x1180:
   68px bar + 1112px hero).
 - **The pages are low and at the right** (`.bottom`): flush with the right edge (the same
-  edge "Close" is on), right-aligned, with `max(3 * --edge, 11svh)` under them (about
+  edge "Close" is on), right-aligned, with `max(--edge, 11svh)` under them (about
   90px on an 812px phone): "bottom right but not too bottom right". On a short screen (a
-  phone on its side) the menu scrolls.
+  phone on its side) the links and the spaces shrink so the theme switch is on it too;
+  below 28px links it scrolls. The menu covers the whole screen, but what is on it is laid
+  out in `100svh`, so nothing under the thumb moves when the browser's bars do.
 - **No dot.** The page you are on is the **lighter** link, set with `aria-current`: you
   are already there; the others are what a tap does. A dot after the word read as a stray
   mark. (The desktop bar still has its dot under the current page.) The lighter colour is
@@ -1225,6 +1235,11 @@ narrower one gets three lines (946px: 3 lines, 95px clear; 900px: 3 lines, 52px
 clear; 1024px: 2 lines, 89px clear). Below about 900px even four short lines do not
 fit beside it, so it goes under. If the headline or lede copy changes length,
 re-measure those gaps.
+
+**A phone on its side** (480px tall at most, 560px wide at least; 2026-12-29) keeps the
+lede beside the headline: there is no height to stack them in. The headline is never sized
+under 56px by the screen's height (it reached 0px at 667x331); on a shorter screen still,
+the hero grows past one screen instead.
 
 **Phones centred the hero vertically until 2026-12-29** (now the portrait fills the
 screen under the text, see "The portrait in the hero"; 768px and below, the same switch as the phone

@@ -72,13 +72,15 @@ export function Footer({ compact = false }: FooterProps) {
 
   // The curtain (globals.css "Footer curtain") can only uncover a footer that fits on one
   // screen. A taller one (a short landscape phone, a page zoomed a long way) is left to
-  // scroll like any block.
+  // scroll like any block. It fits as long as its words do not push it past its own
+  // min-height, which does not depend on whether a phone's bars are on screen just now.
   useEffect(() => {
     const footer = footerRef.current;
     if (compact || !footer) return;
 
     const fit = () => {
-      footer.dataset.curtain = footer.offsetHeight <= window.innerHeight + 1 ? '' : 'off';
+      footer.dataset.curtain =
+        footer.offsetHeight <= parseFloat(getComputedStyle(footer).minHeight) + 1 ? '' : 'off';
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -90,8 +92,8 @@ export function Footer({ compact = false }: FooterProps) {
     };
   }, [compact]);
 
-  // As the page's bottom edge climbs from the bottom of the screen to where the footer's
-  // own top would be, the headline and button settle up into place and the shade thins out.
+  // As the page's bottom edge climbs from the bottom of the screen to its top, the headline
+  // and button settle up into place and the shade thins out.
   // Scrubbed with the scroll, so it is exactly as fast as the wheel: nothing of its own.
   useGSAP(
     () => {
@@ -107,7 +109,9 @@ export function Footer({ compact = false }: FooterProps) {
           scrollTrigger: {
             trigger: above,
             start: 'bottom bottom',
-            end: () => `bottom bottom-=${footer.offsetHeight}px`,
+            // Not worked out from the screen's height: with a phone's bars hidden the page
+            // ends sooner than it was measured to, and the shade would never clear.
+            end: 'bottom top+=2',
             scrub: true,
             invalidateOnRefresh: true,
           },
