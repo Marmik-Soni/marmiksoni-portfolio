@@ -2,8 +2,8 @@
  * The About copy, in the owner's own words (2026-12-03). It is one text in three
  * parts:
  *   intro  two sentences: the first is the About page's title, the second opens
- *          its text (on the home page they are one large paragraph,
- *          components/SetParagraph)
+ *          its text (on the home page they are one large paragraph
+ *          that leads into the Process steps)
  *   lead   smaller text beside the portrait
  *   aside  one last line under the lead, in the lighter grey
  */

@@ -7,9 +7,9 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 
 | # | Frame | Rule |
 |---|---|---|
-| 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede's last line is one `--edge` above the screen edge, right-aligned, two lines on a tablet and three on a narrow phone. The two never overlap. |
-| 2 | **About** | An opening paragraph in large type (the set-paragraph style, see "About and the set paragraph"), then a row with smaller text on the left and the portrait on the right. The text's first capitals meet the portrait's top edge. |
-| 3 | **Process** | An intro line, then five steps, text only (no photos). Each row is a small step label, a big title and the description, all starting on the same top line (each is trimmed to its capitals). See "Process" below. |
+| 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede's last line is one `--edge` above the screen edge, right-aligned, two lines on a tablet and three on a narrow phone, and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
+| 2 | **About** | One row: smaller text on the left and the portrait on the right. The text's first capitals meet the portrait's top edge. |
+| 3 | **Process** | The About intro in large type (see "About and the set paragraph"), then five steps, text only (no photos). Each row is a small step label, a big title and the description, all starting on the same top line (each is trimmed to its capitals). See "Process" below. |
 | 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
 
 Between frames the page flows normally.
@@ -171,12 +171,24 @@ over a value, in groups (`Footer.module.css`, `.bottom`):
   Edition" in the reference had no equivalent here, so the first group says
   Copyright.
 
+### The portrait in the hero (owner, 2026-12-29)
+
+- The big "I help brands stand out ..." paragraph moved below the portrait, where it leads
+  into the Process steps. The Process intro it replaced ("I prioritise close
+  collaboration ...") is still in `process.ts` (`processIntro`), not shown: two big
+  paragraphs one after the other read as repetition.
+- Where the headline and lede are stacked (899px and below, not a phone on its side), the
+  hero looked empty, so the portrait fills the rest of the first screen and ends one
+  `--edge` above its bottom. The About section hides its own copy with the same media
+  condition; a hidden lazy image is not downloaded. The text is therefore no longer
+  centred on phones; older notes below about centring describe the version before this.
+
 ### About and the set paragraph
 
 The About copy is the owner's own words (`src/content/about.ts`, as of 2026-12-03),
 in three parts:
 
-1. **Intro**: "I help brands stand out in the digital era. My work sits where
+1. **Intro** (shown above the Process steps since 2026-12-29): "I help brands stand out in the digital era. My work sits where
    creativity meets ..." in the set-paragraph style, the same as the Process intro.
    The style lives in one place, `components/SetParagraph`: from tablet width up
    the first line starts at the third column, every line is justified to both
@@ -203,9 +215,8 @@ in three parts:
 3. **Aside**: "Away from the screen, you'll find me reading ..." under the lead, one blank
    line down (`gap`, 1.45 x the lead size) and in the lighter grey.
 
-Both text blocks are trimmed (`.trim`), so they are spaced with `gap`. Under the
-intro there are two `--block-gap` before the row, as under the Process intro. On
-phones the order is intro, portrait, lead and aside, at the page margins.
+Both text blocks are trimmed (`.trim`), so they are spaced with `gap`. On phones the portrait is in the hero, and the lead and aside follow at the page
+margins.
 
 Phrases can be set in the lighter grey by passing parts instead of a string to
 `SetParagraph` (the Process intro does; the About intro does not).
@@ -1166,7 +1177,7 @@ small and have no breathing space on top", the options "out of reach of the thum
 | 1024px and up | Process: label, title and description in one row |
 | 900px and up | Hero lede beside the headline, level with its last baseline, in two or three lines |
 | 899px and below | Hero lede drops under the headline, right-aligned |
-| 768px and below (hero) | Headline (left) and lede (right) centred vertically on the screen (below) |
+| 768px and below (hero) | The portrait fills the first screen under the lede (also up to 899px, not sideways phones) |
 | 769 to 1023px | Process: the description drops under the title |
 | 768px and below | Everything stacks, photo first. Process: label, title and description one under the other. Navbar links are replaced by a "Menu" button (the phone menu, above). |
 
@@ -1184,7 +1195,8 @@ clear; 1024px: 2 lines, 89px clear). Below about 900px even four short lines do 
 fit beside it, so it goes under. If the headline or lede copy changes length,
 re-measure those gaps.
 
-**Phones centre the hero vertically** (768px and below, the same switch as the phone
+**Phones centred the hero vertically until 2026-12-29** (now the portrait fills the
+screen under the text, see "The portrait in the hero"; 768px and below, the same switch as the phone
 menu; owner, 2026-12-06). The first try centred the text across as well ("get the title
 and the subtext on the centre"); the owner meant the **position**, not the alignment:
 the headline stays **left-aligned** and the lede **right-aligned** (as the rule above has
@@ -1192,7 +1204,7 @@ them), like the reference's name at the left with its right-hand links (marmikso
 a phone: the name at the left, the links right-aligned under it, the small text at the
 left, the group in the middle of the screen). So the pair sits in the middle of the
 **screen**, top to bottom, not of the frame under the bar (that middle is half a bar
-lower and reads as low): the frame has `--edge` over the text and `--edge + --bar-h`
+lower and reads as low): the frame had `--edge` over the text and `--edge + --bar-h`
 under it, and `--hero-extra` counts the bar again so the headline still fits a short
 frame. Nothing is sized there: the headline and lede keep their sizes, and bar plus hero
 are still exactly the screen. Measured: 375x812 (text 287 to 524, middle 406 of 406,

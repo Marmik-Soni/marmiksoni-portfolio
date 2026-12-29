@@ -1,4 +1,4 @@
-/* Process: an intro paragraph (components/SetParagraph), then the steps. Space alone separates the parts
+/* Process: the About intro paragraph (components/SetParagraph), then the steps. Space alone separates the parts
    (--section-gap above, two --block-gap below the intro, --step-gap between rows):
    no lines. The intro is a big block of type, so it needs more room under it than
    the rows have between each other, or the first step feels stuck to it. Sizes
