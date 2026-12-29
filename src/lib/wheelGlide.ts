@@ -35,6 +35,9 @@ type LenisAnimate = {
   stop: () => void;
 };
 
+/** Further than this (px) from where the glide left the page, something else has moved it. */
+const TAKEN_OVER = 2;
+
 /** Close enough to stop: under this far (px) from the target, and under this fast (px/s). */
 const REST_DISTANCE = 0.4;
 const REST_SPEED = 8;
@@ -63,6 +66,8 @@ export function glideWheel(lenis: Lenis, { answer, coast }: Glide): boolean {
 
   let speed = 0;
   let gliding = false;
+  /** Where the last step left the page, as the browser has it. Null while nothing runs. */
+  let left: number | null = null;
 
   a.fromTo = (from, to, options) => {
     // The wheel's animations have `lerp` below 1 and no duration (Lenis sets `lerp` to
@@ -74,10 +79,11 @@ export function glideWheel(lenis: Lenis, { answer, coast }: Glide): boolean {
 
   a.stop = () => {
     speed = 0;
+    left = null;
     stop();
   };
 
-  a.advance = (deltaTime) => {
+  const step = (deltaTime: number) => {
     if (!gliding || !a.isRunning) {
       // A slide with a duration: let it run, and note how fast it goes, so a wheel tick
       // in the middle of it carries on from that speed instead of stopping dead first.
@@ -105,6 +111,21 @@ export function glideWheel(lenis: Lenis, { answer, coast }: Glide): boolean {
     a.onUpdate?.(a.value, arrived);
   };
 
+  a.advance = (deltaTime) => {
+    // The page is no longer where the last step left it: a key, the scrollbar or the browser
+    // moved it. Let that win. Going on would pull the page straight back, and the two would
+    // fight for it (the page stuck and shaking, the owner's recording of 2026-12-29).
+    if (a.isRunning && left !== null && Math.abs(window.scrollY - left) > TAKEN_OVER) {
+      a.stop();
+      // Lenis's own way to start afresh from where the page is. Not public either; `scrollTo`
+      // would write the position and so cancel the browser's own smooth scroll.
+      (lenis as unknown as { reset?: () => void }).reset?.();
+      return;
+    }
+    step(deltaTime);
+    left = a.isRunning ? window.scrollY : null;
+  };
+
   return true;
 }
 
@@ -126,4 +147,15 @@ export function momentum({ gain, full, memory }: { gain: number; full: number; m
     push += Math.abs(data.deltaY);
     return true;
   };
+}
+
+/**
+ * Whether a wheel event is for a text box: the pointer is over one that has more text in the
+ * direction of the wheel. An empty box, or one already at its end, leaves the wheel to the page.
+ */
+export function scrollsInside({ deltaY, event }: { deltaY: number; event: Event }): boolean {
+  const box = event.target;
+  if (!event.type.includes('wheel') || !(box instanceof HTMLTextAreaElement)) return false;
+  const below = box.scrollHeight - box.clientHeight - box.scrollTop;
+  return deltaY < 0 ? box.scrollTop > 1 : below > 1;
 }

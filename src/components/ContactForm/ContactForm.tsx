@@ -317,8 +317,6 @@ export function ContactForm() {
                   {...answer}
                   className={`${styles.input} ${styles.textarea} trim`}
                   rows={1}
-                  // Let long messages scroll inside the box, not the whole page.
-                  data-lenis-prevent=""
                 />
               )}
               <FieldError

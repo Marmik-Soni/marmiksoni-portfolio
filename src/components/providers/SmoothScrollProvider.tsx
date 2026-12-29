@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 import { fontsLoaded } from '@/lib/fonts';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { GLIDE, prefersReducedMotion, SCROLL } from '@/lib/motion';
-import { glideWheel, momentum } from '@/lib/wheelGlide';
+import { glideWheel, momentum, scrollsInside } from '@/lib/wheelGlide';
 
 let activeLenis: Lenis | null = null;
 
@@ -138,13 +138,18 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     // No `duration` or `easing` here on purpose: the wheel is followed by a spring that
     // keeps its speed from one tick to the next (`glideWheel`, see `SCROLL`), and a
     // slide that wants a duration says so itself (`glideTo`, the links below).
-    const lenis = new Lenis({
+    const push = momentum(SCROLL.momentum);
+    const lenis: Lenis = new Lenis({
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 2,
-      virtualScroll: momentum(SCROLL.momentum),
+      // A long message scrolls inside its box, but only when there is more of it that way
+      // and the page is at rest: a wheel turned as the box passes under the pointer goes on
+      // moving the page.
+      virtualScroll: (data) =>
+        lenis.isScrolling !== 'smooth' && scrollsInside(data) ? false : push(data),
     });
     glideWheel(lenis, SCROLL.glide);
     activeLenis = lenis;

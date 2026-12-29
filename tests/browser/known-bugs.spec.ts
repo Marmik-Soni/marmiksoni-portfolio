@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { expect, test, type Page } from '@playwright/test';
 import { contactCopy } from '@/content/contactCopy';
 import { faintText } from './faintText';
@@ -372,5 +374,103 @@ for (const { name, width } of [
       expect(drawn, `${ring.name}: top, right, bottom, left`).toEqual([true, true, true, true]);
     }
     expect(seen.size).toBe(5);
+  });
+}
+
+test.describe('scrolling back up from the end of the page', () => {
+  test.use({ viewport: { width: 1600, height: 900 } });
+
+  /** Scrolls down to the end and returns while the page is still settling there. */
+  async function rollToTheEnd(page: Page) {
+    await page.mouse.move(100, 450);
+    await scrollThrough(page);
+  }
+
+  const place = (page: Page) => page.evaluate(() => window.scrollY);
+
+  test('the page follows the wheel with the pointer over the empty message box', async ({
+    page,
+  }) => {
+    await open(page, '/contact');
+    await rollToTheEnd(page);
+    const box = (await page.locator('textarea').boundingBox())!;
+    await page.mouse.move(box.x + 100, box.y + box.height / 2);
+    const start = await place(page);
+    for (let i = 0; i < 4; i++) {
+      await page.mouse.wheel(0, -120);
+      await after(60);
+    }
+    await after(1500);
+    // At least what the wheel asked for, less a little for where the pointer ends up.
+    expect(start - (await place(page))).toBeGreaterThan(400);
+  });
+
+  test('a key pressed while the page still glides is not lost', async ({ page }) => {
+    await open(page, '/work');
+    await rollToTheEnd(page);
+    const start = await place(page);
+    await page.mouse.wheel(0, -60);
+    await after(100);
+    await page.keyboard.press('PageUp');
+    await after(1500);
+    expect(start - (await place(page))).toBeGreaterThan(400);
+  });
+
+  test('a long message still scrolls inside its box', async ({ page }) => {
+    await open(page, '/contact');
+    const message = page.locator('textarea');
+    await message.fill('A line of the message.\n'.repeat(40));
+    await message.evaluate((box) => {
+      box.scrollIntoView({ block: 'center' });
+      box.scrollTop = 0;
+    });
+    await after(1500);
+    const start = await place(page);
+    const box = (await message.boundingBox())!;
+    await page.mouse.move(box.x + 100, box.y + box.height / 2);
+    await page.mouse.wheel(0, 200);
+    await after(800);
+    expect(await message.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+    expect(Math.abs((await place(page)) - start)).toBeLessThan(3);
+  });
+});
+
+for (const path of ['/', '/work/project-one']) {
+  test(`the page covers the footer from its first moment on a slow connection: ${path}`, async ({
+    page,
+    baseURL,
+  }) => {
+    // The page's HTML arrives in two parts, cut just before the footer.
+    const html = await (await fetch(baseURL + path)).text();
+    const cut = html.indexOf('<footer');
+    expect(cut).toBeGreaterThan(0);
+    const server = createServer((_, response) => {
+      response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      response.write(html.slice(0, cut).replace('<head>', `<head><base href="${baseURL}/">`));
+      setTimeout(() => response.end(html.slice(cut)), 700);
+    });
+    await new Promise<void>((resolve) => server.listen(0, () => resolve()));
+    try {
+      await page.addInitScript(() => {
+        const seen: number[] = [];
+        Object.assign(window, { seen });
+        const look = () => {
+          const main = document.querySelector('main');
+          if (main && document.querySelector('footer')) {
+            const parts = getComputedStyle(main).backgroundColor.match(/[\d.]+/g)!;
+            seen.push(parts.length > 3 ? Number(parts[3]) : 1);
+          }
+          requestAnimationFrame(look);
+        };
+        look();
+      });
+      await page.goto(`http://localhost:${(server.address() as AddressInfo).port}/`);
+      await after(1200);
+      const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+      expect(seen.length).toBeGreaterThan(2);
+      expect(Math.min(...seen)).toBeGreaterThan(0.98);
+    } finally {
+      server.close();
+    }
   });
 }

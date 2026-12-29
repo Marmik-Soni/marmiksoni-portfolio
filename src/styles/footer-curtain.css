@@ -9,6 +9,16 @@
    top, so the Footer sets `data-curtain="off"` (it then scrolls like any block) when
    it does not. Both rules need `:has`; without it the footer is the same slab, in
    the flow. */
+
+/* On its own, not under the `:has` below: that starts to match only once the footer has
+   arrived, and on a slow connection the page would be see-through until then, and fade in
+   over the dark slab. */
+main {
+  background: var(--canvas);
+  /* The page's own colour changes with the theme, so this one must too. */
+  transition: background-color 0.4s ease;
+}
+
 @supports selector(:has(*)) {
   main:has(+ [data-curtain]) {
     position: relative;
@@ -17,9 +27,6 @@
     padding-inline: var(--px);
     /* The space above a section (docs/FRAME_PLAN.md, "Sections"); the slab is one. */
     padding-bottom: var(--section-gap);
-    background: var(--canvas);
-    /* The page's own colour changes with the theme, so this one must too. */
-    transition: background-color 0.4s ease;
   }
 
   [data-curtain]:not([data-curtain='off']) {
