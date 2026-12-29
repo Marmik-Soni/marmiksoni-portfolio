@@ -11,6 +11,10 @@
  * Images: wide ones work best (the home page crops them to whatever room the
  * screen leaves, often about 3:1), with the subject near the middle.
  *
+ * The case studies of projects one and two show screens of two made-up websites
+ * (public/images/placeholders), so the layout can be judged with something website-like
+ * in it.
+ *
  * Projects one and two show a flat pastel panel instead of their image
  * (`preview`), with a made-up brand name faint in the middle. Give any project a
  * `preview: { tone, brand }` to do the same, or remove it to show the photo again.
@@ -21,6 +25,18 @@ import placeholderTwo from '../../public/images/service-package.jpg';
 import placeholderThree from '../../public/images/service-design.jpg';
 import placeholderFour from '../../public/images/service-dev.jpg';
 import placeholderFive from '../../public/images/service-strategy.jpg';
+import fernhavenHome from '../../public/images/placeholders/fernhaven-desktop-1.webp';
+import fernhavenShop from '../../public/images/placeholders/fernhaven-desktop-2.webp';
+import fernhavenWide from '../../public/images/placeholders/fernhaven-wide.webp';
+import fernhavenPhoneHome from '../../public/images/placeholders/fernhaven-phone-1.webp';
+import fernhavenPhoneShop from '../../public/images/placeholders/fernhaven-phone-2.webp';
+import fernhavenPhoneMenu from '../../public/images/placeholders/fernhaven-phone-3.webp';
+import quillstoneHome from '../../public/images/placeholders/quillstone-desktop-1.webp';
+import quillstoneShop from '../../public/images/placeholders/quillstone-desktop-2.webp';
+import quillstoneWide from '../../public/images/placeholders/quillstone-wide.webp';
+import quillstonePhoneHome from '../../public/images/placeholders/quillstone-phone-1.webp';
+import quillstonePhoneShop from '../../public/images/placeholders/quillstone-phone-2.webp';
+import quillstonePhoneMenu from '../../public/images/placeholders/quillstone-phone-3.webp';
 
 export interface ProjectImage {
   src: StaticImageData;
@@ -28,18 +44,27 @@ export interface ProjectImage {
 }
 
 /**
- * One picture in the case study, shown on its own full-width band.
- * "framed" sets the picture in the middle of the band (a screenshot or device
- * mockup); "full" fills the band edge to edge (a photo or a wide layout).
+ * One way of showing the website in a case study, on a full-width band of the
+ * project's colour:
+ * - "laptop": a desktop screenshot inside a drawn laptop (16:10, 1600px wide or more)
+ * - "screen": a desktop screenshot on its own (16:10, 1600px wide or more)
+ * - "full": a picture that fills the band edge to edge (16:10, 2000px wide or more)
+ * - "phones": three phone screenshots side by side (390 by 844, at twice the size)
  */
-export interface Scene extends ProjectImage {
-  fit?: 'framed' | 'full';
-  /**
-   * The band's colour, any CSS colour. Pick one from the project's own palette.
-   * Left out, the band is a soft tint of the page colour that follows light and
-   * dark mode.
-   */
-  tone?: string;
+export type Scene =
+  | ({ show: 'laptop' | 'screen' | 'full' } & ProjectImage)
+  | { show: 'phones'; screens: [ProjectImage, ProjectImage, ProjectImage] };
+
+/** One part of the case study: a short title beside its text, then its pictures. */
+export interface Chapter {
+  /** The small grey word above the title: "The problem". */
+  label: string;
+  /** One plain sentence that says the point, so skimming the titles tells the story. */
+  title: string;
+  /** The paragraphs. One to three, 40 to 80 words each, read best. */
+  body: string[];
+  /** The website, shown under the text. Leave out for a chapter of text only. */
+  scenes?: Scene[];
 }
 
 export interface Project {
@@ -57,7 +82,10 @@ export interface Project {
    * says "Placeholder": put the real city or country there.
    */
   location: string;
-  /** A short description (two or three lines), beside the title on the home page. */
+  /**
+   * A short description (two or three lines): beside the title on the home page, and
+   * large at the start of the case study.
+   */
   tagline: string;
   stack: string[];
   /** The live site, if there is one. */
@@ -74,10 +102,14 @@ export interface Project {
    * is shown.
    */
   preview?: { tone: string; brand: string };
-  /** The case study text, in order. */
-  story: { heading: string; body: string }[];
-  /** The pictures after the intro, one band each, top to bottom. */
-  scenes: Scene[];
+  /**
+   * The colour behind the website's screens in the case study, any CSS colour from the
+   * project's own palette. Left out, it is a soft tint of the page that follows light
+   * and dark mode.
+   */
+  tone?: string;
+  /** The case study, top to bottom. */
+  chapters: Chapter[];
 }
 
 export const projects: Project[] = [
@@ -94,24 +126,57 @@ export const projects: Project[] = [
     liveUrl: 'https://example.com',
     image: { src: placeholderOne, alt: 'Placeholder image for Project One' },
     preview: { tone: '#d7e6dd', brand: 'Fernhaven' },
-    story: [
+    tone: '#b9cfc2',
+    chapters: [
       {
-        heading: 'The problem',
-        body: 'Placeholder. Say what the client needed and what was not working before: a slow site, an unclear message, a design that no longer fit the business.',
+        label: 'The problem',
+        title: 'What was not working before, in one sentence',
+        body: [
+          'Placeholder. Say who the client is and what they came with: a slow site, an unclear message, a design that no longer fit the business. Keep it to what a visitor or the client could feel, and leave out the technical detail.',
+          'Then say what had to be true at the end for the work to count as done. One or two clear goals are enough, and they set up the result at the bottom of the page.',
+        ],
+        scenes: [{ show: 'full', src: fernhavenWide, alt: 'Placeholder: Fernhaven artwork' }],
       },
       {
-        heading: 'What I did',
-        body: 'Placeholder. Explain the approach in plain words: what was designed, what was built, and the choices that mattered most.',
+        label: 'The design',
+        title: 'The idea that shaped every page',
+        body: [
+          'Placeholder. Explain the main design decision in plain words and why it fits this client. The screens below show it, so the text only has to point at what to notice: the type, the colour, the order things come in.',
+          'Name one thing that was tried and dropped, if there was one. It shows the thinking better than a list of features does.',
+        ],
+        scenes: [
+          {
+            show: 'laptop',
+            src: fernhavenHome,
+            alt: 'Placeholder: Fernhaven home page on a laptop',
+          },
+          { show: 'screen', src: fernhavenShop, alt: 'Placeholder: Fernhaven shop page' },
+        ],
       },
       {
-        heading: 'The result',
-        body: 'Placeholder. Say what changed once it launched, such as speed, enquiries or feedback. Use real numbers only.',
+        label: 'The build',
+        title: 'How it works on a phone, where most people see it',
+        body: [
+          'Placeholder. Say how it was built and what that gives the client: fast pages, text they can change themselves, motion that stays smooth on an older phone. Mention a tool only when it explains a choice.',
+        ],
+        scenes: [
+          {
+            show: 'phones',
+            screens: [
+              { src: fernhavenPhoneHome, alt: 'Placeholder: Fernhaven home page on a phone' },
+              { src: fernhavenPhoneShop, alt: 'Placeholder: Fernhaven shop page on a phone' },
+              { src: fernhavenPhoneMenu, alt: 'Placeholder: Fernhaven menu on a phone' },
+            ],
+          },
+        ],
       },
-    ],
-    scenes: [
-      { src: placeholderThree, alt: 'Placeholder picture 1 for Project One', tone: '#c0cac9' },
-      { src: placeholderFour, alt: 'Placeholder picture 2 for Project One', fit: 'full' },
-      { src: placeholderFive, alt: 'Placeholder picture 3 for Project One' },
+      {
+        label: 'The result',
+        title: 'What changed once it was live',
+        body: [
+          'Placeholder. Say what happened after launch, such as speed, enquiries or what the client said. Use real numbers only, and go back to the goals from the start.',
+        ],
+      },
     ],
   },
   {
@@ -126,23 +191,57 @@ export const projects: Project[] = [
     stack: ['Figma'],
     image: { src: placeholderTwo, alt: 'Placeholder image for Project Two' },
     preview: { tone: '#f0ddd0', brand: 'Quillstone' },
-    story: [
+    tone: '#e3c9b9',
+    chapters: [
       {
-        heading: 'The problem',
-        body: 'Placeholder. Say what the client needed and what was not working before.',
+        label: 'The problem',
+        title: 'What was not working before, in one sentence',
+        body: [
+          'Placeholder. Say who the client is and what they came with: a slow site, an unclear message, a design that no longer fit the business. Keep it to what a visitor or the client could feel, and leave out the technical detail.',
+          'Then say what had to be true at the end for the work to count as done. One or two clear goals are enough, and they set up the result at the bottom of the page.',
+        ],
+        scenes: [{ show: 'full', src: quillstoneWide, alt: 'Placeholder: Quillstone artwork' }],
       },
       {
-        heading: 'What I did',
-        body: 'Placeholder. Explain the approach in plain words.',
+        label: 'The design',
+        title: 'The idea that shaped every page',
+        body: [
+          'Placeholder. Explain the main design decision in plain words and why it fits this client. The screens below show it, so the text only has to point at what to notice: the type, the colour, the order things come in.',
+          'Name one thing that was tried and dropped, if there was one. It shows the thinking better than a list of features does.',
+        ],
+        scenes: [
+          {
+            show: 'laptop',
+            src: quillstoneHome,
+            alt: 'Placeholder: Quillstone home page on a laptop',
+          },
+          { show: 'screen', src: quillstoneShop, alt: 'Placeholder: Quillstone shop page' },
+        ],
       },
       {
-        heading: 'The result',
-        body: 'Placeholder. Say what changed once it launched. Use real numbers only.',
+        label: 'The build',
+        title: 'How it works on a phone, where most people see it',
+        body: [
+          'Placeholder. Say how it was built and what that gives the client: fast pages, text they can change themselves, motion that stays smooth on an older phone. Mention a tool only when it explains a choice.',
+        ],
+        scenes: [
+          {
+            show: 'phones',
+            screens: [
+              { src: quillstonePhoneHome, alt: 'Placeholder: Quillstone home page on a phone' },
+              { src: quillstonePhoneShop, alt: 'Placeholder: Quillstone shop page on a phone' },
+              { src: quillstonePhoneMenu, alt: 'Placeholder: Quillstone menu on a phone' },
+            ],
+          },
+        ],
       },
-    ],
-    scenes: [
-      { src: placeholderFive, alt: 'Placeholder picture 1 for Project Two' },
-      { src: placeholderThree, alt: 'Placeholder picture 2 for Project Two', fit: 'full' },
+      {
+        label: 'The result',
+        title: 'What changed once it was live',
+        body: [
+          'Placeholder. Say what happened after launch, such as speed, enquiries or what the client said. Use real numbers only, and go back to the goals from the start.',
+        ],
+      },
     ],
   },
   // Projects three to nine exist only so the Work page's grid and its "Show
@@ -168,12 +267,19 @@ export const projects: Project[] = [
       tagline: 'A placeholder description of this project, in two or three short lines.',
       stack: ['Placeholder'],
       image: { src: image, alt: `Placeholder image for ${title}` },
-      story: [
-        { heading: 'The problem', body: 'Placeholder. Say what the client needed.' },
-        { heading: 'What I did', body: 'Placeholder. Explain the approach in plain words.' },
-        { heading: 'The result', body: 'Placeholder. Say what changed. Use real numbers only.' },
+      chapters: [
+        {
+          label: 'The problem',
+          title: 'What was not working before, in one sentence',
+          body: ['Placeholder. Say what the client needed and what was in the way.'],
+          scenes: [{ show: 'laptop', src: image, alt: `Placeholder picture for ${title}` }],
+        },
+        {
+          label: 'The result',
+          title: 'What changed once it was live',
+          body: ['Placeholder. Say what changed. Use real numbers only.'],
+        },
       ],
-      scenes: [{ src: image, alt: `Placeholder picture for ${title}` }],
     };
   }),
 ];

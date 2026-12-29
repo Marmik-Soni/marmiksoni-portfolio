@@ -1,11 +1,14 @@
 /* A case study, laid out in the order of Dennis Snellenberg's (format only): a
    big title, the facts in three columns with the "Live site" button at the end of
-   that row, one wide picture, then a stack of full-width bands each holding a
-   picture, then the next project. Sections are told apart by space and by the
+   that row, one wide picture, a large one-breath overview, then chapters (a short
+   title beside its text, then the website on full-width bands), then the next
+   project. Sections are told apart by space and by the
    bands' own colour: no lines. Sizes come from the --p curve. */
 .main {
   --gap-y: calc(40px + (112px - 40px) * var(--p));
-  /* The title, the facts and the story share one left edge, the titles' (--e), and
+  /* Around the overview and the chapters. */
+  --chapter-gap: calc(72px + (208px - 72px) * var(--p));
+  /* The title, the facts and the text share one left edge, the titles' (--e), and
      keep the same room at the right. The picture is wider, evenly on both sides (--c,
      the cards' edge), as on the reference (the owner, 2026-12-29). Both are the page's
      own padding on a phone. */
@@ -43,7 +46,7 @@
 }
 
 /* The facts and the "Live site" button share one row, set in from both sides by
-   --inset. The facts take its three columns (the story below has the same three,
+   --inset. The facts take its three columns (the text below has the same three,
    so their left edges line up) and the button sits in the last one, at its right
    end, centred on the facts' height: the same space at its right as the first fact
    has at its left. */
@@ -95,66 +98,169 @@
   aspect-ratio: 5 / 3;
 }
 
-/* ── Story ─────────────────────────────────────────────────── */
-/* Three short columns under the picture, set in like the facts above. */
-.story {
+/* ── Text ──────────────────────────────────────────────────── */
+/* The facts' three columns again: the label and the title stand in the first (on the
+   title's edge), the text takes the other two (from "Built with"'s edge). The title
+   and the text start on one line, the label sits above. After Fluid Glass's project
+   pages (the owner's pick for the text, 2026-12-29), without their lines. */
+.chapterText {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: var(--gap);
+  row-gap: calc(20px + (36px - 20px) * var(--p));
   padding-inline: var(--inset);
-}
-
-.block {
-  display: flex;
-  flex-direction: column;
-  gap: calc(14px + (24px - 14px) * var(--p));
 }
 
 .label {
   --L: 1.4;
+  grid-column: 1;
   color: var(--soft);
   font-size: calc(15px + (19px - 15px) * var(--p));
   font-weight: 400;
 }
 
-.text {
-  --L: 1.4;
-  font-size: calc(15px + (19px - 15px) * var(--p));
+.summary,
+.chapterTitle {
+  --L: 1.12;
+  font-weight: var(--wght);
+  letter-spacing: -0.035em;
+}
+
+.summary {
+  grid-column: 2 / -1;
+  font-size: calc(26px + (56px - 26px) * var(--p));
   text-wrap: pretty;
 }
 
-/* ── Picture bands ─────────────────────────────────────────── */
-/* Each band runs the full width of the screen (the page's side padding is
-   cancelled), and bands touch each other. */
-.scenes {
+.chapterTitle {
+  grid-column: 1;
+  font-size: calc(24px + (44px - 24px) * var(--p));
+  text-wrap: balance;
+}
+
+.body {
+  --L: 1.55;
+  grid-column: 2 / -1;
   display: flex;
   flex-direction: column;
+  gap: calc(22px + (34px - 22px) * var(--p));
+  max-width: 36em;
+  font-size: calc(16px + (21px - 16px) * var(--p));
+  text-wrap: pretty;
+}
+
+/* ── Chapters ──────────────────────────────────────────────── */
+/* The same calm space between a text and the band under it, a band and the text
+   after it, and two texts. */
+.chapters,
+.chapter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--chapter-gap);
+}
+
+/* The overview, and the chapters after it: --gap-y is already above them. */
+.overview,
+.chapters {
+  margin-top: calc(var(--chapter-gap) - var(--gap-y));
+}
+
+/* ── The website ───────────────────────────────────────────── */
+/* After Dennis Snellenberg's case studies (the owner's pick for the display of the
+   website): full-width bands (the page's side padding is cancelled) in the project's
+   own colour, or a soft tint of the page that follows light and dark mode. A chapter's
+   bands touch, so they read as one backdrop. */
+.scenes {
+  --band: calc(56px + (184px - 56px) * var(--p));
   margin-inline: calc(var(--px) * -1);
+  background-color: var(--tone, color-mix(in srgb, var(--ink) 6%, var(--canvas)));
 }
 
 .scene {
   display: flex;
   justify-content: center;
-  /* The project's own colour, or a soft tint of the page that follows light and
-     dark mode. */
-  background-color: var(--tone, color-mix(in srgb, var(--ink) 6%, var(--canvas)));
+  padding: var(--band) var(--px) 0;
 }
 
-/* The picture sits in the middle of the band, with room above and below. */
-.sceneFramed {
-  padding: calc(56px + (160px - 56px) * var(--p)) var(--px);
+/* Room under the last screen, and above a picture that fills its band. */
+.scene:last-child,
+.scene:has(+ .sceneFull) {
+  padding-bottom: var(--band);
 }
 
-.sceneFramed .sceneImage {
-  width: min(100%, 68%);
-  aspect-ratio: 16 / 10;
+.scenes .sceneFull {
+  padding: 0;
 }
 
 /* The picture is the band: edge to edge, square corners. */
-.sceneFull .sceneImage {
+.sceneFull .full {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   border-radius: 0;
+}
+
+.screen {
+  width: 68%;
+  aspect-ratio: 16 / 10;
+}
+
+/* A laptop drawn from two shapes: a dark lid round the screen and a thin base, wider
+   than the lid. Everything is a share of its width (container units), so it keeps its
+   proportions at any size. */
+.scene .laptop {
+  container-type: inline-size;
+  width: 76%;
+  border-radius: 0;
+  background: none;
+}
+
+.lid {
+  width: 82%;
+  margin-inline: auto;
+  padding: 1cqw 1cqw 1.6cqw;
+  border-radius: 2cqw 2cqw 0 0;
+  background: #101011;
+}
+
+.display {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 1cqw 1cqw 0 0;
+}
+
+.base {
+  position: relative;
+  height: 1.9cqw;
+  border-radius: 0.3cqw 0.3cqw 1.6cqw 1.6cqw;
+  background: linear-gradient(#c9cbce, #a5a8ac 45%, #77797d);
+}
+
+/* The notch the lid is opened by. */
+.base::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 13cqw;
+  height: 0.8cqw;
+  border-radius: 0 0 0.8cqw 0.8cqw;
+  background: #8b8e92;
+  translate: -50%;
+}
+
+/* Three phone screens, side by side at every width. */
+.phones {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8%;
+  width: 68%;
+}
+
+.phones .phone {
+  aspect-ratio: 390 / 844;
+  border-radius: 1.8cqw;
 }
 
 /* ── Next project ──────────────────────────────────────────── */
@@ -225,10 +331,24 @@
 @media (max-width: 768px) {
   /* The facts and the story stack, one column, and the button goes under the
      facts, on their left edge, one fact-gap below the last. */
-  .facts,
-  .story {
+  .facts {
     grid-template-columns: 1fr;
     row-gap: calc(24px + (40px - 24px) * var(--p));
+  }
+
+  /* A chapter reads down: label, title, text. */
+  .chapterText {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary,
+  .body {
+    grid-column: 1;
+  }
+
+  /* A little more room under the title than over it, so it belongs to its label. */
+  .body {
+    padding-top: calc(4px + (16px - 4px) * var(--p));
   }
 
   .factsRow {
@@ -246,12 +366,10 @@
     aspect-ratio: 4 / 3;
   }
 
-  .sceneFramed .sceneImage {
+  /* The screens use the page's whole width. */
+  .screen,
+  .phones,
+  .scene .laptop {
     width: 100%;
-    aspect-ratio: 4 / 3;
-  }
-
-  .sceneFull .sceneImage {
-    aspect-ratio: 4 / 3;
   }
 }

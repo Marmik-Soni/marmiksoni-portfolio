@@ -369,18 +369,20 @@ with the subject near the middle.
   The panel is `aria-hidden` (the project's real title is in the heading or caption
   beside it; the brand name is decoration).
   Hover: "See more" still works; the photo's push-in has nothing
-  to push on a flat panel. The case study's picture bands (`scenes`) are still
-  photos.
+  to push on a flat panel. The case study's bands (`scenes`) show
+  screens of the made-up websites instead.
 
-The case study page (`/work/[slug]`) follows the order of Dennis Snellenberg's
-case studies (format only; the wording and look are ours):
+The case study page (`/work/[slug]`), after two references the owner picked (2026-12-29;
+the approach only: type, colours, words and pictures are ours): Fluid Glass's project pages
+for how the text is laid out, Dennis Snellenberg's case studies for how the website itself
+is shown.
 
 1. A big title (`--work-title`), then the facts in three columns: Role, Built
-   with, Year. A soft label above each value, no lines. The facts and the story
+   with, Year. A soft label above each value, no lines. The facts and the text
    stand on the title's own edge (`--e`; `--inset` in case.module.css), with the same room
    at the right (the owner, 2026-12-29: title, facts and picture had three unrelated edges).
    **The "Live site" button (`LiveButton`) is at the right end of that row**, in
-   the third column: its right edge is the story's third column's right edge (so
+   the third column: its right edge is the text columns' right edge (so
    the space at its right equals the first fact's at its left: 217px each side at
    1440px) and its centre is the facts' vertical centre (measured: equal). It is
    the site's small chip (`components/Chip`, shared with the home page's Work
@@ -395,15 +397,20 @@ case studies (format only; the wording and look are ours):
 2. One wide picture (5:3; 4:3 on phones), an even step wider than the text on both sides
    (`--c`, 110px from the screen's edges at 1440px, as on the reference), with nothing on
    its edge.
-3. The story, as three short columns set in like the facts (stacked on phones).
-4. The picture bands (`scenes` in projects.ts): one full-width band per picture,
-   edge to edge of the screen (the page's side padding is cancelled), touching
-   each other. A band is either `framed` (the picture sits in the middle at 68%
-   of the page width, with room above and below; about 790px tall at 1440px
-   wide) or `full` (the picture is the band). A band's colour is the project's
-   own `tone`; left out, it is a soft tint of the page colour that follows light
-   and dark mode. The bands are the one place a colour block is used: they are
-   the project's backdrop, not a divider.
+3. The overview: the project's `tagline`, large, starting at the facts' second column, with
+   a soft "Overview" at the title's edge.
+4. The chapters (`chapters` in projects.ts). Each is a soft label, a short title in the first
+   column and the text in the other two (at most 36em wide), on the facts' own three
+   columns; the title's and the text's first lines share one top. No lines between them
+   (Fluid Glass has them): one space, `--chapter-gap`, sits above and below every text. On
+   phones a chapter reads down: label, title, text.
+   Under its text a chapter can show the website (`scenes`), on full-width bands of the
+   project's own `tone` (left out, a soft tint of the page that follows light and dark
+   mode). `show` picks how: `laptop` (a drawn laptop, 76% of the page's width), `screen` (a
+   plain desktop screenshot, 68%), `full` (edge to edge, 16:10) or `phones` (three phone
+   screenshots side by side at every width). On phones the first two take the page's width.
+   Bands in one chapter touch and read as one backdrop. The laptop is two CSS shapes sized
+   in container units, not a picture, so there is no device image to keep.
 5. A small, centred "Next project" teaser and the contact frame. The teaser is
    a label, the next project's title, a modest picture
    (about 360px wide at 1280px, never wider than the page) and an "All work"
@@ -413,7 +420,9 @@ case studies (format only; the wording and look are ours):
    next project wraps around to the first. Only space (one `--section-gap`)
    separates the teaser from the bands above: no line.
 
-The project data is placeholder text until the real projects go in.
+The project data is placeholder text until the real projects go in: each placeholder says what
+to write there. The screens of the first two are made-up websites
+(`public/images/placeholders`); delete that folder once real screenshots replace them.
 
 ## Pages
 

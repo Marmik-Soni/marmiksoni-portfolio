@@ -11,7 +11,7 @@ import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import { PillLink } from '@/components/PillButton/PillLink';
 import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal } from '@/components/Reveal/Reveal';
-import { getNextProject, getProject, projects } from '@/content/projects';
+import { getNextProject, getProject, projects, type Scene } from '@/content/projects';
 import styles from './case.module.css';
 
 type Params = { slug: string };
@@ -27,6 +27,58 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: `${project.title} — Marmik Soni`,
     description: `${project.tagline} ${project.role}, ${project.year}.`,
   };
+}
+
+/** The website on one band: in a laptop, on its own, edge to edge, or on three phones. */
+function SceneBand({ scene }: { scene: Scene }) {
+  if (scene.show === 'phones') {
+    return (
+      <div className={styles.scene}>
+        <div className={styles.phones}>
+          {scene.screens.map((screen) => (
+            <Picture key={screen.alt} className={styles.phone}>
+              <Image
+                src={screen.src}
+                alt={screen.alt}
+                fill
+                placeholder="blur"
+                sizes="(max-width: 768px) 30vw, 20vw"
+              />
+            </Picture>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const image = (
+    <Image
+      src={scene.src}
+      alt={scene.alt}
+      fill
+      placeholder="blur"
+      sizes={scene.show === 'full' ? '100vw' : '(max-width: 768px) 100vw, 70vw'}
+    />
+  );
+
+  if (scene.show === 'laptop') {
+    return (
+      <div className={styles.scene}>
+        <Picture className={styles.laptop}>
+          <div className={styles.lid}>
+            <div className={styles.display}>{image}</div>
+          </div>
+          <div className={styles.base} />
+        </Picture>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`${styles.scene} ${scene.show === 'full' ? styles.sceneFull : ''}`}>
+      <Picture className={scene.show === 'full' ? styles.full : styles.screen}>{image}</Picture>
+    </div>
+  );
 }
 
 export default async function CaseStudyPage({ params }: { params: Promise<Params> }) {
@@ -79,42 +131,52 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
           <ProjectPreview project={project} sizes="(max-width: 560px) 100vw, 90vw" priority />
         </Picture>
 
-        <section className={styles.story} aria-label="Case study">
-          {project.story.map((part) => (
-            <Reveal key={part.heading} className={styles.block}>
-              <h2 className={`${styles.label} trim sans`} data-reveal="">
-                {part.heading}
-              </h2>
-              <p className={`${styles.text} trim sans`} data-reveal="">
-                {part.body}
-              </p>
-            </Reveal>
-          ))}
-        </section>
+        {/* The project in one breath, large. */}
+        <Reveal className={`${styles.chapterText} ${styles.overview}`}>
+          <p className={`${styles.label} trim sans`} data-reveal="">
+            Overview
+          </p>
+          <p className={`${styles.summary} trim`} data-reveal="">
+            {project.tagline}
+          </p>
+        </Reveal>
 
-        {/* One full-width band per picture. The band is the project's colour;
-            the picture rises into it as it scrolls into view. */}
-        {project.scenes.length > 0 && (
-          <div className={styles.scenes}>
-            {project.scenes.map((scene) => (
-              <div
-                key={scene.alt}
-                className={`${styles.scene} ${scene.fit === 'full' ? styles.sceneFull : styles.sceneFramed}`}
-                style={scene.tone ? ({ '--tone': scene.tone } as CSSProperties) : undefined}
-              >
-                <Picture className={styles.sceneImage}>
-                  <Image
-                    src={scene.src}
-                    alt={scene.alt}
-                    fill
-                    placeholder="blur"
-                    sizes={scene.fit === 'full' ? '100vw' : '(max-width: 768px) 100vw, 64vw'}
-                  />
-                </Picture>
-              </div>
-            ))}
-          </div>
-        )}
+        {/* The chapters: a short title beside its text, then the website itself on
+            full-width bands of the project's colour. */}
+        <div
+          className={styles.chapters}
+          style={project.tone ? ({ '--tone': project.tone } as CSSProperties) : undefined}
+        >
+          {project.chapters.map((chapter) => (
+            <section key={chapter.label} className={styles.chapter}>
+              <Reveal className={styles.chapterText}>
+                <p className={`${styles.label} trim sans`} data-reveal="">
+                  {chapter.label}
+                </p>
+                <h2 className={`${styles.chapterTitle} trim`} data-reveal="">
+                  {chapter.title}
+                </h2>
+                <div className={styles.body}>
+                  {chapter.body.map((paragraph) => (
+                    <p key={paragraph} className="trim sans" data-reveal="">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </Reveal>
+              {chapter.scenes && (
+                <div className={styles.scenes}>
+                  {chapter.scenes.map((scene) => (
+                    <SceneBand
+                      key={scene.show === 'phones' ? scene.screens[0].alt : scene.alt}
+                      scene={scene}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
 
         {next && (
           <section className={styles.next} aria-label="Next project">
