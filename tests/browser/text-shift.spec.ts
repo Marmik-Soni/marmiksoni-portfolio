@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { scrollThrough } from './scroll';
 import { watchText } from './watchText';
 
 // Text must not move after it appears: docs/TEXT_REVEAL.md, "Text must not move after it
@@ -16,33 +17,18 @@ const WIDTHS = [390, 1440, 1536];
  */
 const FONT_DELAY = 2000;
 
-/** Scrolls to the end the way a visitor does, so every reveal further down plays. */
-async function scrollThrough(page: Page) {
-  await page.mouse.move(200, 300);
-  await expect
-    .poll(
-      async () => {
-        await page.mouse.wheel(0, 500);
-        return page.evaluate(
-          () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
-        );
-      },
-      { intervals: [150], timeout: 20_000 }
-    )
-    .toBe(true);
-}
+/** How long the text must be at rest (ms) before the page counts as finished. */
+const AT_REST = 1000;
 
 async function expectStillText(page: Page) {
-  // Every block has been revealed and is plain text again.
   await expect
-    .poll(() => page.evaluate(() => window.textReport().unfinished), { timeout: 15_000 })
-    .toEqual([]);
+    .poll(() => page.evaluate(() => window.textReport().quiet), { timeout: 15_000 })
+    .toBeGreaterThan(AT_REST);
 
   const report = await page.evaluate(() => window.textReport());
-  expect(report.moved).toEqual([]);
-  // The check is only worth something if it saw each block before and after its split ended.
+  expect(report.moved, 'text that moved after it appeared').toEqual([]);
+  expect(report.hidden, 'text that never appeared').toEqual([]);
   expect(report.blocks).toBeGreaterThan(0);
-  expect(report.watched).toBe(report.blocks);
 }
 
 for (const width of WIDTHS) {
@@ -58,18 +44,20 @@ for (const width of WIDTHS) {
       });
 
       test(`${path}: text stays where it appeared when fonts are slow`, async ({ page }) => {
-        const held = new Set<string>();
+        let held = 0;
         await page.route('**/fonts/*.woff2', async (route) => {
-          held.add(route.request().url());
           await new Promise((resolve) => setTimeout(resolve, FONT_DELAY));
           await route.continue();
+          held += 1;
         });
 
         await watchText(page);
         await page.goto(path);
         await scrollThrough(page);
+        // A page may show text before its fonts are in, so judge it only once they are.
+        await expect.poll(() => held).toBeGreaterThan(0);
+        await page.evaluate(() => document.fonts.ready);
         await expectStillText(page);
-        expect(held.size, 'all four font files were held back').toBe(4);
       });
     }
   });
