@@ -1,14 +1,14 @@
 import type { Page } from '@playwright/test';
 
 export interface TextReport {
-  /** Blocks of revealed text the page lays out at this width. */
+  /** Blocks of text the page lays out at this width. */
   blocks: number;
-  /** Blocks that were seen both while split into lines and as plain text again. */
-  watched: number;
-  /** Blocks still hidden or still moving. */
-  unfinished: string[];
+  /** Blocks that never showed. */
+  hidden: string[];
   /** One line per block that moved after it appeared. Empty is what we want. */
   moved: string[];
+  /** Milliseconds since any text last appeared, moved or faded. */
+  quiet: number;
 }
 
 declare global {
@@ -19,14 +19,21 @@ declare global {
 
 /**
  * Runs in the page, before the page's own scripts. Once per frame it notes where every word
- * of every revealed block (`data-reveal`) is laid out, and compares that with where the word
- * was in the first frame the block was shown.
+ * of the page's text is laid out, and compares that with where the word was in the first
+ * frame its block was shown.
  *
- * Positions are measured with the reveal's own motion taken out (the transforms on the lines
- * and what is around them), so the drift is not a move. What is left is layout: a line that
+ * Positions are measured with any animation's own motion taken out (the transforms on the
+ * text and what is around it), so a drift is not a move. What is left is layout: a line that
  * breaks elsewhere, a font that arrives late, a block above that changes height.
+ *
+ * It knows nothing of how a reveal is made (GSAP, CSS, or none at all), on purpose: a page
+ * that reveals its text in a better way must pass without a change here.
  */
 function watch() {
+  // Not the contact form's own notes: they are not revealed, so they show before the fonts
+  // are in and shift by 2 or 3px when they come (as the navbar's words do).
+  const TEXT = 'main :is(h1, h2, h3, h4, p, dt, dd):not(form *), footer h2, [data-reveal]';
+
   /** Pixels. Less than this is rounding. */
   const TOLERANCE = 1;
 
@@ -39,14 +46,19 @@ function watch() {
   }
   interface Seen {
     first: Word[];
-    split: boolean;
-    plain: boolean;
+    /** Where it is drawn, motion included, to tell when it has come to rest. */
+    drawn: string;
     moved?: string;
   }
   const seen = new Map<Element, Seen>();
+  let lastChange = 0;
 
-  /** Laid out at all: some blocks are `display: none` at some widths. */
-  const inLayout = (block: Element) => block.checkVisibility();
+  /** Text laid out at this width (some blocks are `display: none`), and not only for screen readers. */
+  const textBlocks = () =>
+    [...document.querySelectorAll(TEXT)].filter(
+      (block) =>
+        block.checkVisibility() && !block.closest('.sr-only') && (block.textContent ?? '').trim()
+    );
 
   const nameOf = (block: Element) => `"${(block.textContent ?? '').trim().slice(0, 40)}"`;
 
@@ -64,7 +76,7 @@ function watch() {
     return { x, y };
   };
 
-  const wordsOf = (block: Element): Word[] => {
+  const wordsOf = (block: Element) => {
     // The footer is pinned under the page, so its text is measured from the footer's own
     // corner. Everything else is measured from the top of the document.
     const footer = block.closest('footer');
@@ -75,16 +87,23 @@ function watch() {
       : { x: -window.scrollX, y: -window.scrollY };
 
     const words: Word[] = [];
+    const drawn: string[] = [];
     const range = document.createRange();
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const found = [...(node.nodeValue ?? '').matchAll(/\S+/g)];
       if (found.length === 0) continue;
       const shift = shiftOf(node.parentElement);
+      let opacity = 1;
+      for (let el = node.parentElement; el; el = el.parentElement) {
+        opacity *= Number(getComputedStyle(el).opacity);
+      }
       for (const { 0: text, index } of found) {
         range.setStart(node, index);
         range.setEnd(node, index + text.length);
         const box = range.getBoundingClientRect();
+        const place = [box.left - origin.x, box.top - origin.y, opacity];
+        drawn.push(place.map((value) => value.toFixed(1)).join());
         words.push({
           text,
           left: box.left - shift.x - origin.x,
@@ -94,7 +113,7 @@ function watch() {
         });
       }
     }
-    return words;
+    return { words, drawn: drawn.join(' ') };
   };
 
   const compare = (first: Word[], now: Word[]): string | undefined => {
@@ -111,14 +130,14 @@ function watch() {
   };
 
   const look = () => {
-    for (const block of document.querySelectorAll('[data-reveal]')) {
-      if (!inLayout(block) || getComputedStyle(block).visibility === 'hidden') continue;
-      const words = wordsOf(block);
-      const record = seen.get(block) ?? { first: words, split: false, plain: false };
+    for (const block of textBlocks()) {
+      if (!block.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      const { words, drawn } = wordsOf(block);
+      const record = seen.get(block) ?? { first: words, drawn: '' };
       seen.set(block, record);
 
-      if (block.querySelector('.reveal-line')) record.split = true;
-      else record.plain = true;
+      if (record.drawn !== drawn) lastChange = performance.now();
+      record.drawn = drawn;
 
       const change = record.moved ? undefined : compare(record.first, words);
       if (change) record.moved = `${Math.round(performance.now())}ms: ${nameOf(block)}: ${change}`;
@@ -128,15 +147,12 @@ function watch() {
   requestAnimationFrame(look);
 
   window.textReport = () => {
-    const blocks = [...document.querySelectorAll('[data-reveal]')].filter(inLayout);
-    const records = [...seen.values()];
+    const blocks = textBlocks();
     return {
       blocks: blocks.length,
-      watched: records.filter((record) => record.split && record.plain).length,
-      unfinished: blocks
-        .filter((block) => !seen.has(block) || block.querySelector('.reveal-line'))
-        .map(nameOf),
-      moved: records.flatMap((record) => record.moved ?? []),
+      hidden: blocks.filter((block) => !seen.has(block)).map(nameOf),
+      moved: [...seen.values()].flatMap((record) => record.moved ?? []),
+      quiet: performance.now() - lastChange,
     };
   };
 }
