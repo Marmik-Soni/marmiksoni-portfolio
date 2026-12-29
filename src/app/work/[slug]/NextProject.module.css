@@ -1,0 +1,127 @@
+/* The end of a case study (NextProject.tsx). Centred, where everything above stands on the
+   left edge, and well under a screen tall: it closes the page and does not look like the top
+   of a new one (the owner found that "weird", 2026-12-29). */
+.next {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(44px + (76px - 44px) * var(--p));
+  margin-top: calc(var(--section-gap) - var(--gap-y));
+  text-align: center;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(22px + (38px - 22px) * var(--p));
+  max-width: 100%;
+}
+
+.label,
+.all {
+  --L: 1.4;
+  color: var(--soft);
+  font-family: var(--font-2);
+  font-size: calc(15px + (19px - 15px) * var(--p));
+}
+
+.name {
+  position: relative;
+  max-width: 100%;
+}
+
+/* The same size as the title of the page it opens. */
+.title {
+  --L: 1.05;
+  font-size: calc(var(--page-title) * 1.143);
+  font-weight: var(--wght);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* Drawn under the name while a mouse is on the section: this is what opens. */
+.name::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(var(--page-title) * -0.3);
+  height: max(1px, calc(1px + 1px * var(--p)));
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A minor way out: plain text, above the link that covers the section. */
+.all {
+  position: relative;
+  z-index: 2;
+  padding-top: calc(4px + (12px - 4px) * var(--p));
+}
+
+.allLink {
+  /* A comfortable size to tap, without taking more room. */
+  display: inline-block;
+  margin: -12px -16px;
+  padding: 12px 16px;
+  line-height: 1.4;
+  transition: color 0.3s ease;
+}
+
+.link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.link:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ── The glimpse ───────────────────────────────────────────── */
+.window {
+  --lift: calc(14px + (30px - 14px) * var(--p));
+  width: min(100%, calc(210px + (560px - 210px) * var(--p)));
+  aspect-ratio: 16 / 7;
+  /* The ratio holds however tall the picture is: that is the cut. */
+  min-height: 0;
+  overflow: clip;
+}
+
+.window .picture {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+
+.lift {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 4px;
+  background: var(--line);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .allLink:hover {
+    color: var(--ink);
+  }
+
+  .next:has(.link:hover) .name::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* The glimpse comes up a little further. It rests lower, so there is room for it. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .window {
+    padding-top: var(--lift);
+  }
+
+  .next:has(.link:hover) .lift {
+    transform: translateY(calc(var(--lift) * -1));
+  }
+}

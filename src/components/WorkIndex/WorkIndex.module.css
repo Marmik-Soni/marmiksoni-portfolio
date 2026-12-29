@@ -19,7 +19,7 @@
   --stack: 0;
   --small: max(16px, calc(14.19px + 6.25px * var(--p)));
   --name-fs: max(24px, calc(13.14px + 40.32px * var(--p)));
-  --label-fs: max(10px, calc(8.51px + 3.75px * var(--p)));
+  --label-fs: max(12px, calc(8.51px + 3.75px * var(--p)));
   --row-h: calc(76.11px + 67.1px * var(--p));
   /* The picture in a compact list row (below 1024px). */
   --thumb-w: calc(64px + 100px * var(--p));
@@ -143,6 +143,11 @@
 .thumb .photo {
   position: absolute;
   inset: 0;
+}
+
+/* In the middle of a glide the corners are the cut's (glidePictures.ts). */
+.thumb[data-gliding] .photo {
+  border-radius: 0;
 }
 
 .name {

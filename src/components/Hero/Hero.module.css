@@ -77,29 +77,44 @@
     grid-area: auto;
   }
 
-  /* Still at the right and still no wider than two comfortable lines (15em), so a
-     tablet keeps two lines and a narrow phone wraps to three, balanced. */
+  /* On the headline's own left edge, like everything under it, and still no wider than two
+     comfortable lines (15em). */
   .lede {
     grid-area: auto;
+    justify-self: start;
     margin-top: var(--lede-drop);
+    text-align: left;
   }
 }
 
-/* Phones (768px and below, where the bar becomes "name and Menu"): the headline and the
-   lede sit in the middle of the screen, top to bottom, and not low (owner, 2026-12-06:
-   "keep em vertically centered"; the headline stays at the left and the lede at the
-   right, as the rule above has them, like the reference's name at the left with its
-   text and links under it). Centred on the whole screen, and not on the frame under the
-   bar: the frame's own middle is half a bar lower, which reads as low. So the room under
-   the text is the margin plus the bar, and the same margin is over it. Nothing is sized
-   here: the headline and the lede keep their own sizes, and the frame is still exactly
-   the rest of the screen. */
-@media (max-width: 768px) {
+/* ── The portrait in the first screen ──────────────────────── */
+/* Where the headline and the lede are stacked they leave most of the screen empty, so
+   the portrait fills the rest of it (owner, 2026-12-29). It ends one margin above the
+   screen edge, and a short screen grows the frame instead of squeezing it. Not on a
+   phone on its side: there is no height for it, and the next section shows it. That
+   section hides its own copy with the same condition (Editorial.module.css). */
+.portrait {
+  display: none;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+@media (max-width: 899px) and (min-height: 480.02px), (max-width: 559.98px) {
   .hero {
-    align-content: center;
-    /* Counted in the headline's size, so it still fits the frame (`--title`). */
-    --hero-extra: calc(var(--m) * 3 + 110px + var(--bar-h));
-    padding-top: var(--edge);
-    padding-bottom: calc(var(--edge) + var(--bar-h));
+    align-content: stretch;
+    grid-template-rows: auto auto minmax(56vw, 1fr);
+    padding-top: var(--lede-drop);
+    padding-bottom: var(--edge);
+  }
+
+  .portrait {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    margin-top: var(--lede-drop);
   }
 }

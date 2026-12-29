@@ -13,34 +13,49 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * The one reveal used across the site (see components/Reveal). Lines drift up
- * a short way out of a mask while they fade in, then take a long time to settle.
- * Little travel, a quick fade and a long soft landing are what keep it light.
- * Images share the drift's ease and duration so everything moves with the same
- * hand.
+ * The one reveal used across the site (see components/Reveal): each line lifts a little into
+ * place while it fades in. No mask, no long rise, hardly a wait between lines. "Clean and to
+ * the point yet minimalistic and super smooth" (the owner, 2026-12-29; a full-height rise out
+ * of a soft-edged mask was "dramatic"). Images share its ease and duration so everything moves
+ * with the same hand.
  *
- * The fade is short on purpose. Anything half-faded is a pale, washed-out ghost
- * of itself (worst on the light theme, where dark text and photos fade up from
- * almost white), and a slow fade keeps it that way for a full second. So the
- * fade does only one job: it hides the mask's edge at the start. Content is at
- * full strength within about half a second and spends the rest of the time
- * drifting into place.
+ * The fade is short on purpose. Anything half-faded is a pale, washed-out ghost of itself
+ * (worst on the light theme), and a slow fade keeps it that way for a full second.
+ *
+ * The page titles do the same in CSS (components/Headline.module.css).
  */
 export const REVEAL = {
-  /** Start offset, in % of the line's own height. Small on purpose: a line that
-   *  has far to travel arrives fast, and fast reads as heavy. */
-  from: 80,
-  duration: 1.7,
-  ease: 'power3.out',
-  /** The fade has its own, much shorter clock: full strength in 0.45s (a quarter
-   *  of the drift), so a line never lingers pale while it travels. `power1.out`
+  /** Start offset, in % of the line's own height: a lift, not a journey. */
+  from: 35,
+  duration: 0.9,
+  /** `butter` (lib/gsap.ts): sets off from rest instead of at full speed, then a long landing. */
+  ease: 'butter',
+  /** The fade has its own, much shorter clock: full strength in 0.4s, so a
+   *  line never lingers pale while it travels. `power1.out`
    *  is the gentlest ease that still arrives early. */
-  fade: { duration: 0.45, ease: 'power1.out' },
+  fade: { duration: 0.4, ease: 'power1.out' },
   /** Delay between consecutive lines. */
-  stagger: 0.08,
-  /** ScrollTrigger start for reveals further down the page. */
-  start: 'top 90%',
+  stagger: 0.05,
+  /** ScrollTrigger start for reveals further down the page: as it comes on screen, so a
+   *  quick scroll never meets an empty space. */
+  start: 'top 98%',
 } as const;
+
+/**
+ * The same reveal on a phone (768px and below), where a flick moves the page a screen in half a
+ * second: on the desktop's clock whole paragraphs were still pale halfway up the screen (the
+ * owner's recording, 2026-12-29: "unpolished"). It starts just before the text comes on
+ * screen, fades faster and hardly staggers, so what is in view is always solid.
+ */
+const REVEAL_PHONE = { start: 'top 110%', fade: 0.25, stagger: 0.02 } as const;
+
+/** When and how fast a block that is scrolled to appears, on this screen. */
+export function revealClock() {
+  const phone = window.matchMedia('(max-width: 768px)').matches;
+  return phone
+    ? REVEAL_PHONE
+    : { start: REVEAL.start, fade: REVEAL.fade.duration, stagger: REVEAL.stagger };
+}
 
 /**
  * Pictures follow the text (components/Picture): the frame drifts up a little
@@ -48,10 +63,10 @@ export const REVEAL = {
  */
 export const REVEAL_PICTURE = {
   /** Travel as a share of the frame's height, kept between min and max (px). */
-  drift: { share: 0.1, min: 24, max: 64 },
+  drift: { share: 0.05, min: 12, max: 28 },
   /** A touch longer than the text's fade (it is a bigger surface), but still
-   *  well under a second: a half-faded photo is a pale wash over the page. */
-  fade: { duration: 0.6, ease: 'power2.out' },
+   *  short: a half-faded photo is a pale wash over the page. */
+  fade: { duration: 0.4, ease: 'power2.out' },
 } as const;
 
 /** Wait before above-the-fold text starts on first load. */
@@ -69,12 +84,15 @@ export const FONT_WAIT = { until: 3000, least: 400 } as const;
 /**
  * Wait before text starts on a page that is arriving through the page
  * transition, so lines rise as the new page settles. The transition itself is
- * defined in globals.css ("Page transition").
+ * defined in styles/transition.css.
  */
-export const TRANSITION_REVEAL_DELAY = 0.45;
+export const TRANSITION_REVEAL_DELAY = 0.4;
 
 /** Class on <html> while a page transition is running. */
 export const TRANSITION_CLASS = 'page-transition';
+
+/** Beside it when the link pressed was in the phone menu, whose words leave first. */
+export const FROM_MENU_CLASS = 'from-menu';
 
 /**
  * How long something on screen as the page opens waits before it starts: `LOAD_DELAY`
@@ -94,34 +112,33 @@ export function arrivalDelay(): number {
  */
 export const VIEW_SWITCH = {
   /** The text fades out where it stands. */
-  out: 0.18,
-  /** Each picture glides and resizes to its new place (GSAP Flip)... */
-  move: 0.6,
-  ease: 'power2.inOut',
+  out: 0.14,
+  /** Each picture glides and resizes to its new place (glidePictures.ts)... */
+  move: 0.85,
+  /** Eases in for a moment, then a long landing (CSS, it runs in the browser's compositor). */
+  ease: 'cubic-bezier(0.45, 0.05, 0.1, 1)',
   /** ...one after another, so the pictures cascade instead of jumping together. */
-  stagger: 0.035,
-  /** The new layout's text fades in as the pictures settle. */
-  in: 0.3,
-  inDelay: 0.42,
-  inStagger: 0.02,
+  stagger: 0.04,
+  /** Each row's text fades in as its picture lands. */
+  in: 0.45,
+  inDelay: 0.48,
 } as const;
 
 /**
- * How the page follows the wheel or the trackpad (`SmoothScrollProvider`, `wheelSpring.ts`).
+ * How the page follows the wheel or the trackpad (`SmoothScrollProvider`, `wheelGlide.ts`).
  *
- * It used to be Lenis's own tween: every wheel tick restarted a 1.2s exponential-out
- * curve from the current position, and that curve sets off at about seven times its
- * average speed, so each tick (and above all a tick against the direction of travel,
- * when the page had not finished) made the speed jump at once: a visible step, felt as
- * jitter. Now the page is a critically damped spring pulled towards where the wheel has
- * asked it to go: the speed is kept from one tick to the next, so a tick changes how
- * the page accelerates and never how fast it is already going, and a reversal turns
- * round in a smooth curve. The numbers are matched to the old curve's finish (the page
- * is within 1% of its target in about 0.66s either way).
+ * Smooth and slightly heavy, with momentum (the owner's words, 2026-12-29: "that smooth yet
+ * slightly heavy scroll with velocity effect"; the browser's own scroll and a stiff spring
+ * were both "too fast"). The page keeps its speed from one tick to the next, so a tick changes
+ * how it accelerates and never how fast it is already going: no steps, and a reversal turns
+ * round in a smooth curve.
  */
 export const SCROLL = {
-  /** Spring stiffness in rad/s: the page is within 1% of a target after 6.64 / spring seconds. */
-  spring: 10,
+  /** 1/s. A push covers half its way in about 0.2s and 90% in half a second, then coasts. */
+  glide: { answer: 16, coast: 5 },
+  /** Rolled fast, each tick carries up to `gain` further: in full once `full` px have been
+   *  asked for within about `memory` seconds. */
+  momentum: { gain: 0.5, full: 700, memory: 0.25 },
   /** In-page links (`#top`, `#contact`): a tween as before, since it has a fixed distance. */
   anchor: {
     duration: 1.2,
@@ -177,13 +194,14 @@ export const GLIDE = {
  * and the placeholder rises into its place, the way a reveal does (`lib/rollAnswers.ts`).
  * "* Required" and the thank-you line roll into each other the same way (CSS, which
  * `ContactForm.tsx` hands these numbers to as `--roll-*`, so the two never disagree).
- * Same hand as `REVEAL`: a short drift (`REVEAL.from`), the same ease and fade for the
- * arrival, only a shorter landing, since this is feedback and not an entrance. Seconds.
+ * The arrival has `REVEAL`'s ease and fade. Seconds.
  */
 export const SEND = {
   failedHold: 2800,
   clearDelay: 900,
   roll: {
+    /** How far a line rolls in its mask, % of its height. */
+    from: 80,
     /** What leaves: drifts up (`power2.inOut`) while it fades (`power1.in`). */
     out: 0.5,
     outFade: 0.32,
@@ -208,36 +226,6 @@ export const SEND = {
  */
 export const COPY = {
   hold: 1800,
-} as const;
-
-/**
- * The site's pill (`components/PillButton/pill.module.css`), studied from a reference
- * recording (frame by frame, 2026-12-06): a dot at rest that grows into a fill sweeping
- * the pill, the text sliding aside for an arrow; leaving plays it backwards.
- * The CSS owns the looks (`--sweep`: 0.5s hovering, an ease in and out; 0.42s once the pill
- * is pressed, `[data-leaving]`); this is what the code has to agree with.
- */
-export const PILL = {
-  /**
-   * ms. A pill that opens a page is let go of first: it plays back to rest while the
-   * page transition waits, because the transition photographs the old page and a pill
-   * caught mid-sweep would be frozen in that picture. A little under the pressed sweep
-   * (0.42s): its ease in and out has covered all but about 0.4% by 90% of it, 0.38s (at
-   * 84% the dot was still 4px too big, which showed as a small blob in the picture).
-   */
-  settle: 380,
-  /**
-   * ms. On a touch screen (`lib/tap.ts`) a pressed pill that opens a page plays its way in, one
-   * way, and the page transition does not wait for it to finish (owner, 2026-12-06: "we are
-   * still only transitioning after the animation completes: make it chained"). The old page has
-   * to be photographed once, though, and a pill photographed mid-sweep is a blob; so the
-   * sweep is a quick ease out (`.pill[data-tapped]`, 0.3s: 84% done at this time, the fill
-   * over the whole pill) and the pill is put at the very end of it (`finishTap`) as the
-   * page is photographed: the transition starts as the sweep does.
-   */
-  tap: 100,
-  /** ms. The pill may be hovered again this long after a click that did not change page. */
-  release: 1500,
 } as const;
 
 /**

@@ -10,6 +10,8 @@
    --photo-l to the portrait's left side. The page stacks at 768px and below; on
    phones --e and --c are the page padding. */
 .main {
+  /* The achievements band runs right up to the footer. */
+  --page-end: 0px;
   --photo-l: calc(195.7px + 684.5px * var(--p));
   /* The room between the text and the portrait. */
   --text-gap: calc(8.1px + 90.8px * var(--p));

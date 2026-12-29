@@ -125,6 +125,11 @@
   line-height: 1.08;
 }
 
+/* The mask would cut the keyboard's focus ring too. */
+.item:has(:focus-visible) {
+  overflow: visible;
+}
+
 /* The movement is the rise. The colour is never transitioned here: the links take it
    from the menu, which fades once, as the page does (a child with a `color`
    transition of its own, inside a parent whose `color` is also moving, restarts that

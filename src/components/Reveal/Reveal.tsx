@@ -3,7 +3,8 @@
 import { useRef, type ComponentPropsWithoutRef, type ElementType } from 'react';
 import { afterFonts } from '@/lib/fonts';
 import { gsap, SplitText, useGSAP } from '@/lib/gsap';
-import { arrivalDelay, prefersReducedMotion, REVEAL } from '@/lib/motion';
+import { arrivalDelay, prefersReducedMotion, REVEAL, revealClock } from '@/lib/motion';
+import { wasRestored } from '@/lib/restored';
 
 type RevealProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType;
@@ -64,8 +65,8 @@ function keepHyphenatedWordsWhole(block: HTMLElement) {
 }
 
 /**
- * The site's one text reveal. Every line inside the block drifts up out of a
- * mask while it fades in, one after another, top to bottom.
+ * The site's one text reveal. Every line inside the block lifts a little into
+ * place while it fades in, one just after another, top to bottom. Nothing is masked.
  *
  * Mark what to reveal (the block itself, or anything inside it):
  *   data-reveal       Text that is split into lines. STATIC TEXT ONLY: splitting
@@ -94,10 +95,18 @@ export function Reveal({
     const textBlocks = find('[data-reveal]');
     const items = find('[data-reveal-item]');
 
+    // Back to a page they have seen: everything is simply there.
+    if (wasRestored()) {
+      textBlocks.forEach(keepHyphenatedWordsWhole);
+      [...textBlocks, ...items].forEach((el) => el.setAttribute('data-revealed', ''));
+      return;
+    }
+
     const delay = when === 'load' ? arrivalDelay() : 0;
+    const clock = revealClock();
 
     const animate = (lines: Element[], onDone: () => void) => {
-      // Lines are now hidden behind their masks, so the blocks can be shown.
+      // The lines are about to be made see-through, so the blocks can be shown.
       // A data attribute survives SplitText's revert; inline styles may not.
       [...textBlocks, ...items].forEach((el) => el.setAttribute('data-revealed', ''));
 
@@ -111,7 +120,7 @@ export function Reveal({
         delay,
         scrollTrigger:
           when === 'scroll'
-            ? { trigger: trigger?.() ?? root, start: start ?? REVEAL.start, once: true }
+            ? { trigger: trigger?.() ?? root, start: start ?? clock.start, once: true }
             : undefined,
         onComplete: () => {
           // AGENTS.md §2: no transforms left at rest (Windows ClearType).
@@ -127,14 +136,14 @@ export function Reveal({
         yPercent: REVEAL.from,
         duration: REVEAL.duration,
         ease: REVEAL.ease,
-        stagger: REVEAL.stagger,
+        stagger: clock.stagger,
       }).from(
         all,
         {
           opacity: 0,
-          duration: REVEAL.fade.duration,
+          duration: clock.fade,
           ease: REVEAL.fade.ease,
-          stagger: REVEAL.stagger,
+          stagger: clock.stagger,
         },
         0
       );
@@ -152,7 +161,6 @@ export function Reveal({
 
       SplitText.create(textBlocks, {
         type: 'lines',
-        mask: 'lines',
         linesClass: 'reveal-line',
         // Leave the text readable by screen readers as it is.
         aria: 'none',
@@ -176,10 +184,10 @@ export function Reveal({
   );
 }
 
-/** One masked line that is never split, so React can safely update it. */
+/** One line that is never split, so React can safely update it. */
 export function RevealItem({ children, className }: ComponentPropsWithoutRef<'div'>) {
   return (
-    <div className={`reveal-line-mask ${className ?? ''}`}>
+    <div className={className}>
       <div data-reveal-item="">{children}</div>
     </div>
   );
