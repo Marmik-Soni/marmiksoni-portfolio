@@ -181,9 +181,10 @@ in three parts:
    The style lives in one place, `components/SetParagraph`: from tablet width up
    the first line starts at the third column, every line is justified to both
    edges, leading is tight (1.12) and the size is `calc(26px + 34px * var(--p))`
-   (52px at 1920px; 3 lines at 1920px, 4 at 1440px, 8 on a 375px phone). On phones
-   (768px and below) the paragraph is justified too (owner, 2026-12-06: left-aligned
-   lines "look awkward"), with the first line set in by 25% instead of two columns.
+   (52px at 1920px; 3 lines at 1920px, 4 at 1440px, 8 on a 375px phone). At
+   768px and below the first line is set in by 25% instead of two columns, and on narrow
+   phones (560px and below) the lines are left-aligned: justified, they had holes between
+   the words (2026-12-29 review, item 13; until then they were justified at every width).
    A justified line of 335px at 26px (13em) leaves holes of 3 to 4em between words, so
    the size is the smaller of the desktop curve and `22px + 64px * --p` (they meet at
    about 750px; 22.7px at 375px): 15em, which cuts the loose lines from 5 to 1 or 3
