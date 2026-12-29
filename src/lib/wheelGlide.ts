@@ -1,7 +1,8 @@
 import type Lenis from 'lenis';
+import { prefersReducedMotion } from '@/lib/motion';
 
 /**
- * Makes the wheel and trackpad scroll of a Lenis follow a critically damped spring
+ * Makes the wheel and trackpad scroll of a Lenis follow a heavy, damped glide
  * instead of Lenis's own tween (see `SCROLL` in `lib/motion.ts` for why).
  *
  * Lenis does all the input work (which events count, nested scroll areas, locking,
@@ -38,7 +39,14 @@ type LenisAnimate = {
 const REST_DISTANCE = 0.4;
 const REST_SPEED = 8;
 
-export function springWheel(lenis: Lenis, stiffness: number): boolean {
+interface Glide {
+  /** 1/s. How soon the page answers the wheel. Lower is heavier to set off. */
+  answer: number;
+  /** 1/s, below `answer`. How slowly it runs out. Lower glides for longer. */
+  coast: number;
+}
+
+export function glideWheel(lenis: Lenis, { answer, coast }: Glide): boolean {
   const animate = (lenis as unknown as { animate?: Partial<LenisAnimate> }).animate;
   if (
     !animate ||
@@ -54,13 +62,13 @@ export function springWheel(lenis: Lenis, stiffness: number): boolean {
   const stop = a.stop.bind(a);
 
   let speed = 0;
-  let springing = false;
+  let gliding = false;
 
   a.fromTo = (from, to, options) => {
     // The wheel's animations have `lerp` below 1 and no duration (Lenis sets `lerp` to
     // 1 for reduced motion, which must stay instant).
-    springing = !options.duration && (options.lerp ?? 1) < 1;
-    if (!springing) speed = 0;
+    gliding = !options.duration && (options.lerp ?? 1) < 1;
+    if (!gliding) speed = 0;
     fromTo(from, to, options);
   };
 
@@ -70,7 +78,7 @@ export function springWheel(lenis: Lenis, stiffness: number): boolean {
   };
 
   a.advance = (deltaTime) => {
-    if (!springing || !a.isRunning) {
+    if (!gliding || !a.isRunning) {
       // A slide with a duration: let it run, and note how fast it goes, so a wheel tick
       // in the middle of it carries on from that speed instead of stopping dead first.
       const before = a.value;
@@ -79,13 +87,15 @@ export function springWheel(lenis: Lenis, stiffness: number): boolean {
       return;
     }
 
-    // The exact solution of a critically damped spring over `deltaTime`, so it is as
-    // right at 30Hz as at 240Hz.
+    // The exact solution of an overdamped spring over `deltaTime`, so it is as right at
+    // 30Hz as at 240Hz: two decays, a quick one that sets off and a slow one that runs out.
     const away = a.value - a.to;
-    const decay = Math.exp(-stiffness * deltaTime);
-    const carried = speed + stiffness * away;
-    a.value = a.to + (away + carried * deltaTime) * decay;
-    speed = (speed - stiffness * carried * deltaTime) * decay;
+    const quick = -(speed + coast * away) / (answer - coast);
+    const slow = away - quick;
+    const quickLeft = quick * Math.exp(-answer * deltaTime);
+    const slowLeft = slow * Math.exp(-coast * deltaTime);
+    a.value = a.to + quickLeft + slowLeft;
+    speed = -answer * quickLeft - coast * slowLeft;
 
     const arrived = Math.abs(a.value - a.to) < REST_DISTANCE && Math.abs(speed) < REST_SPEED;
     if (arrived) {
@@ -96,4 +106,24 @@ export function springWheel(lenis: Lenis, stiffness: number): boolean {
   };
 
   return true;
+}
+
+/**
+ * Lenis's `virtualScroll` hook: the faster the wheel is rolled, the further each tick carries
+ * the page, like something heavy that has been given a push. A single tick moves it as far as
+ * the browser would.
+ */
+export function momentum({ gain, full, memory }: { gain: number; full: number; memory: number }) {
+  let push = 0;
+  let last = 0;
+
+  return (data: { deltaY: number; event: Event }): boolean => {
+    if (!data.event.type.includes('wheel') || prefersReducedMotion()) return true;
+    const now = performance.now();
+    push = push * Math.exp(-(now - last) / 1000 / memory);
+    last = now;
+    data.deltaY *= 1 + gain * Math.min(1, push / full);
+    push += Math.abs(data.deltaY);
+    return true;
+  };
 }

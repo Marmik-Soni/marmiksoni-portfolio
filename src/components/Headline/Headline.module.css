@@ -1,5 +1,7 @@
-/* The page title's arrival (Headline.tsx): the text reveal's movement, in CSS. The numbers are
-   REVEAL's (lib/motion.ts): the same travel, durations, ease and gap between lines. */
+/* The page title's arrival (Headline.tsx): the site's main moment. Each line rises the whole of
+   its height out of a mask with a soft edge, sets off from rest and takes a long time to land.
+   Only transform and opacity move, so the browser's compositor plays it and the site's scripts
+   starting up at the same moment cannot make it stutter. The ease is `butter` (lib/gsap.ts). */
 .headline {
   /* Keeps a mask's negative margin inside the title. */
   display: flow-root;
@@ -7,15 +9,23 @@
 
 .mask {
   display: block;
-  /* Only what is above and below is cut: a letter may reach past the side. */
-  overflow-y: clip;
-  /* Room for descenders without changing the layout, as in styles/reveal.css. */
-  padding-bottom: 0.15em;
-  margin-bottom: -0.15em;
+  /* As wide as its words, and only the words take the mouse: a masked box is painted over what
+     is beside the title (the layout buttons on /work), and would take their clicks. */
+  width: fit-content;
+  pointer-events: none;
+  /* Room for the descenders, the soft edge and what a letter reaches past its side, without
+     changing the layout. */
+  padding: 0 0.12em 0.32em;
+  margin: 0 -0.12em -0.32em;
+  /* The edge the line comes out of: it melts in instead of being cut. Below the descenders, so
+     nothing of the title is faded once it is in place. */
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 0.28em);
+  mask-image: linear-gradient(to top, transparent, #000 0.28em);
 }
 
 .line {
   display: block;
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -24,14 +34,14 @@
   .line {
     --wait: 0.1s;
     animation:
-      headline-rise 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) backwards,
-      headline-fade 0.35s ease-out backwards;
-    animation-delay: calc(var(--wait) + var(--i) * 0.06s);
+      headline-rise 1.5s cubic-bezier(0.25, 0.25, 0.1, 1) backwards,
+      headline-fade 0.5s ease-out backwards;
+    animation-delay: calc(var(--wait) + var(--i) * 0.11s);
   }
 
-  /* Arriving through the page transition: TRANSITION_REVEAL_DELAY, as the window opens. */
+  /* Arriving through the page transition: a little before TRANSITION_REVEAL_DELAY, as the window opens. */
   .headline[data-arriving] .line {
-    --wait: 0.25s;
+    --wait: 0.35s;
   }
 
   /* Brought back by the back button: already seen. */
@@ -42,7 +52,7 @@
 
 @keyframes headline-rise {
   from {
-    transform: translateY(80%);
+    transform: translateY(108%);
   }
 }
 

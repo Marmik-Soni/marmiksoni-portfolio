@@ -4,8 +4,8 @@
    while the old page stays still and dims behind it. Only the window moves: the
    page inside it never scales or shifts, so it reads as opening a window onto
    the next page. One curve for both: a gentle start while the window is small and a soft landing
-   (a standard ease, 0.6s; it was 0.95s until the 2026-12-29 review, and by then the
-   visitor was waiting for it). Text on the new page starts (TRANSITION_REVEAL_DELAY in
+   (1.05s; 0.6s was tried in the 2026-12-29 review and the owner found it too fast: "slow
+   enough for clients but still smooth"). Text on the new page starts (TRANSITION_REVEAL_DELAY in
    lib/motion.ts) as the window opens. The new page is loaded before any of this begins.
    Every page change plays this once, from the old page onto the new one
    (PageTransition.tsx). */
@@ -19,11 +19,11 @@ html.page-transition::view-transition-new(root) {
 }
 
 html.page-transition::view-transition-old(root) {
-  animation: page-dim 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: page-dim 1.05s cubic-bezier(0.4, 0, 0.15, 1) both;
 }
 
 html.page-transition::view-transition-new(root) {
-  animation: page-window 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: page-window 1.05s cubic-bezier(0.4, 0, 0.15, 1) both;
 }
 
 /* From the phone menu the window sets off a moment later, behind the leaving words (below). */
@@ -59,7 +59,7 @@ a[aria-busy='true'] {
    named; the menu has three.
    Why layers and not the old page's picture: a layer is painted above the new page's
    window, so every line has to be gone before the window reaches it, or its words float over the
-   new page. Hence quick lines (0.16s, the last of three at 0.2s) and a window that waits
+   new page. Hence quick lines (0.24s, the last of three at 0.28s) and a window that waits
    0.12s for them: by then it is still a small box at the bottom. */
 html.page-transition #mobile-menu[data-state='open'] nav > div:nth-last-child(1) > a {
   view-transition-name: menu-line-1;
@@ -97,7 +97,7 @@ html.page-transition::view-transition-old(menu-line-3),
 html.page-transition::view-transition-old(menu-line-4),
 html.page-transition::view-transition-old(menu-line-5) {
   mix-blend-mode: normal;
-  animation: menu-line-away 0.16s cubic-bezier(0.32, 0, 0.67, 0) both;
+  animation: menu-line-away 0.24s cubic-bezier(0.32, 0, 0.67, 0) both;
 }
 
 html.page-transition::view-transition-old(menu-line-2) {

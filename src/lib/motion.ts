@@ -14,10 +14,9 @@ export function prefersReducedMotion(): boolean {
 
 /**
  * The one reveal used across the site (see components/Reveal). Lines drift up
- * a short way out of a mask while they fade in, then settle softly.
- * Little travel, a quick fade and a soft landing are what keep it light. Short, too: a
- * visitor who scrolls is reading, and text that is still moving is in their way (the
- * drift was 1.7s until the 2026-12-29 review).
+ * out of a mask while they fade in, then settle softly.
+ * Little travel, a quick fade and a soft landing are what keep it light. Most of the
+ * way is covered in the first half second, so text is readable while it lands.
  * Images share the drift's ease and duration so everything moves with the same
  * hand.
  *
@@ -28,20 +27,21 @@ export function prefersReducedMotion(): boolean {
  * full strength within about a third of a second and spends the rest of the time
  * drifting into place.
  *
- * The page titles have the same movement in CSS (components/Headline): change both.
+ * The page titles have a longer version of it in CSS (components/Headline).
  */
 export const REVEAL = {
   /** Start offset, in % of the line's own height. Small on purpose: a line that
    *  has far to travel arrives fast, and fast reads as heavy. */
   from: 80,
-  duration: 0.8,
-  ease: 'power3.out',
-  /** The fade has its own, much shorter clock: full strength in 0.35s (under half
+  duration: 1.15,
+  /** `BUTTER` (lib/gsap.ts): sets off from rest instead of at full speed, then a long landing. */
+  ease: 'butter',
+  /** The fade has its own, much shorter clock: full strength in 0.35s (a third
    *  of the drift), so a line never lingers pale while it travels. `power1.out`
    *  is the gentlest ease that still arrives early. */
   fade: { duration: 0.35, ease: 'power1.out' },
   /** Delay between consecutive lines. */
-  stagger: 0.06,
+  stagger: 0.08,
   /** ScrollTrigger start for reveals further down the page: as it comes on screen, so a
    *  quick scroll never meets an empty space. */
   start: 'top 98%',
@@ -76,7 +76,7 @@ export const FONT_WAIT = { until: 3000, least: 400 } as const;
  * transition, so lines rise as the new page settles. The transition itself is
  * defined in styles/transition.css.
  */
-export const TRANSITION_REVEAL_DELAY = 0.25;
+export const TRANSITION_REVEAL_DELAY = 0.4;
 
 /** Class on <html> while a page transition is running. */
 export const TRANSITION_CLASS = 'page-transition';
@@ -115,22 +115,20 @@ export const VIEW_SWITCH = {
 } as const;
 
 /**
- * How the page follows the wheel or the trackpad (`SmoothScrollProvider`, `wheelSpring.ts`).
+ * How the page follows the wheel or the trackpad (`SmoothScrollProvider`, `wheelGlide.ts`).
  *
- * It used to be Lenis's own tween: every wheel tick restarted a 1.2s exponential-out
- * curve from the current position, and that curve sets off at about seven times its
- * average speed, so each tick (and above all a tick against the direction of travel,
- * when the page had not finished) made the speed jump at once: a visible step, felt as
- * jitter. Now the page is a critically damped spring pulled towards where the wheel has
- * asked it to go: the speed is kept from one tick to the next, so a tick changes how
- * the page accelerates and never how fast it is already going, and a reversal turns
- * round in a smooth curve. The numbers are matched to the old curve's finish (the page
- * was within 1% of its target in about 0.66s either way, at 10 rad/s). At 10 the page
- * trailed the hand, so it is 18 now: within 1% in about 0.37s (2026-12-29 review).
+ * Smooth and slightly heavy, with momentum (the owner's words, 2026-12-29: "that smooth yet
+ * slightly heavy scroll with velocity effect"; the browser's own scroll and a stiff spring
+ * were both "too fast"). The page keeps its speed from one tick to the next, so a tick changes
+ * how it accelerates and never how fast it is already going: no steps, and a reversal turns
+ * round in a smooth curve.
  */
 export const SCROLL = {
-  /** Spring stiffness in rad/s: the page is within 1% of a target after 6.64 / spring seconds. */
-  spring: 18,
+  /** 1/s. A push covers half its way in about 0.2s and 90% in half a second, then coasts. */
+  glide: { answer: 16, coast: 5 },
+  /** Rolled fast, each tick carries up to `gain` further: in full once `full` px have been
+   *  asked for within about `memory` seconds. */
+  momentum: { gain: 0.5, full: 700, memory: 0.25 },
   /** In-page links (`#top`, `#contact`): a tween as before, since it has a fixed distance. */
   anchor: {
     duration: 1.2,

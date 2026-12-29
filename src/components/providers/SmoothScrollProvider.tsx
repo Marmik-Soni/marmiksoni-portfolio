@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 import { fontsLoaded } from '@/lib/fonts';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { GLIDE, prefersReducedMotion, SCROLL } from '@/lib/motion';
-import { springWheel } from '@/lib/wheelSpring';
+import { glideWheel, momentum } from '@/lib/wheelGlide';
 
 let activeLenis: Lenis | null = null;
 
@@ -133,35 +133,20 @@ export function lockScroll(locked: boolean) {
   }
 }
 
-/**
- * TEMPORARY, for the owner to compare on the preview (review item 7): `?wheel=native` leaves
- * the wheel to the browser, `?wheel=quick` follows it with a stiffer spring. Remembered for
- * the tab. Once one is chosen, delete this and keep that one.
- */
-function wheelFeel(): 'native' | 'quick' {
-  try {
-    const asked = new URLSearchParams(window.location.search).get('wheel');
-    if (asked) window.sessionStorage.setItem('wheel', asked);
-    return window.sessionStorage.getItem('wheel') === 'quick' ? 'quick' : 'native';
-  } catch {
-    return 'native';
-  }
-}
-
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    const wheel = wheelFeel();
     // No `duration` or `easing` here on purpose: the wheel is followed by a spring that
-    // keeps its speed from one tick to the next (`springWheel`, see `SCROLL`), and a
+    // keeps its speed from one tick to the next (`glideWheel`, see `SCROLL`), and a
     // slide that wants a duration says so itself (`glideTo`, the links below).
     const lenis = new Lenis({
       orientation: 'vertical',
       gestureOrientation: 'vertical',
-      smoothWheel: wheel === 'quick',
+      smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 2,
+      virtualScroll: momentum(SCROLL.momentum),
     });
-    if (wheel === 'quick') springWheel(lenis, SCROLL.spring);
+    glideWheel(lenis, SCROLL.glide);
     activeLenis = lenis;
 
     // Smooth-scroll same-page links like <a href="#contact">. Lenis's own

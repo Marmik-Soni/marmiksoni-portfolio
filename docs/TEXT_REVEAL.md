@@ -15,13 +15,17 @@ How heavy a motion feels is mostly how fast it starts and how far it travels.
 | Travel | 200% of the line's height (97px for the 40px About statement) | 80% (39px) |
 | Opening speed of the first line | about 220px/s | about 60px/s |
 | Fade | none, so a hard mask edge was visible the whole way | own clock: 0.35s, `power1.out` (see "The pale ghost" below) |
-| Position | 1.5s `power3.out` | 0.8s `power3.out` (it was 1.7s until 2026-12-29) |
-| Gap between lines | 0.1s | 0.06s |
+| Position | 1.5s `power3.out` | 1.15s `butter` (1.7s `power3.out` until 2026-12-29) |
+| Gap between lines | 0.1s | 0.08s |
 | Starts when | the block's top is at 90% of the screen | at 98%, as it comes on screen |
 
-**Short, since the 2026-12-29 review.** The drift used to take 1.7s and start once a block was
-a tenth of the way up the screen, so a visitor who scrolled met empty spaces and text that was
-still moving while they read it. The travel, ease and order are the same; only the clock is.
+**The ease is `butter`** (`cubic-bezier(0.25, 0.25, 0.1, 1)`, `lib/gsap.ts`; the owner asked for
+"much better text reveal, smoother like butter", 2026-12-29). `power3.out` sets off at full
+speed, which reads as a snap however long it lasts, and the first answer to the review, the same
+ease in 0.8s, made that worse. `butter` sets off almost from rest, covers 80% of the way in the
+first third and spends the rest landing, so the text is readable early. The drift was 1.7s before
+the review, and began once a block was a tenth of the way up the screen, so a visitor who
+scrolled met empty spaces.
 
 **Back and forward show the page as it was.** What the browser's back button brings back does
 not arrive again (`wasRestored`, `lib/restored.ts`): text, titles, pictures and the "Live site"
@@ -33,12 +37,17 @@ were.
 
 ## The page title (`components/Headline`)
 
-The title a page opens with has the same movement in CSS alone, so it shows as soon as the page
-does and never waits for the site's scripts. `Reveal` cannot do that: it hides the text until
-GSAP has loaded and split it. The lines are given in the code (`lines`), each in its own mask;
-one that does not fit wraps and rises as one piece. Its typeface, Trap, is inside the stylesheet
-(`styles/fonts.css`), so it is there from the first frame. The numbers in `Headline.module.css`
-are `REVEAL`'s: change both.
+The title a page opens with is the site's main moment (the owner, 2026-12-29), so it has a longer
+version of the reveal: each line rises its whole height (108%) out of its mask in 1.5s on
+`butter`, 0.11s after the one before, with a 0.5s fade.
+
+- **The mask's edge is soft** (`mask-image`, a gradient over the last 0.28em): the letters melt
+  in instead of being cut. The gradient is below the descenders, so nothing is faded at rest.
+- **CSS alone**, so the title shows as soon as the page does and never waits for the site's
+  scripts (`Reveal` hides the text until GSAP has loaded and split it). Only transform and
+  opacity move, which the browser's compositor plays: scripts starting up cannot make it stutter.
+- The lines are given in the code (`lines`); one that does not fit wraps and rises as one piece.
+- Its typeface, Trap, is inside the stylesheet (`styles/fonts.css`), there from the first frame.
 
 ## The pale ghost (why the fade is short)
 
@@ -60,7 +69,7 @@ Now the fade only has to hide the mask's edge, so it is short and starts early:
 | Pictures, before | 1.3s `sine.inOut` | about 1s |
 | Pictures, now | 0.4s `power2.out` | about 0.2s |
 
-The drift (0.8s, `power3.out`) is longer than the fade, so most of the time is still spent
+The drift (1.15s, `butter`) is longer than the fade, so most of the time is still spent
 settling, at full strength.
 
 Measured frame by frame in the browser (1280x720, 144Hz): no dropped frames, the
@@ -95,8 +104,8 @@ drifts up out of its mask while it fades, what arrives rises from below.
 |---|---|---|
 | Travel | `REVEAL.from`, 80% of the line | the same, both ways |
 | Leaving | n/a | 0.5s `power2.inOut`, fade 0.32s `power1.in` |
-| Arriving | 0.8s `power3.out`, fade 0.35s `power1.out` | 1.0s `power3.out`, the same fade |
-| Between lines / rows | 0.06s | 0.06s lines, 0.07s rows |
+| Arriving | 1.15s `butter`, fade 0.35s `power1.out` | 1.0s `butter`, the same fade |
+| Between lines / rows | 0.08s | 0.08s lines, 0.07s rows |
 | The newcomer starts | at once | 0.15s after the leaver, so they cross |
 
 The fade stays at `REVEAL.fade` for the reason above (a slow fade is a pale ghost).
@@ -257,8 +266,7 @@ other transition animation on the site.
 It is one View Transition (`document.startViewTransition`) running the CSS below
 (`::view-transition-new(root)` clipped by `page-window`, the old page dimmed by
 `page-dim`). The update callback changes the route and waits for the new page, then
-the browser opens the window onto it. GSAP owns nothing here. The window takes 0.6s (0.95s until
-the 2026-12-29 review).
+the browser opens the window onto it. GSAP owns nothing here. The window takes 1.05s.
 
 **Load first, animate after.** The browser draws nothing between its two pictures, so nothing in
 that gap may wait for the network (it used to: a slow page froze the screen for up to 3s). Every
@@ -367,10 +375,10 @@ full screen; sizes and brightness are estimated from the frames):
    effect serves every link.
 
 Ours: `clip-path` on `::view-transition-new(root)` from `inset()` at the bottom
-centre (28x16px, 16px radius) to `inset(0)`, 0.6s, `cubic-bezier(0.4, 0, 0.2, 1)`
+centre (28x16px, 16px radius) to `inset(0)`, 1.05s, `cubic-bezier(0.4, 0, 0.15, 1)`
 (a gentle start, an unhurried middle, a soft landing). The old page dims to 55% over
 the same curve, on the black `::view-transition` background. Text on the new page
-starts after `TRANSITION_REVEAL_DELAY` (0.25s), as the window opens.
+starts after `TRANSITION_REVEAL_DELAY` (0.4s), as the window opens.
 
 Why that curve: the first version was 1.1s on `cubic-bezier(0.5, 0, 0.1, 1)`, which
 is sharp in the middle (it travels 3.4x its average speed at the fastest moment) and
@@ -378,8 +386,10 @@ read as abrupt. The curve and duration were picked by computing each candidate's
 speed along the way: `(0.4, 0, 0.2, 1)` at 0.95s peaks at 2.9x the average (about
 14% gentler, in absolute terms), reaches 90% at 0.60s instead of 0.66s and is 98% done
 at 0.78s instead of 0.88s. The reference recording takes about 0.8s to full screen,
-so 0.95s was a little slower than it, on purpose. It is 0.6s since the 2026-12-29 review: the
-visitor was waiting for it. The curve is the same. To change it, set both durations in
+so 0.95s was a little slower than it, on purpose. The 2026-12-29 review made it 0.6s, which the owner found
+too fast ("slow enough for clients but still remain smooth"), so it is 1.05s with a slightly
+longer landing. What was slow before was the waiting in front of it (the pill, the network), and
+that is gone. To change it, set both durations in
 `styles/transition.css` (and `TRANSITION_REVEAL_DELAY` with them).
 
 Not copied: the reference keeps its navbar fixed above the transition. Ours is

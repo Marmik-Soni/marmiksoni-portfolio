@@ -1080,13 +1080,13 @@ small and have no breathing space on top", the options "out of reach of the thum
   Transition layer of its own (`globals.css`, "The phone menu's lines": `menu-line-1` is the
   last line, up to `menu-line-5`; the menu has three, so five names are enough for a longer
   list; named there and not in the CSS module, which would rename them). Only the old state
-  has them, so each drops by its own height (`menu-line-away`, `translateY(110%)`, 0.16s on
+  has them, so each drops by its own height (`menu-line-away`, `translateY(110%)`, 0.24s on
   `cubic-bezier(0.32, 0, 0.67, 0)`, an ease-in: the arrival was an ease-out), the **last line
   first** (0.02s between them), and the layer's `clip-path` is the mask. Everything else in
   the menu (its background, the name, "Close", the theme icon) stays in the old page's
   picture and is dimmed with it as the window rises. A layer is painted above the new page,
   so each line has to be gone before the window has grown over it: they are (the last at
-  0.2s, while the window, which sets off 0.12s later when it opens from the menu,
+  0.28s, while the window, which sets off 0.12s later when it opens from the menu,
   `FROM_MENU_CLASS`, is still a small box at the bottom; with the first, slower lines "Let's
   talk" floated over the new page. Checked at 390px and sideways at 740px, paused at 60 to
   420ms). The tap changes
@@ -1138,46 +1138,28 @@ small and have no breathing space on top", the options "out of reach of the thum
   (`::before`) as its minimum height and the photo fills it (`next/image` `fill`),
   so the row is as tall as the taller of photo and text, and the photo crops
   rather than distorts.
-- **Being decided (2026-12-29 review, item 7):** the wheel left to the browser (the default for
-  now) against a stiffer spring (`SCROLL.spring` 18), compared with `?wheel=native` and
-  `?wheel=quick` (`wheelFeel`, `SmoothScrollProvider`, temporary). What follows is how the
-  spring came about, at 10 rad/s.
-- **Scrolling with the wheel or the trackpad is a spring** (`lib/wheelSpring.ts`,
-  `SCROLL` in `lib/motion.ts`, `SmoothScrollProvider`). The owner felt the page
-  "jitter" when scrolling up and down, most when the page had not finished moving and
-  they scrolled the other way (2026-12-06). It was Lenis's own tween: each wheel tick
-  restarted a 1.2s exponential-out curve from the current position, and that curve
-  starts at about seven times its average speed, so every tick made the speed jump at
-  once (measured in the browser with scripted wheel events: up to 700 to 1000px/s in a
-  single frame), and a tick against the direction of travel flipped it. Frame pacing
-  was never the problem (median 6.9ms, worst 12.9ms over a full page of scrolling at
-  144Hz). Now the page follows a **critically damped spring** (`SCROLL.spring`, 10
-  rad/s) pulled towards the wheel's target; it keeps its speed from one tick to the
-  next, so a tick changes how the page accelerates and not how fast it already goes,
-  and a reversal turns round in one smooth curve. It settles like the old curve (within
-  1% in about 0.66s) but sets off softer, which is the weightless feel the rest of the
-  site has. Measured the same way on the real Lenis: the largest one-frame speed change
-  fell from 715 to 311px/s (3 notches down, 1 up), 590 to 243 (alternating every
-  150ms) and 981 to 604 (a long run down and back); a clean simulation of the same
-  inputs gives 600 down to 110px/s, with no step frames at all. Every run ends exactly
-  where the wheel asked.
-  - **How**: Lenis keeps all the input work (nested scroll areas, locking, units, the
-    page's limits); `springWheel` replaces how its `Animate` object moves, only for an
-    animation started without a `duration` (the wheel's). A slide with a duration
-    (`glideTo`, the in-page links) is untouched and runs as before: the links pass
-    `SCROLL.anchor` (1.2s, the old curve) explicitly now, since Lenis no longer has a
-    default one. A wheel tick in the middle of a glide carries on from the glide's
-    speed. `Animate` is private to Lenis, so `springWheel` checks it is there and does
-    nothing if a later version changes it (the page then scrolls with Lenis's own
-    smoothing). Reduced motion keeps Lenis's instant scroll (`lerp` 1 is not sprung).
-  - **Tuning**: `SCROLL.spring` is the only number. Higher is snappier (13 sets off as
-    fast as the old curve but has a few step frames again), lower is floatier (9 is the
-    smoothest and a little slow). Do not give Lenis a `duration` or `easing` again: the
-    wheel would go back to restarting a tween.
-  - **To measure**: expose the instance for a moment (`window.__lenis = lenis` in the
-    provider, removed after), dispatch `WheelEvent`s on `main` on a schedule, log
-    `scrollY` every `requestAnimationFrame` and take the largest change of speed
-    between frames. The tab must be in front, or rAF runs at about 1fps.
+- **Scrolling with the wheel or the trackpad is a slightly heavy glide with momentum**
+  (`lib/wheelGlide.ts`, `SCROLL` in `lib/motion.ts`, `SmoothScrollProvider`). The owner tried
+  the browser's own scroll and a stiff spring (18 rad/s) side by side and found them smoother
+  but too fast: "that smooth yet slightly heavy scroll with velocity effect" (2026-12-29).
+  - **Heavy**: the page follows an overdamped spring towards where the wheel has asked it to
+    go. `answer` is how soon it sets off, `coast` how slowly it runs out. One notch covers half
+    its way in about 0.2s and 90% in just over half a second.
+  - **Momentum**: the faster the wheel is rolled, the further each tick carries the page, up to
+    half as far again (`SCROLL.momentum`). One notch alone moves it as far as the browser would.
+  - **No steps**: the speed is kept from one tick to the next, so a tick changes how the page
+    accelerates and never how fast it already goes, and a reversal turns round in one curve.
+    (Lenis's own 1.2s tween restarted at full speed on every tick: speed jumps of up to 700 to
+    1000px/s in one frame, felt as "jitter", 2026-12-06.) Do not give Lenis a `duration` or
+    `easing`: the wheel would go back to that.
+  - **How**: Lenis keeps the input work (nested scroll areas, locking, the page's limits);
+    `glideWheel` replaces how its private `Animate` object moves, only for an animation started
+    without a `duration` (the wheel's), and does nothing if a later Lenis changes that object.
+    Slides with a duration (`glideTo`, the in-page links, which pass `SCROLL.anchor`) run as
+    before, and a tick in the middle of one carries on from its speed. Reduced motion scrolls
+    at once, with no momentum. Touch screens scroll natively.
+  - **To measure**: wheel in Playwright (`page.mouse.wheel`) and log `scrollY` on every
+    `requestAnimationFrame`.
 
 ## Breakpoints (layout only; sizes come from `--p`)
 
