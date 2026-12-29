@@ -64,3 +64,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `.page` has `will-change: transform` (`src/styles/helpers.css`, imported by globals.css) so all text inside it is smoothed in grayscale. This **replaces the old reasoning** in sections 2 and 4, which tried to keep ClearType. Still clean up leftover transforms (they can soften text at fractional positions), but a leftover transform no longer changes the smoothing style.
 - `body` uses `text-rendering: geometricPrecision` for exact letter spacing. Trap's own `gasp` rendering hint already asks for grayscale at every size. Satoshi's hint was not checked: its text is grayscale because of the `.page` compositing above.
 - To go back to ClearType, remove `will-change: transform` from `.page`.
+
+## 8. Rules from the bugs we found (2026-12-29)
+Each rule comes from a confirmed bug in the 2026-12-29 review. They say what a visitor must get, not how to build it, so any solution that meets them is fine.
+- **Never lose what a visitor typed.** Any failure while sending (no connection, a server error, a timeout) keeps every answer in the form and offers the email link.
+- **Never lose a click.** A link or button pressed during an animation or page change still does what it says. The last press wins.
+- **Never freeze the screen to wait.** Load first, animate after. Nothing that waits for the network may stop the browser from drawing.
+- **The first headline does not wait for the app's JavaScript.** It must still not move once shown (section 3, `docs/TEXT_REVEAL.md`).
+- **Check phones with the browser's bars shown and hidden, and turned sideways.** `100svh` is the height with the bars shown, so anything that must fill the screen has to hold when they hide too. Text sized from the screen's height needs a minimum size.
+- **Follow the visitor's settings** (dark mode, reduced motion) until they choose otherwise on the site.
+- **Small text has a contrast of at least 4.5 to 1** in both themes, on every background it sits on.
+- **A fixed bug gets a test** that fails on the old code. Test the result a visitor sees, never class names, timings or the way the fix is written, so a better solution is not blocked.
