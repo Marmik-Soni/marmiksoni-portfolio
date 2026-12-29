@@ -22,7 +22,7 @@ const AFTER_FACTS = 0.25;
  * `className` goes on the outer holder: use it to place the button. The holder
  * does the reveal (`riseIn`, the same clock as Picture) and the link inside does
  * the magnetic movement, so the two never fight over one transform. Not the text
- * Reveal, whose mask would clip the lean.
+ * Reveal: that would hold the row's last line back for a button.
  */
 export function LiveButton({ href, className }: { href: string; className?: string }) {
   const holder = useRef<HTMLDivElement>(null);

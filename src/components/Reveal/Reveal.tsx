@@ -65,8 +65,8 @@ function keepHyphenatedWordsWhole(block: HTMLElement) {
 }
 
 /**
- * The site's one text reveal. Every line inside the block drifts up out of a
- * mask while it fades in, one after another, top to bottom.
+ * The site's one text reveal. Every line inside the block lifts a little into
+ * place while it fades in, one just after another, top to bottom. Nothing is masked.
  *
  * Mark what to reveal (the block itself, or anything inside it):
  *   data-reveal       Text that is split into lines. STATIC TEXT ONLY: splitting
@@ -105,7 +105,7 @@ export function Reveal({
     const delay = when === 'load' ? arrivalDelay() : 0;
 
     const animate = (lines: Element[], onDone: () => void) => {
-      // Lines are now hidden behind their masks, so the blocks can be shown.
+      // The lines are about to be made see-through, so the blocks can be shown.
       // A data attribute survives SplitText's revert; inline styles may not.
       [...textBlocks, ...items].forEach((el) => el.setAttribute('data-revealed', ''));
 
@@ -160,7 +160,6 @@ export function Reveal({
 
       SplitText.create(textBlocks, {
         type: 'lines',
-        mask: 'lines',
         linesClass: 'reveal-line',
         // Leave the text readable by screen readers as it is.
         aria: 'none',
@@ -184,10 +183,10 @@ export function Reveal({
   );
 }
 
-/** One masked line that is never split, so React can safely update it. */
+/** One line that is never split, so React can safely update it. */
 export function RevealItem({ children, className }: ComponentPropsWithoutRef<'div'>) {
   return (
-    <div className={`reveal-line-mask ${className ?? ''}`}>
+    <div className={className}>
       <div data-reveal-item="">{children}</div>
     </div>
   );

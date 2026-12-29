@@ -13,35 +13,29 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * The one reveal used across the site (see components/Reveal). Lines drift up
- * out of a mask while they fade in, then settle softly.
- * Little travel, a quick fade and a soft landing are what keep it light. Most of the
- * way is covered in the first half second, so text is readable while it lands.
- * Images share the drift's ease and duration so everything moves with the same
- * hand.
+ * The one reveal used across the site (see components/Reveal): each line lifts a little into
+ * place while it fades in. No mask, no long rise, hardly a wait between lines. "Clean and to
+ * the point yet minimalistic and super smooth" (the owner, 2026-12-29; a full-height rise out
+ * of a soft-edged mask was "dramatic"). Images share its ease and duration so everything moves
+ * with the same hand.
  *
- * The fade is short on purpose. Anything half-faded is a pale, washed-out ghost
- * of itself (worst on the light theme, where dark text and photos fade up from
- * almost white), and a slow fade keeps it that way for a full second. So the
- * fade does only one job: it hides the mask's edge at the start. Content is at
- * full strength within about a third of a second and spends the rest of the time
- * drifting into place.
+ * The fade is short on purpose. Anything half-faded is a pale, washed-out ghost of itself
+ * (worst on the light theme), and a slow fade keeps it that way for a full second.
  *
- * The page titles have a longer version of it in CSS (components/Headline).
+ * The page titles do the same in CSS (components/Headline.module.css).
  */
 export const REVEAL = {
-  /** Start offset, in % of the line's own height. Small on purpose: a line that
-   *  has far to travel arrives fast, and fast reads as heavy. */
-  from: 80,
-  duration: 1.15,
-  /** `BUTTER` (lib/gsap.ts): sets off from rest instead of at full speed, then a long landing. */
+  /** Start offset, in % of the line's own height: a lift, not a journey. */
+  from: 35,
+  duration: 0.9,
+  /** `butter` (lib/gsap.ts): sets off from rest instead of at full speed, then a long landing. */
   ease: 'butter',
-  /** The fade has its own, much shorter clock: full strength in 0.35s (a third
-   *  of the drift), so a line never lingers pale while it travels. `power1.out`
+  /** The fade has its own, much shorter clock: full strength in 0.4s, so a
+   *  line never lingers pale while it travels. `power1.out`
    *  is the gentlest ease that still arrives early. */
-  fade: { duration: 0.35, ease: 'power1.out' },
+  fade: { duration: 0.4, ease: 'power1.out' },
   /** Delay between consecutive lines. */
-  stagger: 0.08,
+  stagger: 0.05,
   /** ScrollTrigger start for reveals further down the page: as it comes on screen, so a
    *  quick scroll never meets an empty space. */
   start: 'top 98%',
@@ -53,7 +47,7 @@ export const REVEAL = {
  */
 export const REVEAL_PICTURE = {
   /** Travel as a share of the frame's height, kept between min and max (px). */
-  drift: { share: 0.1, min: 24, max: 64 },
+  drift: { share: 0.05, min: 12, max: 28 },
   /** A touch longer than the text's fade (it is a bigger surface), but still
    *  short: a half-faded photo is a pale wash over the page. */
   fade: { duration: 0.4, ease: 'power2.out' },
@@ -184,13 +178,14 @@ export const GLIDE = {
  * and the placeholder rises into its place, the way a reveal does (`lib/rollAnswers.ts`).
  * "* Required" and the thank-you line roll into each other the same way (CSS, which
  * `ContactForm.tsx` hands these numbers to as `--roll-*`, so the two never disagree).
- * Same hand as `REVEAL`: a short drift (`REVEAL.from`), the same ease and fade for the
- * arrival, only a shorter landing, since this is feedback and not an entrance. Seconds.
+ * The arrival has `REVEAL`'s ease and fade. Seconds.
  */
 export const SEND = {
   failedHold: 2800,
   clearDelay: 900,
   roll: {
+    /** How far a line rolls in its mask, % of its height. */
+    from: 80,
     /** What leaves: drifts up (`power2.inOut`) while it fades (`power1.in`). */
     out: 0.5,
     outFade: 0.32,

@@ -13,11 +13,7 @@
   }
 }
 
-/* Keeps a mask's negative margin inside its own block. */
-[data-reveal] {
-  display: flow-root;
-}
-
+/* The phone menu's lines (MobileMenu) rise out of one of these. Page text has no mask. */
 .reveal-line-mask {
   overflow: clip;
   /* Room for descenders without changing the layout. Bottom only: negative

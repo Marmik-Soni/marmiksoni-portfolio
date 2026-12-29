@@ -1,8 +1,8 @@
 # Text reveal: why it feels light
 
 One reveal for every piece of text (`components/Reveal`, tuned in `REVEAL` in
-`src/lib/motion.ts`). Each line drifts up a short way out of a mask while it
-fades in, one line after another. Pictures, the navbar fade and the page
+`src/lib/motion.ts`). Each line lifts a little into place while it
+fades in, one line just after another. There is no mask. Pictures, the navbar fade and the page
 transition follow the same idea (see below), so everything moves with the same
 hand.
 
@@ -12,20 +12,21 @@ How heavy a motion feels is mostly how fast it starts and how far it travels.
 
 | | Before | Now |
 |---|---|---|
-| Travel | 200% of the line's height (97px for the 40px About statement) | 80% (39px) |
-| Opening speed of the first line | about 220px/s | about 60px/s |
-| Fade | none, so a hard mask edge was visible the whole way | own clock: 0.35s, `power1.out` (see "The pale ghost" below) |
-| Position | 1.5s `power3.out` | 1.15s `butter` (1.7s `power3.out` until 2026-12-29) |
-| Gap between lines | 0.1s | 0.08s |
+| Travel | 200% of the line's height (97px for the 40px About statement) | 35% (17px) |
+| Opening speed of the first line | about 220px/s | about 25px/s |
+| Fade | none, so a hard mask edge was visible the whole way | own clock: 0.4s, `power1.out` (see "The pale ghost" below) |
+| Position | 1.5s `power3.out` | 0.9s `butter` (1.7s `power3.out` until 2026-12-29) |
+| Gap between lines | 0.1s | 0.05s |
 | Starts when | the block's top is at 90% of the screen | at 98%, as it comes on screen |
 
-**The ease is `butter`** (`cubic-bezier(0.25, 0.25, 0.1, 1)`, `lib/gsap.ts`; the owner asked for
-"much better text reveal, smoother like butter", 2026-12-29). `power3.out` sets off at full
-speed, which reads as a snap however long it lasts, and the first answer to the review, the same
-ease in 0.8s, made that worse. `butter` sets off almost from rest, covers 80% of the way in the
-first third and spends the rest landing, so the text is readable early. The drift was 1.7s before
-the review, and began once a block was a tenth of the way up the screen, so a visitor who
-scrolled met empty spaces.
+**Clean, not dramatic** (the owner, 2026-12-29: "clean and to the point yet minimalistic and super
+smooth"). Two versions were tried on the way and turned down: a snappy 0.8s on `power3.out` ("much
+better text reveal, smoother like butter" was the answer), and a full-height rise out of a
+soft-edged mask in 1.5s ("dramatic"). So: no masks, no long travel, lines almost together.
+
+**The ease is `butter`** (`cubic-bezier(0.25, 0.25, 0.1, 1)`, `lib/gsap.ts`): it sets off almost
+from rest, covers 80% of the way in the first third and spends the rest landing. `power3.out`
+sets off at full speed, which reads as a snap however long it lasts.
 
 **Back and forward show the page as it was.** What the browser's back button brings back does
 not arrive again (`wasRestored`, `lib/restored.ts`): text, titles, pictures and the "Live site"
@@ -37,16 +38,14 @@ were.
 
 ## The page title (`components/Headline`)
 
-The title a page opens with is the site's main moment (the owner, 2026-12-29), so it has a longer
-version of the reveal: each line rises its whole height (108%) out of its mask in 1.5s on
-`butter`, 0.11s after the one before, with a 0.5s fade.
+The title a page opens with does the same in CSS: its lines lift 18% of their height into place in
+1s on `butter`, 0.05s apart, with a 0.45s fade. (A smaller share than the text's 35%, because the
+title is far bigger.)
 
-- **The mask's edge is soft** (`mask-image`, a gradient over the last 0.28em): the letters melt
-  in instead of being cut. The gradient is below the descenders, so nothing is faded at rest.
 - **CSS alone**, so the title shows as soon as the page does and never waits for the site's
   scripts (`Reveal` hides the text until GSAP has loaded and split it). Only transform and
   opacity move, which the browser's compositor plays: scripts starting up cannot make it stutter.
-- The lines are given in the code (`lines`); one that does not fit wraps and rises as one piece.
+- The lines are given in the code (`lines`); one that does not fit wraps and moves as one piece.
 - Its typeface, Trap, is inside the stylesheet (`styles/fonts.css`), there from the first frame.
 
 ## The pale ghost (why the fade is short)
@@ -60,16 +59,16 @@ under 90% strength for about 0.85s and 1s. That was reported as a "whitewash
 flash" on text, photos, page changes and first load (every reveal uses the same
 fade).
 
-Now the fade only has to hide the mask's edge, so it is short and starts early:
+Now it is short and starts early:
 
 | | Fade | Under 90% strength for |
 |---|---|---|
 | Text, before | 1.1s `sine.inOut` | about 0.85s |
-| Text, now | 0.35s `power1.out` | about 0.25s |
+| Text, now | 0.4s `power1.out` | about 0.27s |
 | Pictures, before | 1.3s `sine.inOut` | about 1s |
 | Pictures, now | 0.4s `power2.out` | about 0.2s |
 
-The drift (1.15s, `butter`) is longer than the fade, so most of the time is still spent
+The drift (0.9s, `butter`) is longer than the fade, so most of the time is still spent
 settling, at full strength.
 
 Measured frame by frame in the browser (1280x720, 144Hz): no dropped frames, the
@@ -102,16 +101,15 @@ drifts up out of its mask while it fades, what arrives rises from below.
 
 | | Reveal | The form's roll |
 |---|---|---|
-| Travel | `REVEAL.from`, 80% of the line | the same, both ways |
+| Travel | 35% of the line, no mask | 80% (`SEND.roll.from`), in a mask, both ways |
 | Leaving | n/a | 0.5s `power2.inOut`, fade 0.32s `power1.in` |
-| Arriving | 1.15s `butter`, fade 0.35s `power1.out` | 1.0s `butter`, the same fade |
-| Between lines / rows | 0.08s | 0.08s lines, 0.07s rows |
+| Arriving | 0.9s `butter`, fade 0.4s `power1.out` | 1.0s `butter`, the same fade |
+| Between lines / rows | 0.05s | 0.05s lines, 0.07s rows |
 | The newcomer starts | at once | 0.15s after the leaver, so they cross |
 
 The fade stays at `REVEAL.fade` for the reason above (a slow fade is a pale ghost).
 
-- **The answers** (`rollAnswers.ts`, GSAP + SplitText, the same `reveal-line` masks as
-  `Reveal`). A field's own text cannot be transformed (and `::placeholder` allows no
+- **The answers** (`rollAnswers.ts`, GSAP + SplitText, lines in masks). A field's own text cannot be transformed (and `::placeholder` allows no
   `transform`), so each answer that has something in it gets a copy laid over it for
   the length of the roll: the typed words and the placeholder, in the field's own
   computed type, split into lines behind masks. The real field is emptied at once with
@@ -159,7 +157,7 @@ it will visibly snap when the split is undone:
   itself" when the split is undone. Only the paragraph itself may carry the indent:
   `.paragraph * { text-indent: 0 }`.
 
-The lines are `.reveal-line` and their wrappers `.reveal-line-mask` (the Process
+The lines are `.reveal-line` (the Process
 paragraph in `SetParagraph.module.css`, used by About and Process, is the working example). Check by measuring each
 line's text and its left and right edge in the split state (right after load,
 before scrolling) and again after the reveal ends: they must be identical (they are,
@@ -242,7 +240,7 @@ the break depends on the exact width, and 1440 and 1536 were the ones that faile
 
 Every picture frame (the portrait, the Work photos, the case study pictures) drifts up a short way while it fades in: the same drift duration
 and ease as the text, and a slightly longer fade (0.4s) because it is a bigger
-surface. The drift is 10% of the frame's height, kept between 24px and 64px (see
+surface. The drift is 5% of the frame's height, kept between 12px and 28px (see
 `REVEAL_PICTURE`), so a small thumbnail and a large photo both feel like the
 same gentle lift.
 

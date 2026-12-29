@@ -304,7 +304,9 @@ with the subject near the middle.
   study" button, so it has `tabindex="-1"` and `aria-hidden`: the button is the one
   real link for keyboard and screen readers. The cover is not inside the revealed
   text, because the text is rewritten while it animates.
-- Hover (mouse only): "See more" follows the pointer over the photo, the photo
+- Hover (mouse only): "See more" appears at the pointer the first time it enters the photo,
+  follows it, and stays where it was left when the pointer goes out (the owner, 2026-12-29:
+  "keep it there"; it used to hide); it never sits past the photo's edge, the photo
   pushes in slightly. The title does nothing on hover: the owner found the underline
   that used to draw under it "super ugly" and had it removed (2026-12-04), here and
   on the case study's next-project teaser, so `.project-underline` and `data-project`
@@ -621,10 +623,7 @@ from those fits; the CSS comments carry the numbers.
   ("Elsewhere" was renamed "Socials").
 - **The details links lean gently toward the pointer** (`MagneticLink`, and
   `EmailLink` for the address; `MAGNET.gentle` = 0.2, the owner asked for "a gentler
-  magnetism"; about 15px at the end of the email address). Their reveal masks clip,
-  so `.aside .reveal-line-mask` has 16px of room at each side and 6px under (padding
-  with a matching negative margin, so nothing moves; none at the top, where negative
-  margins would collapse between lines). The links are `inline-block` with
+  magnetism"; about 15px at the end of the email address). The links are `inline-block` with
   `line-height: 1.25` so the underline stays where it was. The footer's copies of the
   email and Intro Call lean the same way (`.link` is the footer's own class). On a
   phone the whole column is gone: the footer shows all of it, once (see above). From
@@ -959,13 +958,9 @@ tap sets `data-tapped`, four transitions run, the chip ends filled, a tap elsewh
 back with none running; "Case study" is filled in the photograph; a mouse click never sets
 `data-tapped`.
 
-**A button inside a text reveal's mask needs room.** On the home page "Case study" and "Live site"
-rise with the Work frame's reveal (`RevealItem`, `.reveal-line-mask`, `overflow: clip`), and the
-mask clipped them at their own edge (owner, 2026-12-06: "the case study button is cut from the
-left when hovered": the ink's left cap came out flat, in the browser; a software render did not
-show it). `Work.module.css` gives that mask room on every side (`padding: 6px 10px`, taken back
-with the same negative margins, so nothing moves), as the contact column does. Do the same for
-any button put in a mask; better, keep buttons out of masks (AGENTS.md section 6).
+**Text reveals have no mask** (since 2026-12-29), so "Case study" and "Live site", which come in
+with the Work frame's text (`RevealItem`), and the contact links are never cut, neither as they
+arrive nor as they lean.
 
 **The small pill: "Case study".** `.small` (pill.module.css) is the pill in the chip's size
 (`14.5px + 5.5px * --p`, `--pad-y` `0.65em - 1px`, `--pad-x` 1.45em, `--dot` 0.4em, `--slot`

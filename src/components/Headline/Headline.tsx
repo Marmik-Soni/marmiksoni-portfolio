@@ -6,12 +6,12 @@ import { wasRestored } from '@/lib/restored';
 import styles from './Headline.module.css';
 
 /**
- * The title a page opens with. It arrives like any text (`Reveal`: each line rises out of a
- * mask while it fades in), but in CSS alone, so it shows as soon as the page does and never
+ * The title a page opens with. It arrives like any text (`Reveal`: each line lifts a little
+ * into place while it fades in), but in CSS alone, so it shows as soon as the page does and never
  * waits for the site's scripts. Its typeface is inside the stylesheet (styles/fonts.css), so it
  * is in the right font from its first frame and does not move.
  *
- * `lines` are the lines as they are meant to break. One that does not fit wraps, and rises as
+ * `lines` are the lines as they are meant to break. One that does not fit wraps, and moves as
  * one piece.
  */
 export function Headline({ lines, className }: { lines: readonly string[]; className?: string }) {
@@ -29,10 +29,8 @@ export function Headline({ lines, className }: { lines: readonly string[]; class
     <h1 ref={ref} className={`${styles.headline} ${className ?? ''}`} data-headline="">
       {lines.map((line, index) => (
         <Fragment key={line}>
-          <span className={styles.mask}>
-            <span className={styles.line} style={{ '--i': index } as CSSProperties}>
-              {line}
-            </span>
+          <span className={styles.line} style={{ '--i': index } as CSSProperties}>
+            {line}
           </span>{' '}
         </Fragment>
       ))}

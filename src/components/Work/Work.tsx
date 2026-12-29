@@ -13,12 +13,17 @@ import { gsap } from '@/lib/gsap';
 import { prefersReducedMotion } from '@/lib/motion';
 import styles from './Work.module.css';
 
+/** The closest "See more" comes to the photo's edge, px. */
+const EDGE = 12;
+
 function ProjectFrame({ project }: { project: Project }) {
   const frameRef = useRef<HTMLLIElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
 
-  // "See more" follows the mouse while it is over the photo. It only runs with
-  // a real pointer and motion allowed; otherwise the CSS shows the label in the
+  // "See more" appears at the mouse the first time it enters the photo, follows it, and
+  // stays where it was left when the mouse goes out (the owner, 2026-12-29: "keep it
+  // there"). Coming back, it glides over from there. It only runs with a real pointer
+  // and motion allowed; otherwise the CSS shows the label in the
   // photo's corner all the time.
   useEffect(() => {
     const frame = frameRef.current;
@@ -32,39 +37,51 @@ function ProjectFrame({ project }: { project: Project }) {
 
     const xTo = gsap.quickTo(label, 'x', { duration: 0.5, ease: 'power3.out' });
     const yTo = gsap.quickTo(label, 'y', { duration: 0.5, ease: 'power3.out' });
-    let inside = false;
+    /** Where the label is going, in the photo. Null until the mouse has been there. */
+    let place: { x: number; y: number } | null = null;
+
+    /** The whole label stays inside the photo, which would cut it at its edge. */
+    const within = (at: number, size: number, label: number) =>
+      gsap.utils.clamp(label / 2 + EDGE, Math.max(label / 2 + EDGE, size - label / 2 - EDGE), at);
+    const fit = (x: number, y: number) => ({
+      x: within(x, photo.offsetWidth, label.offsetWidth),
+      y: within(y, photo.offsetHeight, label.offsetHeight),
+    });
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
       const rect = photo.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
-      const nowInside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
 
-      // On the way in, start at the pointer instead of flying over from the corner.
-      if (nowInside && !inside) gsap.set(label, { x, y });
-      if (nowInside) {
-        xTo(x);
-        yTo(y);
-      }
-      if (nowInside !== inside) {
-        inside = nowInside;
-        frame.toggleAttribute('data-photo-hover', nowInside);
+      const first = !place;
+      place = fit(x, y);
+      if (first) {
+        // The second value is where the follow starts: at the mouse, not in the corner.
+        xTo(place.x, place.x);
+        yTo(place.y, place.y);
+        frame.setAttribute('data-label', '');
+      } else {
+        xTo(place.x);
+        yTo(place.y);
       }
     };
 
-    const onLeave = () => {
-      inside = false;
-      frame.removeAttribute('data-photo-hover');
+    const onResize = () => {
+      if (!place) return;
+      place = fit(place.x, place.y);
+      xTo(place.x);
+      yTo(place.y);
     };
 
     frame.addEventListener('pointermove', onMove);
-    frame.addEventListener('pointerleave', onLeave);
+    window.addEventListener('resize', onResize);
 
     return () => {
       frame.removeEventListener('pointermove', onMove);
-      frame.removeEventListener('pointerleave', onLeave);
-      frame.removeAttribute('data-photo-hover');
+      window.removeEventListener('resize', onResize);
+      frame.removeAttribute('data-label');
       gsap.killTweensOf(label);
       label.style.transform = '';
     };

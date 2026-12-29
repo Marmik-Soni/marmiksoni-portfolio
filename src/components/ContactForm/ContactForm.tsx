@@ -280,7 +280,7 @@ export function ContactForm() {
             '--roll-in': `${SEND.roll.in}s`,
             '--roll-in-fade': `${REVEAL.fade.duration}s`,
             '--roll-wait': `${SEND.roll.overlap}s`,
-            '--roll-from': `${REVEAL.from}%`,
+            '--roll-from': `${SEND.roll.from}%`,
             '--roll-collapse': `${SEND.roll.collapse}s`,
           } as CSSProperties
         }

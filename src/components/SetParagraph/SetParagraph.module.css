@@ -49,11 +49,11 @@
   text-align-last: justify;
 }
 
-.paragraph :global(.reveal-line-mask:first-child .reveal-line) {
+.paragraph :global(.reveal-line:first-child) {
   padding-left: var(--indent);
 }
 
-.paragraph :global(.reveal-line-mask:last-child .reveal-line) {
+.paragraph :global(.reveal-line:last-child) {
   text-align-last: left;
 }
 

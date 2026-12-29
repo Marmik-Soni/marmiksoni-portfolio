@@ -99,7 +99,9 @@ test('5: the first headline does not wait for the scripts', async ({ page }) => 
   await expect(headline).toHaveCSS('opacity', '1', { timeout: 1000 });
 });
 
-test.fail('9: “See more” appears at the mouse each time it enters a photo', async ({ page }) => {
+test('9: “See more” appears at the mouse, stays when it leaves, and follows it again', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '/');
   const label = page.getByText('See more').first();
@@ -110,21 +112,36 @@ test.fail('9: “See more” appears at the mouse each time it enters a photo', 
   const box = await photo.boundingBox();
   if (!box) throw new Error('The photo is not on screen.');
   const y = Math.max(box.y, 0) + 200;
-  const left = { x: box.x + 40, y };
-  const right = { x: box.x + box.width - 40, y };
+  const left = { x: box.x + 200, y };
+  const right = { x: box.x + box.width - 200, y };
   const outside = { x: box.x + box.width / 2, y: box.y - 40 };
+  const distance = async (x: number) => {
+    const at = await label.boundingBox();
+    if (!at) throw new Error('The label is not on screen.');
+    return Math.abs(at.x + at.width / 2 - x);
+  };
 
   await page.mouse.move(left.x, left.y);
+  await after(50);
+  expect(await distance(left.x), 'distance from the mouse (px)').toBeLessThan(80);
+
+  // It stays, and it is all there, not cut by the photo's edge.
   await after(800);
   await page.mouse.move(outside.x, outside.y);
-  await after(400);
+  await after(800);
+  await expect(label).toHaveCSS('opacity', '1');
+  expect(await distance(left.x), 'distance from where it was left (px)').toBeLessThan(80);
+
   await page.mouse.move(right.x, right.y);
   await page.mouse.move(right.x - 2, right.y);
-  await after(50);
+  await after(1000);
+  expect(await distance(right.x), 'distance from the mouse (px)').toBeLessThan(80);
 
+  await page.mouse.move(box.x + box.width - 1, y);
+  await after(1000);
   const at = await label.boundingBox();
   if (!at) throw new Error('The label is not on screen.');
-  expect(Math.abs(at.x + at.width / 2 - right.x), 'distance from the mouse (px)').toBeLessThan(80);
+  expect(at.x + at.width).toBeLessThanOrEqual(box.x + box.width);
 });
 
 test('10: the last click on the Work layout switch wins', async ({ page }) => {
@@ -182,7 +199,7 @@ for (const theme of ['light', 'dark'] as const) {
   }
 }
 
-test.fail('14: the 404 page’s button is never cut off', async ({ page }) => {
+test('14: the 404 page’s button is never cut off', async ({ page }) => {
   // Watched from the first frame, because it is while it arrives that a mask cuts it.
   await page.addInitScript(() => {
     const cut = new Set<string>();
