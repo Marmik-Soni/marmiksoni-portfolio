@@ -127,7 +127,7 @@ test.fail('9: “See more” appears at the mouse each time it enters a photo', 
   expect(Math.abs(at.x + at.width / 2 - right.x), 'distance from the mouse (px)').toBeLessThan(80);
 });
 
-test.fail('10: the last click on the Work layout switch wins', async ({ page }) => {
+test('10: the last click on the Work layout switch wins', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '/work');
   const list = page.getByRole('button', { name: 'List' });

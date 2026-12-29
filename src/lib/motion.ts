@@ -102,16 +102,16 @@ export function arrivalDelay(): number {
  */
 export const VIEW_SWITCH = {
   /** The text fades out where it stands. */
-  out: 0.18,
-  /** Each picture glides and resizes to its new place (GSAP Flip)... */
-  move: 0.6,
-  ease: 'power2.inOut',
+  out: 0.14,
+  /** Each picture glides and resizes to its new place (glidePictures.ts)... */
+  move: 0.85,
+  /** Eases in for a moment, then a long landing (CSS, it runs in the browser's compositor). */
+  ease: 'cubic-bezier(0.45, 0.05, 0.1, 1)',
   /** ...one after another, so the pictures cascade instead of jumping together. */
-  stagger: 0.035,
-  /** The new layout's text fades in as the pictures settle. */
-  in: 0.3,
-  inDelay: 0.42,
-  inStagger: 0.02,
+  stagger: 0.04,
+  /** Each row's text fades in as its picture lands. */
+  in: 0.45,
+  inDelay: 0.48,
 } as const;
 
 /**

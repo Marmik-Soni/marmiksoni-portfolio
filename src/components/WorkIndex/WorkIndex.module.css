@@ -145,6 +145,11 @@
   inset: 0;
 }
 
+/* In the middle of a glide the corners are the cut's (glidePictures.ts). */
+.thumb[data-gliding] .photo {
+  border-radius: 0;
+}
+
 .name {
   --L: 1.1;
   grid-column: 1 / -1;

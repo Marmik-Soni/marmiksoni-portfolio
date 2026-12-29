@@ -421,38 +421,25 @@ is the same thing backwards):
 
 All of it takes about 0.8s.
 
-Ours, the same three beats (`VIEW_SWITCH`): text out 0.18s `power1.out`; every
-picture moved with GSAP Flip over 0.6s `power2.inOut`, `0.035s` apart; the new text
-in over 0.3s from 0.42s after the move starts, `0.02s` apart. It plays on every
-screen size (phones and tablets move between the cards and the compact list the
-same way); reduced motion changes layout at once.
+Ours, the same three beats (`VIEW_SWITCH`): the text fades out in 0.14s; the layout changes at
+once, and every picture glides from its old place to its new one in 0.85s, 0.04s apart; each
+row's text fades in over 0.45s as its picture lands. It plays on every screen size; reduced
+motion changes layout at once.
 
-How it works:
+How it works (rebuilt 2026-12-29: the owner's recording showed it stuttering):
 
+- **Nothing is laid out while it moves.** It used to animate widths and heights (GSAP Flip,
+  `scale: false`), so the browser laid out the page and re-cropped every photo on every frame.
+  Now the new layout is in place from the first frame, and `glidePictures.ts` starts each
+  picture moved and scaled over its old place and cut to its old shape (`transform` and
+  `clip-path`, Web Animations), and runs that back to nothing. The scale is the same both ways,
+  so a picture is never stretched. Never animate a size here.
 - One DOM, two layouts. Every project is one `li` whose `data-view` ancestor picks
-  the list or the card CSS, so the picture (`[data-thumb]`) is the same element in
-  both and Flip can move it. Two separate lists could not be moved between.
-- Step 1 tweens `[data-fade]` (and the preview panels' own text) to opacity 0.
-  Step 2 captures the pictures' state, switches the layout in one `flushSync`
-  React update, and `Flip.from(..., { scale: false })`. `scale: false` animates
-  width and height instead of stretching, so a picture re-crops as its shape
-  changes (card to thumbnail is a very different shape). Step 3 fades the text
-  back in with `clearProps: 'opacity'`.
-- The panels' brand names and corner text are too big for a thumbnail, so they are
-  hidden in the list; they fade out before the switch and back in after it, so
-  they never pop.
-- A second click is ignored while it runs (`switching`), and `ScrollTrigger.refresh()`
-  runs at the end because the page height changed.
-- The text blocks keep their reveal-on-scroll (SplitText) behaviour: the fade acts
-  on the blocks themselves, the reveal on the lines inside, and unrevealed blocks
-  are `visibility: hidden`, so fading them in does not show them early.
+  the list or the card CSS, so the picture (`[data-thumb]`) is the same element in both.
+- Only pictures that are on screen before or after are moved.
+- Rows that had not been scrolled to yet are shown at once when the layout changes, so a row
+  that comes on screen with the new layout is not empty.
+- **The last click wins**: a click in the middle fades the text from where it is, and the
+  pictures turn round from where they are seen (`seenAt`). Nothing is left inline at the end.
 - Hovering a list row steps the other rows' text back to the lighter grey with a
-  colour transition, not opacity: GSAP animates opacity inline, and a CSS opacity
-  transition would smooth (lag) it.
-
-Checked in the browser (1440x900) by sampling the first and third pictures and
-the first name once per animation frame: opacity 1 to 0 in 170ms; the first picture
-then grows from 66x50 to 583x622 over the next ~540ms with its top edge easing up
-from 695 to 654, the third picture arriving about 85ms after it (two steps of the stagger); the new text
-runs from 0.2 to 1 opacity between 710 and 980ms (237 frames, no jump at either
-end). Afterwards no inline width, height or transform is left on a picture.
+  colour transition, not opacity, so it never fights the fades.
