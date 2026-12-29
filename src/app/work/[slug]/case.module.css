@@ -20,7 +20,12 @@
   /* The title's capitals start --page-title-top down the page, as on every page,
      so take off the bar above. */
   padding-top: calc(var(--page-title-top) - var(--bar-h));
-  padding-bottom: calc(var(--m) * 2);
+}
+
+/* The next project ends the page, right down to the footer: none of the space the curtain
+   (styles/footer-curtain.css) leaves above it. Twice the class, to win over that rule. */
+.main.main {
+  padding-bottom: 0;
 }
 
 /* ── Title and facts ───────────────────────────────────────── */
@@ -204,49 +209,10 @@
   aspect-ratio: 16 / 10;
 }
 
-/* A laptop drawn from two shapes: a dark lid round the screen and a thin base, wider
-   than the lid. Everything is a share of its width (container units), so it keeps its
-   proportions at any size. */
 .scene .laptop {
-  container-type: inline-size;
   width: 76%;
   border-radius: 0;
   background: none;
-}
-
-.lid {
-  width: 82%;
-  margin-inline: auto;
-  padding: 1cqw 1cqw 1.6cqw;
-  border-radius: 2cqw 2cqw 0 0;
-  background: #101011;
-}
-
-.display {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-radius: 1cqw 1cqw 0 0;
-}
-
-.base {
-  position: relative;
-  height: 1.9cqw;
-  border-radius: 0.3cqw 0.3cqw 1.6cqw 1.6cqw;
-  background: linear-gradient(#c9cbce, #a5a8ac 45%, #77797d);
-}
-
-/* The notch the lid is opened by. */
-.base::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 13cqw;
-  height: 0.8cqw;
-  border-radius: 0 0 0.8cqw 0.8cqw;
-  background: #8b8e92;
-  translate: -50%;
 }
 
 /* Three phone screens, side by side at every width. */
@@ -261,70 +227,6 @@
 .phones .phone {
   aspect-ratio: 390 / 844;
   border-radius: 1.8cqw;
-}
-
-/* ── Next project ──────────────────────────────────────────── */
-/* Centred and small: the label, the title, a modest picture, then "All work".
-   Space alone separates it from the story above (the same --section-gap as the
-   home page; --gap-y is already between the two). */
-.next {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(40px + (72px - 40px) * var(--p));
-  margin-top: calc(var(--section-gap) - var(--gap-y));
-  text-align: center;
-}
-
-.nextCase {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(20px + (40px - 20px) * var(--p));
-  /* Never wider than the page, so a long title wraps instead of overflowing. */
-  max-width: 100%;
-}
-
-.nextHeader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(16px + (28px - 16px) * var(--p));
-  /* The title is trimmed to its baseline; keep its descenders clear. */
-  padding-bottom: calc(var(--work-title) * var(--font-desc));
-}
-
-.nextLabel {
-  --L: 1.4;
-  color: var(--soft);
-  font-size: calc(15px + (20px - 15px) * var(--p));
-}
-
-.nextTitle {
-  --L: calc(var(--lh) + 0.08);
-  font-size: var(--work-title);
-  font-weight: var(--wght);
-  letter-spacing: var(--track);
-  text-wrap: balance;
-}
-
-/* Small on purpose: about 360px wide at 1280px, 470px at 1920px, and never wider
-   than the page. */
-.nextPhoto {
-  width: min(100%, calc(240px + (560px - 240px) * var(--p)));
-  aspect-ratio: 16 / 10;
-}
-
-.allWork {
-  display: flex;
-  justify-content: center;
-}
-
-.nextLink {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
 }
 
 /* ── Phones ────────────────────────────────────────────────── */

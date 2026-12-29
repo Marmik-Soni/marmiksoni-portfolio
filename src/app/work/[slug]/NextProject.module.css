@@ -1,0 +1,164 @@
+/* The end of a case study (NextProject.tsx): the next project, already on its way in. The
+   title stands on the titles' edge like every page's, "All work" at the other end, and the
+   picture is cut off by the end of the page, which the footer's curtain then lifts. */
+.next {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  row-gap: calc(48px + (112px - 48px) * var(--p));
+  /* As wide as the screen. */
+  margin-inline: calc(var(--px) * -1);
+  margin-top: calc(var(--section-gap) - var(--gap-y));
+}
+
+.peek {
+  padding-top: calc(56px + (184px - 56px) * var(--p));
+  background-color: var(--tone, color-mix(in srgb, var(--ink) 6%, var(--canvas)));
+}
+
+/* A project's colour is a light one in both themes, so everything on it is dark in both. */
+.peek[data-tone] {
+  --ink: #161616;
+  --canvas: #f4f4f2;
+  color: var(--ink);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: calc(24px + (44px - 24px) * var(--p));
+  padding-left: var(--e);
+}
+
+.label,
+.facts {
+  --L: 1.4;
+  color: color-mix(in srgb, var(--ink) 68%, transparent);
+  font-size: calc(15px + (19px - 15px) * var(--p));
+}
+
+/* The same title as the page it opens. */
+.title {
+  --L: 1.05;
+  margin-left: -0.07em;
+  font-size: calc(var(--page-title) * 1.143);
+  font-weight: var(--wght);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.all {
+  position: relative;
+  z-index: 2;
+  padding-right: var(--e);
+}
+
+.link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* The section runs to the screen's edges, so its focus outline goes inside. */
+.link:focus-visible {
+  outline-offset: -8px;
+}
+
+/* ── The picture ───────────────────────────────────────────── */
+.window {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  justify-content: center;
+  /* The ratio holds however tall the picture is: that is the cut. */
+  min-height: 0;
+  overflow: clip;
+}
+
+.peek .window {
+  padding-inline: var(--px);
+  aspect-ratio: 100 / 28;
+}
+
+.opening .window {
+  padding-inline: var(--c);
+  aspect-ratio: 100 / 36;
+}
+
+.window .picture {
+  flex: none;
+  align-self: flex-start;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+
+.peek .picture {
+  width: 76%;
+}
+
+.opening .picture {
+  width: 100%;
+}
+
+.cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 5 / 3;
+  border-radius: 4px 4px 0 0;
+  background: var(--line);
+}
+
+/* A mouse on the section: the picture comes up a little further, as if on its way. It rests
+   a little low so that there is room for it. */
+.lift {
+  translate: 0 0;
+  transition: translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .window {
+    padding-top: calc(12px + (28px - 12px) * var(--p));
+  }
+
+  .next:has(.link:hover) .lift {
+    translate: 0 calc(-12px - (28px - 12px) * var(--p));
+  }
+}
+
+/* ── Phones ────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* The title gets the whole width; "All work" sits across from the label, centred on it. */
+  .header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .label {
+    padding-bottom: 14px;
+  }
+
+  .all {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin-top: calc(-20px - 4px * var(--p));
+  }
+
+  .peek .picture {
+    width: 100%;
+  }
+
+  .peek .window {
+    aspect-ratio: 100 / 42;
+  }
+
+  .opening .window {
+    aspect-ratio: 100 / 46;
+  }
+
+  .opening .cover {
+    aspect-ratio: 4 / 3;
+  }
+}

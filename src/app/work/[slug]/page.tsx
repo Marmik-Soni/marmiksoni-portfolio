@@ -5,14 +5,14 @@ import { notFound } from 'next/navigation';
 import { Picture } from '@/components/Picture/Picture';
 import { Footer } from '@/components/Footer/Footer';
 import { Headline } from '@/components/Headline/Headline';
+import { Laptop } from '@/components/Laptop/Laptop';
 import { LiveButton } from '@/components/LiveButton/LiveButton';
 import { PageReady } from '@/components/PageTransition/PageReady';
-import { TransitionLink } from '@/components/PageTransition/PageTransition';
-import { PillLink } from '@/components/PillButton/PillLink';
 import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal } from '@/components/Reveal/Reveal';
 import { getNextProject, getProject, projects, type Scene } from '@/content/projects';
 import styles from './case.module.css';
+import { NextProject } from './NextProject';
 
 type Params = { slug: string };
 
@@ -65,10 +65,7 @@ function SceneBand({ scene }: { scene: Scene }) {
     return (
       <div className={styles.scene}>
         <Picture className={styles.laptop}>
-          <div className={styles.lid}>
-            <div className={styles.display}>{image}</div>
-          </div>
-          <div className={styles.base} />
+          <Laptop>{image}</Laptop>
         </Picture>
       </div>
     );
@@ -178,33 +175,10 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
           ))}
         </div>
 
+        {/* Two ideas side by side until the owner picks one (2026-12-29): Project Two ends
+            with "opening", every other project with "peek". */}
         {next && (
-          <section className={styles.next} aria-label="Next project">
-            {/* One link over the label, title and picture. "All work" sits outside
-                it, so the two never overlap. */}
-            <div className={styles.nextCase}>
-              <Reveal className={styles.nextHeader}>
-                <p className={`${styles.nextLabel} trim sans`} data-reveal="">
-                  Next project
-                </p>
-                <h2 className={`${styles.nextTitle} trim`} data-reveal="">
-                  {next.title}
-                </h2>
-              </Reveal>
-              <Picture className={styles.nextPhoto}>
-                <ProjectPreview project={next} sizes="(max-width: 768px) 80vw, 30vw" />
-              </Picture>
-              <TransitionLink
-                href={`/work/${next.slug}`}
-                className={styles.nextLink}
-                aria-label={`Next project: ${next.title}`}
-              />
-            </div>
-
-            <div className={styles.allWork}>
-              <PillLink href="/work">All work</PillLink>
-            </div>
-          </section>
+          <NextProject project={next} look={project.slug === 'project-two' ? 'opening' : 'peek'} />
         )}
       </main>
 

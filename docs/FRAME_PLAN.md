@@ -411,14 +411,16 @@ is shown.
    screenshots side by side at every width). On phones the first two take the page's width.
    Bands in one chapter touch and read as one backdrop. The laptop is two CSS shapes sized
    in container units, not a picture, so there is no device image to keep.
-5. A small, centred "Next project" teaser and the contact frame. The teaser is
-   a label, the next project's title, a modest picture
-   (about 360px wide at 1280px, never wider than the page) and an "All work"
-   button back to the Work section. One link covers the label, title and
-   picture; the button (a magnetic `PillLink`, not revealed) sits outside it and
-   opens the Work page, `/work`. The
-   next project wraps around to the first. Only space (one `--section-gap`)
-   separates the teaser from the bands above: no line.
+5. The next project (`NextProject`), which ends the page, right down to the footer's curtain
+   (no `--section-gap` under it). It was a small centred teaser until the owner asked for
+   something better (2026-12-29). A label, the project's name set and placed like the title
+   of the page it opens, its role and year, "All work" at the other end, and a picture cut
+   off by the end of the page, so there is visibly more of it to open. The whole section is
+   one link; "All work" sits above it. A mouse on it brings the picture up a little (28px at
+   most, 0.9s). On phones "All work" sits across from the label.
+   Two looks, until the owner picks one: `peek` (the next project's colour, its site coming
+   up on a laptop) and `opening` (the top of the next page as it is, on the page's own
+   colour). Project Two ends with `opening`, the others with `peek`.
 
 The project data is placeholder text until the real projects go in: each placeholder says what
 to write there. The screens of the first two are made-up websites
