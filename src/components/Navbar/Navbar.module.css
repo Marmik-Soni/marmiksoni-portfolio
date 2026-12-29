@@ -4,10 +4,12 @@
    it is painted over anything that is not positioned and shows through anything that
    is transparent: without this the bar would be gone, replaced by a block of the
    footer's grey. It is the page's own colour, so it changes with the theme as the
-   page does. */
+   page does.
+   One level above the page (`main`, also opaque, level 1), which starts right under the
+   bar and would cut whatever reaches past the bar's bottom edge: a link's focus ring. */
 .top {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   margin-inline: calc(-1 * var(--px));
   padding-inline: var(--px);
   background: var(--canvas);

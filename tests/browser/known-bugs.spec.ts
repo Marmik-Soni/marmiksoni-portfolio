@@ -300,3 +300,77 @@ test('Back and Forward change page like a link does, to where the visitor was', 
   expect(new Set(forward.filter((f) => f.home).map((f) => f.y))).toEqual(new Set([1500]));
   expect(new Set(forward.filter((f) => !f.home).map((f) => f.y))).toEqual(new Set([0]));
 });
+
+for (const { name, width } of [
+  { name: 'the bar', width: 1440 },
+  { name: 'the phone menu', width: 390 },
+]) {
+  test(`the focus ring is whole on every link and button in ${name}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, '/work');
+    if (width === 390) {
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('dialog')).toBeVisible();
+    }
+
+    const seen = new Set<string>();
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('Tab');
+      await after(400);
+      const ring = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        const { outlineWidth, outlineOffset, outlineColor } = getComputedStyle(el);
+        const box = el.getBoundingClientRect();
+        return {
+          name: el.textContent || el.getAttribute('aria-label') || '',
+          color: outlineColor,
+          left: box.left,
+          right: box.right,
+          top: box.top,
+          bottom: box.bottom,
+          out: parseFloat(outlineOffset) + parseFloat(outlineWidth) / 2,
+        };
+      });
+      seen.add(ring.name);
+
+      // The ring's colour is there in the middle of each of its sides.
+      const middle = { x: (ring.left + ring.right) / 2, y: (ring.top + ring.bottom) / 2 };
+      const shot = (await page.screenshot()).toString('base64');
+      const drawn = await page.evaluate(
+        async ({ shot, points, color }) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${shot}`;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext('2d')!;
+          context.drawImage(image, 0, 0);
+          const wanted = color.match(/\d+/g)!.map(Number);
+          return points.map(({ x, y }) => {
+            const { data } = context.getImageData(Math.round(x) - 2, Math.round(y) - 2, 5, 5);
+            for (let at = 0; at < data.length; at += 4) {
+              if ([0, 1, 2].every((c) => Math.abs(data[at + c] - wanted[c]) < 40)) return true;
+            }
+            return false;
+          });
+        },
+        {
+          shot,
+          color: ring.color,
+          points: [
+            { x: middle.x, y: ring.top - ring.out },
+            { x: ring.right + ring.out, y: middle.y },
+            { x: middle.x, y: ring.bottom + ring.out },
+            { x: ring.left - ring.out, y: middle.y },
+          ],
+        }
+      );
+      expect(drawn, `${ring.name}: top, right, bottom, left`).toEqual([true, true, true, true]);
+    }
+    expect(seen.size).toBe(5);
+  });
+}

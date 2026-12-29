@@ -62,8 +62,9 @@ grey).
   would scroll away with the page. `main` is also as wide as the screen (`margin-inline:
   -px; padding-inline: px`, the same content box as before), or the footer would show in
   the 20px gutters. **The navbar is part of that covering layer too** (`.top` in
-  `Navbar.module.css`: a wrapper with the canvas as its background, `z-index: 1`, as
-  wide as the screen). The pinned footer fills the whole screen, the bar's strip
+  `Navbar.module.css`: a wrapper with the canvas as its background, as
+  wide as the screen; `z-index: 2` since 2026-12-29, one above `main`, which otherwise cut
+  the links' focus rings at the bar's bottom edge). The pinned footer fills the whole screen, the bar's strip
   included, and it paints over anything that is not positioned, so without `.top` the
   header was gone, replaced by a block of grey (the owner's report, 2026-12-06: it
   slipped past because the first checks only looked at the bottom of the page). The bar
@@ -103,6 +104,13 @@ grey).
 - Not tried on a physical phone or in Safari (sticky inside a transformed `.page` is
   expected to be fine; checked in Chromium only).
 
+### The footer's sizes
+
+Calm on purpose (the owner, 2026-12-29: "too large on text"): the headline is `28px + 42px *
+--p` (49px at 1440px, 59px at 1920px; it was `36px + 92px * --p`), the button `17px + 4px *
+--p`, the space between them `28px + 24px * --p`. The frame is still one screen: the rest is
+empty grey.
+
 ### The footer's bottom row
 
 Redone on 2026-12-04 after a reference footer the owner shared (two screenshots, a
@@ -115,10 +123,8 @@ over a value, in groups (`Footer.module.css`, `.bottom`):
   `site.socials`), `20px + 21px * --p` between links. The three groups share one
   top and one bottom (measured: label tops equal and value bottoms equal at 1440,
   1920, 769px). Labels are `max(11px, 9.6px + 4.2px * --p)`, uppercase, 0.05em,
-  `--soft`; values are the navbar's size (`17px + 3px * --p`) from about 1020px up and
-  a little smaller below it (owner, 2026-12-06: "lil smaller in mobile"): `min(17px +
-  3px * --p, 15.5px + 8.7px * --p)`, which is 15.5px at 320px, 15.7px at 430px,
-  16.3px at 768px, and meets the navbar curve at `--p` 0.263 (no jump), weight 500, `--ink`;
+  `--soft`; values are `15px + 2px * --p`, a step
+  under the navbar's (the owner, 2026-12-29, found the footer's text too large), weight 500, `--ink`;
   a link goes `--soft` on hover (it used to be the other way round: the whole row
   was grey). The links keep their soft magnetic lean. The gap from label to value is
   `10px + 14px * --p`.
