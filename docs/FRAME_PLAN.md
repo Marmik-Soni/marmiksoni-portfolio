@@ -418,9 +418,8 @@ is shown.
    off by the end of the page, so there is visibly more of it to open. The whole section is
    one link; "All work" sits above it. A mouse on it brings the picture up a little (28px at
    most, 0.9s). On phones "All work" sits across from the label.
-   Two looks, until the owner picks one: `peek` (the next project's colour, its site coming
-   up on a laptop) and `opening` (the top of the next page as it is, on the page's own
-   colour). Project Two ends with `opening`, the others with `peek`.
+   It is the top of the next page as it is, on the page's own colour: the owner's pick over
+   a band of the next project's colour with its site on a laptop.
 
 The project data is placeholder text until the real projects go in: each placeholder says what
 to write there. The screens of the first two are made-up websites

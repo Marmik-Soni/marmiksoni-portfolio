@@ -175,11 +175,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
           ))}
         </div>
 
-        {/* Two ideas side by side until the owner picks one (2026-12-29): Project Two ends
-            with "opening", every other project with "peek". */}
-        {next && (
-          <NextProject project={next} look={project.slug === 'project-two' ? 'opening' : 'peek'} />
-        )}
+        {next && <NextProject project={next} />}
       </main>
 
       <Footer />

@@ -1,45 +1,19 @@
-import type { CSSProperties } from 'react';
-import Image from 'next/image';
-import { Laptop } from '@/components/Laptop/Laptop';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
 import { Picture } from '@/components/Picture/Picture';
 import { PillLink } from '@/components/PillButton/PillLink';
 import { ProjectPreview } from '@/components/ProjectPreview/ProjectPreview';
 import { Reveal } from '@/components/Reveal/Reveal';
-import type { Project, ProjectImage } from '@/content/projects';
+import type { Project } from '@/content/projects';
 import styles from './NextProject.module.css';
 
-/** The project's site as it looks on a laptop, or its photo when it has no such screen. */
-function homeScreen(project: Project): ProjectImage {
-  for (const scene of project.chapters.flatMap((chapter) => chapter.scenes ?? [])) {
-    if (scene.show === 'laptop') return scene;
-  }
-  return project.image;
-}
-
-interface NextProjectProps {
-  project: Project;
-  /**
-   * How the page hands over to the next project. Both end cut off by the bottom of the page,
-   * so there is visibly more of it to open:
-   * - "peek": the next project's colour, with its site coming up on a laptop.
-   * - "opening": the top of the next page as it is, title, facts and picture in their places.
-   */
-  look: 'peek' | 'opening';
-}
-
-/** The end of a case study: the whole section opens the next one. */
-export function NextProject({ project, look }: NextProjectProps) {
-  const peek = look === 'peek';
-  const tone = peek ? project.tone : undefined;
-
+/**
+ * The end of a case study: the top of the next one as it is, its title and picture in the
+ * places they have on their own page, cut off by the end of this one. The whole section opens
+ * it. The owner's pick of two (2026-12-29).
+ */
+export function NextProject({ project }: { project: Project }) {
   return (
-    <section
-      className={`${styles.next} ${peek ? styles.peek : styles.opening}`}
-      style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}
-      data-tone={tone ? '' : undefined}
-      aria-label="Next project"
-    >
+    <section className={styles.next} aria-label="Next project">
       <Reveal className={styles.header}>
         <p className={`${styles.label} trim sans`} data-reveal="">
           Next project
@@ -56,21 +30,9 @@ export function NextProject({ project, look }: NextProjectProps) {
       <div className={styles.window}>
         <Picture className={styles.picture}>
           <div className={styles.lift}>
-            {peek ? (
-              <Laptop>
-                <Image
-                  src={homeScreen(project).src}
-                  alt=""
-                  fill
-                  placeholder="blur"
-                  sizes="(max-width: 768px) 100vw, 70vw"
-                />
-              </Laptop>
-            ) : (
-              <div className={styles.cover}>
-                <ProjectPreview project={project} sizes="(max-width: 560px) 100vw, 90vw" />
-              </div>
-            )}
+            <div className={styles.cover}>
+              <ProjectPreview project={project} sizes="(max-width: 560px) 100vw, 90vw" />
+            </div>
           </div>
         </Picture>
       </div>

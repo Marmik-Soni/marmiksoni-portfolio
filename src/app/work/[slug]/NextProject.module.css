@@ -12,18 +12,6 @@
   margin-top: calc(var(--section-gap) - var(--gap-y));
 }
 
-.peek {
-  padding-top: calc(56px + (184px - 56px) * var(--p));
-  background-color: var(--tone, color-mix(in srgb, var(--ink) 6%, var(--canvas)));
-}
-
-/* A project's colour is a light one in both themes, so everything on it is dark in both. */
-.peek[data-tone] {
-  --ink: #161616;
-  --canvas: #f4f4f2;
-  color: var(--ink);
-}
-
 .header {
   display: flex;
   flex-direction: column;
@@ -70,36 +58,20 @@
   grid-column: 1 / -1;
   grid-row: 2;
   display: flex;
-  justify-content: center;
+  padding-inline: var(--c);
+  aspect-ratio: 100 / 36;
   /* The ratio holds however tall the picture is: that is the cut. */
   min-height: 0;
   overflow: clip;
 }
 
-.peek .window {
-  padding-inline: var(--px);
-  aspect-ratio: 100 / 28;
-}
-
-.opening .window {
-  padding-inline: var(--c);
-  aspect-ratio: 100 / 36;
-}
-
 .window .picture {
+  width: 100%;
   flex: none;
   align-self: flex-start;
   overflow: visible;
   border-radius: 0;
   background: none;
-}
-
-.peek .picture {
-  width: 76%;
-}
-
-.opening .picture {
-  width: 100%;
 }
 
 .cover {
@@ -146,19 +118,11 @@
     margin-top: calc(-20px - 4px * var(--p));
   }
 
-  .peek .picture {
-    width: 100%;
-  }
-
-  .peek .window {
-    aspect-ratio: 100 / 42;
-  }
-
-  .opening .window {
+  .window {
     aspect-ratio: 100 / 46;
   }
 
-  .opening .cover {
+  .cover {
     aspect-ratio: 4 / 3;
   }
 }
