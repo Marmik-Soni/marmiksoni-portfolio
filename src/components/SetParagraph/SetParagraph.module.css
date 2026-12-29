@@ -1,6 +1,7 @@
 /* A set paragraph, like the reference: the first line starts where the step
-   titles start (the third column), every line then runs to both edges
-   (justified), with tight line spacing. The size is the same wherever it is
+   titles start (the third column), the lines after it start at the left edge,
+   with tight line spacing. Left-aligned at every width (owner, 2026-12-29): justified,
+   the lines had wide holes between the words. The size is the same wherever it is
    used. Phrases can be
    set in the lighter grey, to give it a rhythm.
    The indent is two columns and two gaps of the 12-column grid. A percentage in
@@ -11,21 +12,18 @@
 
   /* The smaller of two --p lines: the desktop curve, and a phone curve that is lower
      and steeper. They meet at about 750px, so from there up nothing changed. Below it
-     the type is about 85% of what it was (22.4px, not 26.4px, at 375px): a justified
-     line of 13em leaves holes of 3 to 4em between words ("meets      user-friendly"),
-     and of 15em far fewer (owner, 2026-12-06: justified on phones too). */
+     the type is about 85% of what it was (22.4px, not 26.4px, at 375px),
+     which gives a narrow line room for more words. */
   font-size: min(calc(26px + (60px - 26px) * var(--p)), calc(22px + 64px * var(--p)));
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.12;
-  text-align: justify;
-  text-justify: inter-word;
+  text-align: left;
   /* No word is ever cut (owner, 2026-12-06: "no cutting words please"): not by a
      browser's own hyphenation, and not at a hyphen inside a word (.whole below). */
   hyphens: none;
   text-indent: var(--indent);
-  /* Stops a lone word being left on the last line (and justified lines being
-     stretched far wider than their neighbours). */
+  /* Stops a lone word being left on the last line. */
   text-wrap: pretty;
 }
 
@@ -39,22 +37,10 @@
 }
 
 /* While the lines are revealed (components/Reveal) the text is split into one
-   block per line. A line alone in its block is not justified and would not be
-   indented, so both are restored by hand: every line is justified to its full
-   width, the first one is set in by the same indent as padding, and only the very
-   last stays left-aligned. When the split is undone the plain paragraph looks
-   exactly the same, so nothing moves. */
-.paragraph :global(.reveal-line) {
-  text-align: justify;
-  text-align-last: justify;
-}
-
+   block per line, which would lose the indent: the first line gets it back as
+   padding, so nothing moves when the split is undone. */
 .paragraph :global(.reveal-line:first-child) {
   padding-left: var(--indent);
-}
-
-.paragraph :global(.reveal-line:last-child) {
-  text-align-last: left;
 }
 
 .soft {
@@ -67,9 +53,8 @@
   white-space: nowrap;
 }
 
-/* Phones: still justified, like every other width (owner, 2026-12-06: the
-   left-aligned lines "look awkward"). Only the set-in first line changes: the grid's
-   two columns are too wide a step at 335px, so it is a quarter of the row. */
+/* Phones: the grid's two columns are too wide a step at 335px, so the first line is
+   set in by a quarter of the row. */
 @media (max-width: 768px) {
   .paragraph {
     --indent: 25%;

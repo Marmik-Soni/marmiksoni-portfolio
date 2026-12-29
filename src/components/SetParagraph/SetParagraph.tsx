@@ -59,7 +59,7 @@ function softWords(text: string) {
 /**
  * A "set" paragraph in large type, used above the Process steps: the
  * first line starts at the third column of the 12-column grid (where the step
- * titles start), every line then runs to both edges, with tight leading. Lines
+ * titles start), the lines after it start at the left edge, with tight leading. Lines
  * rise out of a mask one after another (components/Reveal).
  *
  * See SetParagraph.module.css for how the reveal keeps the lines identical to

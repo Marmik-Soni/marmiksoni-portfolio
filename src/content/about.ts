@@ -17,18 +17,22 @@ export const aboutTitle = ['I help brands stand out', 'in the digital era'] as c
 export const aboutIntroRest =
   'My work sits where creativity meets user-friendly interfaces, and my background in design, code, and interaction lets me approach each project from every angle.';
 
-/** The same words for the home page, with a few phrases in the lighter grey (`soft`).
- *  A mark that follows a grey word is grey too: on its own it counts as a separate word
- *  when the reveal splits the lines. */
+/**
+ * The same words for the home page: the key phrases dark, the rest in the lighter grey
+ * (`soft`). To swap them round, move `soft` to the other pieces. Keep a comma or full
+ * stop in the same piece as the word before it: on its own it counts as a word when the
+ * reveal splits the lines.
+ */
 export const aboutIntro: ParagraphPart[] = [
-  { text: 'I help brands ' },
-  { text: 'stand out', soft: true },
-  { text: ' in the digital era. My work sits where ' },
-  { text: 'creativity meets user-friendly interfaces,', soft: true },
+  { text: 'I help brands ', soft: true },
+  { text: 'stand out' },
+  { text: ' in the digital era. My work sits where ', soft: true },
+  { text: 'creativity meets user-friendly interfaces,' },
   {
     text: ' and my background in design, code, and interaction lets me approach each project from ',
+    soft: true,
   },
-  { text: 'every angle.', soft: true },
+  { text: 'every angle.' },
 ];
 
 export const aboutLead =

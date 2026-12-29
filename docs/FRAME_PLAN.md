@@ -191,17 +191,12 @@ in three parts:
 1. **Intro** (shown above the Process steps since 2026-12-29): "I help brands stand out in the digital era. My work sits where
    creativity meets ..." in the set-paragraph style, the same as the Process intro.
    The style lives in one place, `components/SetParagraph`: from tablet width up
-   the first line starts at the third column, every line is justified to both
-   edges, leading is tight (1.12) and the size is `calc(26px + 34px * var(--p))`
-   (52px at 1920px; 3 lines at 1920px, 4 at 1440px, 8 on a 375px phone). On phones
-   (768px and below) the paragraph is justified too (owner, 2026-12-06: left-aligned
-   lines "look awkward"), with the first line set in by 25% instead of two columns.
-   A justified line of 335px at 26px (13em) leaves holes of 3 to 4em between words, so
-   the size is the smaller of the desktop curve and `22px + 64px * --p` (they meet at
-   about 750px; 22.7px at 375px): 15em, which cuts the loose lines from 5 to 1 or 3
-   (gaps over 1.2em, both home paragraphs, 360 to 430px). Some remain at every phone
-   width, and they are always long words ("preferences personal", "close
-   collaboration"). Words are never cut (owner, 2026-12-06): no hyphenation, and a word
+   the first line starts at the third column and the rest at the left edge (at 768px and
+   below the first line is set in by 25% instead). Left-aligned at every width (owner,
+   2026-12-29; justified before, which left wide holes between the words, worst on
+   phones), leading is tight (1.12) and the size is the smaller of
+   `calc(26px + 34px * var(--p))` and `22px + 64px * --p` (they meet at about 750px;
+   52px at 1920px, 22.7px at 375px). Words are never cut (owner, 2026-12-06): no hyphenation, and a word
    with a hyphen inside ("user-friendly") is held on one line (see "Justified or
    indented paragraphs" in `docs/TEXT_REVEAL.md`, which also says why hyphenation would
    need the reveal changed first).
@@ -219,7 +214,7 @@ Both text blocks are trimmed (`.trim`), so they are spaced with `gap`. On phones
 margins.
 
 Phrases can be set in the lighter grey by passing parts instead of a string to
-`SetParagraph` (the About intro does, on "stand out", "creativity meets user-friendly
+`SetParagraph` (the About intro does, for everything but "stand out", "creativity meets user-friendly
 interfaces" and "every angle"; owner, 2026-12-29).
 
 ### Process (was Services)
