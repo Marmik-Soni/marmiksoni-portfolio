@@ -41,9 +41,13 @@ function ProjectFrame({ project }: { project: Project }) {
       const y = event.clientY - rect.top;
       const nowInside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
 
-      // On the way in, start at the pointer instead of flying over from the corner.
-      if (nowInside && !inside) gsap.set(label, { x, y });
-      if (nowInside) {
+      // On the way in, start at the pointer instead of flying over from where the mouse
+      // last left. The second value is where the follow starts: without it, it goes on
+      // from its own last place, whatever the label was set to.
+      if (nowInside && !inside) {
+        xTo(x, x);
+        yTo(y, y);
+      } else if (nowInside) {
         xTo(x);
         yTo(y);
       }

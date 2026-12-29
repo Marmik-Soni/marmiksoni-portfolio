@@ -106,8 +106,25 @@ function mailtoFor(values: ContactValues) {
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 }
 
+/**
+ * The send, for a browser. The request itself can fail (no connection, a server that is
+ * down, a new version of the site since the page was opened), and an error thrown in an
+ * action replaces the whole page, and what they wrote with it. So it becomes an ordinary
+ * failed send, which keeps their words and offers the email link.
+ */
+async function sendFromBrowser(previous: ContactState, data: FormData): Promise<ContactState> {
+  try {
+    return await submitContact(previous, data);
+  } catch {
+    return { status: 'failed', values: readContactForm(data) };
+  }
+}
+
 export function ContactForm() {
-  const [state, formAction, pending] = useActionState(submitContact, INITIAL_CONTACT_STATE);
+  // Without JavaScript the browser posts the form to the server action itself, which only
+  // works with the action as it is, not wrapped. The answer comes with the next page.
+  const [posted, postAction] = useActionState(submitContact, INITIAL_CONTACT_STATE);
+  const [state, send, pending] = useActionState(sendFromBrowser, posted);
   const [clientErrors, setClientErrors] = useState<ContactErrors | null>(null);
   // The last failed result whose time on the button is over. A result that came with
   // the page itself (a send without JavaScript) starts out over, so it shows at once.
@@ -238,7 +255,7 @@ export function ContactForm() {
     setClientErrors(null);
     sending.current = true;
     const data = new FormData(form);
-    startTransition(() => formAction(data));
+    startTransition(() => send(data));
   };
 
   // Changing anything after a delivery makes the button a Send button again. And once
@@ -266,7 +283,7 @@ export function ContactForm() {
     <Reveal when="load">
       <form
         ref={formRef}
-        action={formAction}
+        action={postAction}
         onSubmit={handleSubmit}
         onInput={handleInput}
         noValidate

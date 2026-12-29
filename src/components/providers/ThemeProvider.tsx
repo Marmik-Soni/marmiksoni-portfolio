@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, useCallback, useContext, useSyncExternalStore, ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  ReactNode,
+} from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -28,16 +36,40 @@ function subscribe(onChange: () => void) {
   return () => observer.disconnect();
 }
 
+/** Whether the visitor has picked a theme, now or on an earlier visit. */
+function hasStoredTheme(): boolean {
+  try {
+    return window.localStorage.getItem('theme') !== null;
+  } catch {
+    return false;
+  }
+}
+
 // The server cannot know the visitor's theme; hydration renders 'light' and
 // React re-renders with the real value right after.
 const getServerTheme = (): Theme => 'light';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore(subscribe, readTheme, getServerTheme);
+  // Also remembered here, for a browser that does not allow storage.
+  const chosen = useRef(false);
+
+  // Until the visitor picks a theme, the page follows their system, also when it changes
+  // while the page is open (many switch by themselves in the evening).
+  useEffect(() => {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    const follow = () => {
+      if (chosen.current || hasStoredTheme()) return;
+      document.documentElement.setAttribute('data-theme', dark.matches ? 'dark' : 'light');
+    };
+    dark.addEventListener('change', follow);
+    return () => dark.removeEventListener('change', follow);
+  }, []);
 
   const toggleTheme = useCallback(() => {
     const next: Theme = readTheme() === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
+    chosen.current = true;
     try {
       window.localStorage.setItem('theme', next);
     } catch {

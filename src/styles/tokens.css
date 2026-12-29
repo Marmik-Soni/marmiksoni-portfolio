@@ -12,7 +12,8 @@
   --font-2-cap: 0.719;
   --canvas: #f4f4f3;
   --ink: #0f0f0f;
-  --soft: #777777;
+  /* Small text in it needs a contrast of 4.5 on --canvas (5.2) and on --band (4.7). */
+  --soft: #666666;
   --line: rgba(17, 17, 17, 0.1);
   /* A hairline between parts of a page (the About page's rule and the lines
      over its achievements): a little stronger than --line, which is the grey
