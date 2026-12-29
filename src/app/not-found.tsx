@@ -19,7 +19,7 @@ export default function NotFound() {
             The link may be old, or the address may have a typo.
           </p>
         </Reveal>
-        {/* Not in the reveal: its mask would cut the button's edge (AGENTS.md, section 6). */}
+        {/* Not in the reveal: only text is revealed, never a button (AGENTS.md, section 6). */}
         <PillLink href="/">Back home</PillLink>
       </div>
     </main>
