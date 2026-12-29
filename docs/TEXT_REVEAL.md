@@ -30,7 +30,10 @@ sets off at full speed, which reads as a snap however long it lasts.
 
 **Back and forward show the page as it was.** What the browser's back button brings back does
 not arrive again (`wasRestored`, `lib/restored.ts`): text, titles, pictures and the "Live site"
-button are simply there.
+button are simply there. The page itself changes with the same transition as a link (the owner,
+2026-12-29), and opens where it was left: the site keeps the scroll positions itself
+(`lib/scrollMemory.ts`), because the browser would scroll the old page while the new one loads.
+A swipe that the browser animates itself (`hasUAVisualTransition`) gets no second animation.
 
 **A stall does not make text jump.** `gsap.ticker.lagSmoothing(100, 33)`
 (`SmoothScrollProvider`): after a frame longer than 100ms, animations carry on from where they

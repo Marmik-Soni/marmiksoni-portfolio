@@ -18,6 +18,7 @@ import { ScrollTrigger } from '@/lib/gsap';
 import { FROM_MENU_CLASS, prefersReducedMotion, TRANSITION_CLASS } from '@/lib/motion';
 import { closeGate } from '@/lib/pageGate';
 import { forgetRestored } from '@/lib/restored';
+import { arriveAtEntry, keepScrollPositions, leaveEntry } from '@/lib/scrollMemory';
 import { finishTap, tapIn } from '@/lib/tap';
 
 /**
@@ -34,8 +35,10 @@ import { finishTap, tapIn } from '@/lib/tap';
  * both pages on screen and leaving no transform behind. Without the API (or with reduced
  * motion) the page simply changes.
  *
- * The back/forward buttons are plain navigation too, and what they bring back is simply there
- * (`lib/restored.ts`).
+ * The browser's back and forward buttons play it too (the owner, 2026-12-29), onto the page as
+ * it was left: at the same place (`lib/scrollMemory.ts`), its text and pictures simply there
+ * (`lib/restored.ts`). A swipe back on a phone has the browser's own animation, so ours does
+ * not play after it.
  */
 type Navigate = (href: string, link: HTMLElement, options: Options) => void;
 
@@ -44,6 +47,19 @@ interface Options {
   covered?: () => void;
   /** Runs just before the old page is photographed. */
   beforePhoto?: () => void;
+}
+
+/** One page change, whatever asked for it. */
+interface Change {
+  /** The address it goes to, whole. */
+  url: URL;
+  /** False: the page simply changes. */
+  animate?: boolean;
+  /** Where the new page is shown from, if not from its top (or its #section). */
+  scrollTo?: number;
+  link?: HTMLElement;
+  /** Asks the router for the page. Back and forward: the browser already has. */
+  go?: () => void;
 }
 
 const NavigateContext = createContext<Navigate | null>(null);
@@ -67,34 +83,22 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const running = useRef<Running | null>(null);
   const pathname = usePathname();
 
+  /** The page on screen. The address is ahead of it while Back or Forward loads. */
+  const shown = useRef(pathname);
+
   // Runs once the new route is in the DOM, after its own effects.
   useLayoutEffect(() => {
+    shown.current = pathname;
+    arriveAtEntry();
     running.current?.arrived(pathname);
   }, [pathname]);
 
+  useEffect(() => keepScrollPositions(jumpTo), []);
+
   useClicksDuringTransition(running);
 
-  // Back or forward while a page is still loading: that is where the visitor is going now.
-  useEffect(() => {
-    const onPopState = () => running.current?.cancel();
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  const navigate = useCallback<Navigate>(
-    (href, link, { covered, beforePhoto }) => {
-      if (running.current?.href === href) return; // double click
-      // Another link: the last press wins. Drop what is loading or playing.
-      running.current?.cancel();
-      forgetRestored();
-
-      const url = new URL(href, window.location.href);
-      if (url.pathname === window.location.pathname) {
-        covered?.();
-        router.push(href);
-        return;
-      }
-
+  const change = useCallback(
+    ({ url, animate = true, scrollTo, link, go, covered, beforePhoto }: Change & Options) => {
       const root = document.documentElement;
       let done = false;
       let inPlace = false;
@@ -104,7 +108,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       const cleanUp = () => {
         if (done) return;
         done = true;
-        link.removeAttribute('aria-busy');
+        link?.removeAttribute('aria-busy');
         root.classList.remove(TRANSITION_CLASS, FROM_MENU_CLASS);
         if (running.current === me) running.current = null;
         resolvePlaced();
@@ -115,7 +119,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         const target = url.hash
           ? document.getElementById(decodeURIComponent(url.hash.slice(1)))
           : null;
-        jumpTo(target ?? 0);
+        jumpTo(scrollTo ?? target ?? 0);
       };
 
       /** The new page, loaded, takes the old one's place. */
@@ -131,9 +135,10 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       /** Everything is here: photograph the old page and open the window on the new one. */
       const play = () => {
         if (done || inPlace) return;
-        link.removeAttribute('aria-busy');
+        link?.removeAttribute('aria-busy');
 
         if (
+          !animate ||
           typeof document.startViewTransition !== 'function' ||
           document.visibilityState === 'hidden' ||
           prefersReducedMotion()
@@ -169,7 +174,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       };
 
       const me: Running = {
-        href,
+        href: url.href,
         transition: null,
         cancel: () => {
           me.transition?.skipTransition();
@@ -200,7 +205,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
               try {
                 place();
               } catch {
-                window.scrollTo(0, 0);
+                window.scrollTo(0, scrollTo ?? 0);
               }
               finish();
             }, 60);
@@ -210,12 +215,58 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       running.current = me;
 
       // Seen only if the page takes a moment (`a[aria-busy]`, styles/transition.css).
-      link.setAttribute('aria-busy', 'true');
+      link?.setAttribute('aria-busy', 'true');
       const gate = closeGate(url.pathname, play);
-      router.push(href, { scroll: false });
+      go?.();
     },
-    [router]
+    []
   );
+
+  const navigate = useCallback<Navigate>(
+    (href, link, options) => {
+      const url = new URL(href, window.location.href);
+      if (running.current?.href === url.href) return; // double click
+      // Another link: the last press wins. Drop what is loading or playing.
+      running.current?.cancel();
+      forgetRestored();
+
+      if (url.pathname === shown.current) {
+        options.covered?.();
+        router.push(href);
+        return;
+      }
+      change({ url, link, go: () => router.push(href, { scroll: false }), ...options });
+    },
+    [router, change]
+  );
+
+  // The browser's back and forward buttons.
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      // Whatever is loading or playing: this is where the visitor is going now.
+      running.current?.cancel();
+      // An address typed by hand (#section): the browser's own business.
+      if (!event.state?.__NA) return;
+
+      const url = new URL(window.location.href);
+      const y = leaveEntry(event.state);
+      if (url.pathname === shown.current) {
+        // Another place on the same page.
+        arriveAtEntry();
+        const section = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+        jumpTo(y ?? section ?? 0);
+        return;
+      }
+      // A browser too old to say whether it animated the swipe itself: assume it did where
+      // there are fingers.
+      const animated =
+        event.hasUAVisualTransition ?? window.matchMedia('(pointer: coarse)').matches;
+      change({ url, scrollTo: y, animate: !animated });
+    };
+    // Before Next.js hears of it, so the gate is closed when it renders the page.
+    window.addEventListener('popstate', onPopState, { capture: true });
+    return () => window.removeEventListener('popstate', onPopState, { capture: true });
+  }, [change]);
 
   return <NavigateContext.Provider value={navigate}>{children}</NavigateContext.Provider>;
 }

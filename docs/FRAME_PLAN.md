@@ -285,10 +285,8 @@ with the subject near the middle.
   the picture, so a screen reader reads the heading before the image and a phone
   stacks title, text, photo with no reordering; the grid places the photo first on
   wider screens. The column is as tall as the photo and `justify-content:
-  space-between` puts the title and the description (`.header`) at the top and the areas of
-  expertise (`expertise` in projects.ts, one per
-  line, side by side below 1024px) and the buttons (`.details`) at the
-  bottom; `gap: var(--stack)` is the least
+  space-between` puts the title, the description and the areas of expertise
+  (`.header`) at the top and the buttons at the bottom; `gap: var(--stack)` is the least
   space between them. The title is trimmed, so its capitals sit about 10px under the
   photo's top edge and the chips' bottom edge 10px above its bottom one: level with the edges
   they looked off (the owner, 2026-12-29, who also asked for the description under the title
@@ -320,10 +318,15 @@ with the subject near the middle.
   study" button, so it has `tabindex="-1"` and `aria-hidden`: the button is the one
   real link for keyboard and screen readers. The cover is not inside the revealed
   text, because the text is rewritten while it animates.
-- Hover (mouse only): "See more" appears at the pointer the first time it enters the photo,
-  follows it, and stays where it was left when the pointer goes out (the owner, 2026-12-29:
-  "keep it there"; it used to hide); it never sits past the photo's edge, the photo
-  pushes in slightly. The title does nothing on hover: the owner found the underline
+- **Areas of expertise** (`expertise` in projects.ts): small highlighted tags under the
+  description, in the project's own pastel with fixed dark ink (the owner, 2026-12-29, after
+  a reference). They must not read as buttons: smaller, square-cornered (4px), no hover, and
+  away from the buttons.
+- Hover (mouse only): "See more" appears at the pointer anywhere on the project, the text
+  column included, follows it, and fades out as the pointer leaves the project or the
+  project scrolls away from under it, so there is never more than one (the owner,
+  2026-12-29; leaving it where the mouse went out was a misreading). It hides near the
+  buttons and never leaves the project's box. The photo pushes in slightly. The title does nothing on hover: the owner found the underline
   that used to draw under it "super ugly" and had it removed (2026-12-04), here and
   on the case study's next-project teaser, so `.project-underline` and `data-project`
   are gone; don't bring either back. On touch or with reduced motion, "See more" sits
@@ -333,7 +336,7 @@ with the subject near the middle.
   (the owner: not balanced, twice). The two other sketches they saw and did not
   pick: all text in one block at the left with the photo at the right (B), and the
   photo first with the title and description underneath (C).
-- Phones (768px and below): title, description, expertise and buttons (left-aligned), then the
+- Phones (768px and below): title, description, tags and buttons (left-aligned), then the
   photo across the page, each one `--stack` apart (the title's baseline to the
   description's capitals is one `--stack`, the same as the desktop minimum). The body
   is a column there and must have `align-items: stretch`: the photo has no width of

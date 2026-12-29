@@ -1,7 +1,7 @@
 /* Work: the projects, one after another, in normal scroll (nothing pins or
    steps). Each is one wide photo on the left (the first eight of twelve columns) and
    a text column at its right: the title at the top with the short description right under
-   it, then the areas of expertise and two small buttons at the bottom. Both ends sit 10px
+   it, then the areas of expertise, and two small buttons at the bottom. Both ends sit 10px
    inside the photo's edges. */
 .work {
   margin-top: var(--section-gap);
@@ -22,8 +22,8 @@
 }
 
 .frame {
-  /* The least space between the text column's two ends (title and description, expertise
-     and buttons), and between the text and the photo when they stack on a phone. */
+  /* The least space between the text column's two ends (title, description and
+     expertise, then the buttons), and between the text and the photo when they stack on a phone. */
   --stack: calc(20px + (40px - 20px) * var(--p));
 
   /* The link below covers the whole project. */
@@ -53,8 +53,8 @@
 
 /* ── Photo and text column ─────────────────────────────────── */
 /* The 12-column grid: the photo in the first eight columns, the text in the last four.
-   The text column is as tall as the photo (stretch): the title and description hang from
-   its top and the expertise and buttons rest on its bottom, so the column has
+   The text column is as tall as the photo (stretch): the title, description and expertise
+   hang from its top and the buttons rest on its bottom, so the column has
    the photo's height instead of a void under a short block of text (the owner found
    the title-over-photo layouts unbalanced twice, 2026-12-04, and chose this one from
    four sketches). The markup has the text first (the heading before the picture); the
@@ -66,7 +66,7 @@
   align-items: stretch;
 }
 
-/* The title and description at the top, the expertise and buttons at the bottom, on one left
+/* The title, description and expertise at the top, the buttons at the bottom, on one left
    edge, 10px in from the photo's top and bottom: exactly level with it looked off (the owner,
    2026-12-29).
    Spaced with `gap` (the least space between them on a short photo), never margins
@@ -83,8 +83,7 @@
   padding: 10px 0 10px var(--gap);
 }
 
-.header,
-.details {
+.header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -98,15 +97,30 @@
   text-wrap: pretty;
 }
 
-/* One area per line, in the lighter grey: it is there to be glanced at. */
+/* Highlighted, in the project's own pastel (the owner, 2026-12-29, after a reference), and
+   not like the buttons: small, flat, square-cornered, and up here with the text, away from
+   them. The ink is fixed dark on that fixed colour; a project with no pastel gets the grey
+   of the theme. */
 .expertise {
-  --L: 1.4;
   list-style: none;
   display: flex;
-  flex-direction: column;
-  gap: 0.7em;
-  color: var(--soft);
-  font-size: calc(15px + (20px - 15px) * var(--p));
+  flex-wrap: wrap;
+  gap: 0.45em;
+  font-family: var(--font-2);
+  font-size: calc(13px + (17px - 13px) * var(--p));
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.expertise li {
+  padding: 0.4em 0.65em;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.expertise[style] li {
+  background: var(--tag);
+  color: #161616;
 }
 
 /* ── Buttons ───────────────────────────────────────────────── */
@@ -139,15 +153,17 @@
 }
 
 /* ── "See more" ────────────────────────────────────────────── */
-/* Default (touch, or reduced motion): always visible in the photo's corner. */
+/* Default (touch, or reduced motion): always visible in the photo's corner, which is the
+   project's own corner at every width. */
 .label {
   position: absolute;
   left: 12px;
   bottom: 12px;
-  z-index: 1;
+  /* Above the buttons' level: it steps aside for them itself (Work.tsx). */
+  z-index: 4;
   padding: 0.7em 1.3em;
   border-radius: 999px;
-  /* Fixed colours, not the theme's: it sits on a photo, so it has to be
+  /* Fixed colours, not the theme's: it sits on a photo most of the time, so it has to be
      readable on dark and light pictures in either theme. */
   background: #f4f4f3;
   color: #0f0f0f;
@@ -160,7 +176,7 @@
   pointer-events: none;
 }
 
-/* With a mouse: it follows the pointer over the photo (Work.tsx moves it with
+/* With a mouse: it follows the pointer over the project (Work.tsx moves it with
    x and y; `translate` and `scale` are separate properties, so they don't fight). */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .label {
@@ -171,7 +187,7 @@
     scale: 0.6;
     opacity: 0;
     transition:
-      opacity 0.3s ease,
+      opacity 0.25s ease,
       scale 0.5s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
@@ -195,14 +211,6 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-}
-
-/* A narrow text column: the areas share a line, so the column stays within the photo. */
-@media (max-width: 1023px) {
-  .expertise {
-    flex-flow: row wrap;
-    column-gap: 1.2em;
-  }
 }
 
 /* ── Phones ────────────────────────────────────────────────── */

@@ -99,49 +99,63 @@ test('5: the first headline does not wait for the scripts', async ({ page }) => 
   await expect(headline).toHaveCSS('opacity', '1', { timeout: 1000 });
 });
 
-test('9: “See more” appears at the mouse, stays when it leaves, and follows it again', async ({
+test('9: “See more” follows the mouse over the whole project and goes when it leaves', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '/');
-  const label = page.getByText('See more').first();
+  const labels = page.getByText('See more');
+  const label = labels.first();
+  const title = page.getByRole('heading', { name: 'Project One' });
+  await title.scrollIntoViewIfNeeded();
   const photo = page.locator('[data-photo]').first();
-  await photo.scrollIntoViewIfNeeded();
-  await after(2500); // the photo has arrived
+  await page.evaluate(() => {
+    const top = document.querySelector('[data-photo]')!.getBoundingClientRect().top;
+    window.scrollTo(0, window.scrollY + top - 100);
+  });
+  await after(2000); // the project has arrived
 
   const box = await photo.boundingBox();
-  if (!box) throw new Error('The photo is not on screen.');
-  const y = Math.max(box.y, 0) + 200;
-  const left = { x: box.x + 200, y };
-  const right = { x: box.x + box.width - 200, y };
-  const outside = { x: box.x + box.width / 2, y: box.y - 40 };
+  const text = await title.boundingBox();
+  if (!box || !text) throw new Error('The project is not on screen.');
   const distance = async (x: number) => {
     const at = await label.boundingBox();
     if (!at) throw new Error('The label is not on screen.');
     return Math.abs(at.x + at.width / 2 - x);
   };
+  const showing = () =>
+    labels.evaluateAll((all) => all.filter((el) => getComputedStyle(el).opacity !== '0').length);
 
-  await page.mouse.move(left.x, left.y);
+  const onPhoto = { x: box.x + 200, y: box.y + 200 };
+  const onText = { x: text.x + 120, y: box.y + box.height / 2 };
+
+  await page.mouse.move(onPhoto.x, onPhoto.y);
   await after(50);
-  expect(await distance(left.x), 'distance from the mouse (px)').toBeLessThan(80);
+  expect(await distance(onPhoto.x), 'distance from the mouse (px)').toBeLessThan(80);
 
-  // It stays, and it is all there, not cut by the photo's edge.
-  await after(800);
-  await page.mouse.move(outside.x, outside.y);
-  await after(800);
+  // Over the text too, whole.
+  await page.mouse.move(onText.x, onText.y);
+  await page.mouse.move(onText.x - 2, onText.y);
+  await after(1000);
   await expect(label).toHaveCSS('opacity', '1');
-  expect(await distance(left.x), 'distance from where it was left (px)').toBeLessThan(80);
+  expect(await distance(onText.x), 'distance from the mouse (px)').toBeLessThan(80);
 
-  await page.mouse.move(right.x, right.y);
-  await page.mouse.move(right.x - 2, right.y);
-  await after(1000);
-  expect(await distance(right.x), 'distance from the mouse (px)').toBeLessThan(80);
+  // Never in the way of a button.
+  const button = await page.getByRole('link', { name: 'Case study: Project One' }).boundingBox();
+  if (!button) throw new Error('The button is not on screen.');
+  await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2);
+  await expect.poll(showing).toBe(0);
 
-  await page.mouse.move(box.x + box.width - 1, y);
-  await after(1000);
-  const at = await label.boundingBox();
-  if (!at) throw new Error('The label is not on screen.');
-  expect(at.x + at.width).toBeLessThanOrEqual(box.x + box.width);
+  // Gone once the mouse is out, or the project has scrolled away from under it.
+  await page.mouse.move(onPhoto.x, onPhoto.y);
+  await expect.poll(showing).toBe(1);
+  await page.mouse.move(onPhoto.x, box.y - 40);
+  await expect.poll(showing).toBe(0);
+
+  await page.mouse.move(onPhoto.x, onPhoto.y);
+  await expect.poll(showing).toBe(1);
+  await page.evaluate(() => window.scrollBy(0, -700));
+  await expect.poll(showing).toBe(0);
 });
 
 test('10: the last click on the Work layout switch wins', async ({ page }) => {
@@ -227,4 +241,62 @@ test('14: the 404 page’s button is never cut off', async ({ page }) => {
   expect(await page.evaluate(() => [...(window as unknown as { cut: Set<string> }).cut])).toEqual(
     []
   );
+});
+
+test('Back and Forward change page like a link does, to where the visitor was', async ({
+  page,
+}) => {
+  await open(page, '/');
+  await scrollThrough(page);
+  await after(2000); // the scroll has come to rest
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await after(300);
+  expect(await page.evaluate(() => window.scrollY)).toBe(1500);
+  await page.getByRole('link', { name: 'Case study: Project One' }).evaluate((el) => {
+    (el as HTMLElement).click();
+  });
+  await expect(page).toHaveURL(/project-one$/);
+  await after(1500);
+
+  // Every frame: how far down the page is, whose it is, and if two pages are on screen.
+  await page.evaluate(() => {
+    const seen: { y: number; home: boolean; moving: boolean }[] = [];
+    Object.assign(window, { seen });
+    const look = () => {
+      seen.push({
+        y: Math.round(window.scrollY),
+        home: Boolean(document.getElementById('work')),
+        moving: document
+          .getAnimations()
+          .some((a) =>
+            (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')
+          ),
+      });
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const seen = () =>
+    page.evaluate(() =>
+      (window as unknown as { seen: { y: number; home: boolean; moving: boolean }[] }).seen.splice(
+        0
+      )
+    );
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await after(1500);
+  const back = await seen();
+  expect(back.some((frame) => frame.moving)).toBe(true);
+  // The page being left does not jump, and the one that opens is there from its first frame.
+  expect(new Set(back.filter((f) => !f.home).map((f) => f.y))).toEqual(new Set([0]));
+  expect(new Set(back.filter((f) => f.home).map((f) => f.y))).toEqual(new Set([1500]));
+
+  await page.goForward();
+  await expect(page).toHaveURL(/project-one$/);
+  await after(1500);
+  const forward = await seen();
+  expect(forward.some((frame) => frame.moving)).toBe(true);
+  expect(new Set(forward.filter((f) => f.home).map((f) => f.y))).toEqual(new Set([1500]));
+  expect(new Set(forward.filter((f) => !f.home).map((f) => f.y))).toEqual(new Set([0]));
 });

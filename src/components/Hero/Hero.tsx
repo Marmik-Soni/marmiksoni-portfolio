@@ -12,7 +12,7 @@ export function Hero() {
       {/* No forced line break: the lede takes the room beside the headline and wraps
           (balanced) to fit it, two lines when there is plenty, more when there is not. */}
       <p className={`${styles.lede} trim sans`} data-reveal="">
-        Shaping web experiences around user journeys and business goals.
+        shaping web experiences around user journeys and business goals.
       </p>
       {/* Phones and small tablets only: the portrait fills what is left of the first
           screen. Wider screens have it in the next section (Editorial), and a hidden
