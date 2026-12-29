@@ -5,11 +5,11 @@
    bands' own colour: no lines. Sizes come from the --p curve. */
 .main {
   --gap-y: calc(40px + (112px - 40px) * var(--p));
-  /* The facts and the story are set in from both sides by one column (and its
-     gap) of the 12-column grid, so they sit inside the picture's edges like a
-     caption. A percentage here is the width of the element it is used on, which
-     is the full page width for both. */
-  --inset: calc((100% - 11 * var(--gap)) / 12 + var(--gap));
+  /* The title, the facts and the story share one left edge, the titles' (--e), and
+     keep the same room at the right. The picture is wider, evenly on both sides (--c,
+     the cards' edge), as on the reference (the owner, 2026-12-29). Both are the page's
+     own padding on a phone. */
+  --inset: calc(var(--e) - var(--px));
 
   display: flex;
   flex-direction: column;
@@ -34,10 +34,9 @@
    browser reads last. */
 .header .title {
   font-size: calc(var(--page-title) * 1.143);
-  /* `.page-title` shifts the first letter's side bearing by 0.05em of its own size;
-     here the size is larger, so take the shift from the page-title size instead,
-     and the edge stays exactly where every other page's is. */
-  margin-left: calc(var(--e) - var(--px) - 0.05 * var(--page-title));
+  /* Shifted by the first letter's side bearing, so its stem stands exactly over the
+     facts' first letters below. */
+  margin-left: calc(var(--e) - var(--px) - 0.07em);
   text-wrap: balance;
   /* The title is trimmed to its baseline; keep its descenders clear. */
   padding-bottom: calc(1em * var(--font-desc));
@@ -90,7 +89,9 @@
 }
 
 /* ── Wide picture ──────────────────────────────────────────── */
+/* An even step wider than the text on both sides (see .main). */
 .cover {
+  margin-inline: calc(var(--c) - var(--px));
   aspect-ratio: 5 / 3;
 }
 
@@ -222,12 +223,11 @@
 
 /* ── Phones ────────────────────────────────────────────────── */
 @media (max-width: 768px) {
-  /* The facts and the story stack, full width, and the button goes under the
+  /* The facts and the story stack, one column, and the button goes under the
      facts, on their left edge, one fact-gap below the last. */
   .facts,
   .story {
     grid-template-columns: 1fr;
-    padding-inline: 0;
     row-gap: calc(24px + (40px - 24px) * var(--p));
   }
 
@@ -235,7 +235,6 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    padding-inline: 0;
     row-gap: calc(24px + (40px - 24px) * var(--p));
   }
 

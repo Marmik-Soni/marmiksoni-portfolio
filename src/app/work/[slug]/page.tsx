@@ -76,7 +76,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
 
         {/* The first picture. */}
         <Picture when="load" className={styles.cover}>
-          <ProjectPreview project={project} sizes="100vw" priority />
+          <ProjectPreview project={project} sizes="(max-width: 560px) 100vw, 90vw" priority />
         </Picture>
 
         <section className={styles.story} aria-label="Case study">

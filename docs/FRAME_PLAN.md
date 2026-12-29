@@ -371,11 +371,11 @@ case studies (format only; the wording and look are ours):
 
 1. A big title (`--work-title`), then the facts in three columns: Role, Built
    with, Year. A soft label above each value, no lines. The facts and the story
-   are set in from both sides by one column of the 12-column grid
-   (`--inset` in case.module.css), so they read as a caption under the title.
+   stand on the title's own edge (`--e`; `--inset` in case.module.css), with the same room
+   at the right (the owner, 2026-12-29: title, facts and picture had three unrelated edges).
    **The "Live site" button (`LiveButton`) is at the right end of that row**, in
    the third column: its right edge is the story's third column's right edge (so
-   the space at its right equals the first fact's at its left: 115px each side at
+   the space at its right equals the first fact's at its left: 217px each side at
    1440px) and its centre is the facts' vertical centre (measured: equal). It is
    the site's small chip (`components/Chip`, shared with the home page's Work
    frames), not the big round ink circle that sat on the picture's top edge before
@@ -386,7 +386,8 @@ case studies (format only; the wording and look are ours):
    fits beside "Year" with room to spare (no overlap down to there); on phones the
    facts stack and the chip goes under them on the same left edge, one fact-gap
    below the last.
-2. One wide picture (5:3; 4:3 on phones) inside the page gutters, with nothing on
+2. One wide picture (5:3; 4:3 on phones), an even step wider than the text on both sides
+   (`--c`, 110px from the screen's edges at 1440px, as on the reference), with nothing on
    its edge.
 3. The story, as three short columns set in like the facts (stacked on phones).
 4. The picture bands (`scenes` in projects.ts): one full-width band per picture,
