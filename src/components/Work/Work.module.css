@@ -157,8 +157,8 @@
 }
 
 /* ── "See more" ────────────────────────────────────────────── */
-/* Default (touch, or reduced motion): always visible in the photo's corner, which is the
-   project's own corner at every width. */
+/* For a mouse only. This is the still version (reduced motion): always visible in the photo's
+   corner. */
 .label {
   position: absolute;
   left: 12px;
@@ -178,6 +178,14 @@
   line-height: 1.2;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* A touch screen has none: people tap the picture or "Case study" anyway (the owner,
+   2026-12-29). The picture still opens the project. */
+@media (hover: none), (pointer: coarse) {
+  .label {
+    display: none;
+  }
 }
 
 /* With a mouse: it follows the pointer over the project (Work.tsx moves it with
@@ -243,9 +251,11 @@
     order: -1;
     aspect-ratio: 3 / 2;
   }
+}
 
-  /* Always shown on a touch screen: in the photo's corner, which is not the project's here.
-     The photo is as wide as the page and starts the project, so its height is known. */
+/* The still "See more" in a narrow window: the photo's corner is not the project's here. The
+   photo is as wide as the page and starts the project, so its height is known. */
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
   .label {
     top: calc((100vw - 2 * var(--px)) * 2 / 3 - 12px);
     bottom: auto;

@@ -531,3 +531,19 @@ test.describe('on a screen with a fractional pixel ratio', () => {
     expect(difference).toBeLessThan(6);
   });
 });
+
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true });
+
+  test('a project has no “See more”, and tapping its picture opens it', async ({ page }) => {
+    await open(page, '/');
+    const photo = page.locator('[data-photo]').first();
+    await photo.scrollIntoViewIfNeeded();
+    await after(1500); // the project has arrived
+    for (const label of await page.getByText('See more').all()) await expect(label).toBeHidden();
+    const box = await photo.boundingBox();
+    if (!box) throw new Error('The picture is not on screen.');
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(/\/work\/project-one$/);
+  });
+});

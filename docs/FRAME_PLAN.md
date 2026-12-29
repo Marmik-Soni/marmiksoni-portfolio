@@ -342,8 +342,9 @@ with the subject near the middle.
   buttons and never leaves the project's box. The photo pushes in slightly. The title does nothing on hover: the owner found the underline
   that used to draw under it "super ugly" and had it removed (2026-12-04), here and
   on the case study's next-project teaser, so `.project-underline` and `data-project`
-  are gone; don't bring either back. On touch or with reduced motion, "See more" sits
-  in the photo's corner all the time.
+  are gone; don't bring either back. A touch screen has no "See more" at all:
+  people tap the picture or "Case study" anyway (the owner, 2026-12-29). With a mouse and
+  reduced motion it rests in the photo's corner.
 - Tried and rejected on the same day: the title over a photo at the right with the
   description at its left, first with the buttons at the top and then at the bottom
   (the owner: not balanced, twice). The two other sketches they saw and did not

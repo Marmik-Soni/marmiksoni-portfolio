@@ -22,8 +22,8 @@ function ProjectFrame({ project }: { project: Project }) {
 
   // "See more" appears at the mouse anywhere on the project, text included, follows it, and
   // goes when the mouse leaves (the owner, 2026-12-29). It steps aside for the buttons, which
-  // do something else. It only runs with a real pointer and motion allowed; otherwise the
-  // CSS shows the label in the photo's corner all the time.
+  // do something else. It only runs with a mouse and motion allowed: with reduced
+  // motion the CSS rests the label in the photo's corner, and a touch screen has none.
   useEffect(() => {
     const frame = frameRef.current;
     const label = labelRef.current;
