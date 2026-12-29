@@ -39,6 +39,24 @@ function whole(text: string) {
 }
 
 /**
+ * Grey words, each in a span of its own that holds the word whole. One span round the
+ * whole phrase would run over a line end, and with a held word inside it the reveal
+ * breaks the lines in other places than the plain paragraph: the text then jumps when
+ * the reveal ends.
+ */
+function softWords(text: string) {
+  return text.split(/(\s+)/).map((piece, index) =>
+    index % 2 === 0 && piece ? (
+      <span key={index} className={`${styles.soft} ${styles.whole}`}>
+        {piece}
+      </span>
+    ) : (
+      piece
+    )
+  );
+}
+
+/**
  * A "set" paragraph in large type, used above the Process steps: the
  * first line starts at the third column of the 12-column grid (where the step
  * titles start), every line then runs to both edges, with tight leading. Lines
@@ -56,9 +74,7 @@ export function SetParagraph({ text, className, when }: SetParagraphProps) {
       <p className={styles.paragraph} data-reveal="">
         {parts.map((part, index) =>
           part.soft ? (
-            <span key={index} className={styles.soft}>
-              {whole(part.text)}
-            </span>
+            <Fragment key={index}>{softWords(part.text)}</Fragment>
           ) : (
             <Fragment key={index}>{whole(part.text)}</Fragment>
           )

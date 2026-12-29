@@ -219,7 +219,8 @@ Both text blocks are trimmed (`.trim`), so they are spaced with `gap`. On phones
 margins.
 
 Phrases can be set in the lighter grey by passing parts instead of a string to
-`SetParagraph` (the Process intro does; the About intro does not).
+`SetParagraph` (the About intro does, on "stand out", "creativity meets user-friendly
+interfaces" and "every angle"; owner, 2026-12-29).
 
 ### Process (was Services)
 
