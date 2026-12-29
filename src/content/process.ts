@@ -12,6 +12,10 @@
 
 import type { ParagraphPart } from '@/components/SetParagraph/SetParagraph';
 
+/**
+ * Not shown since 2026-12-29: the owner replaced it with the About intro (`aboutIntro`),
+ * which now leads into the steps. To bring it back, pass it to SetParagraph in Process.tsx.
+ */
 export const processIntro: ParagraphPart[] = [
   { text: 'I prioritise ' },
   { text: 'close collaboration', soft: true },

@@ -7,9 +7,9 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 
 | # | Frame | Rule |
 |---|---|---|
-| 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede's last line is one `--edge` above the screen edge, right-aligned, two lines on a tablet and three on a narrow phone. The two never overlap. |
-| 2 | **About** | An opening paragraph in large type (the set-paragraph style, see "About and the set paragraph"), then a row with smaller text on the left and the portrait on the right. The text's first capitals meet the portrait's top edge. |
-| 3 | **Process** | An intro line, then five steps, text only (no photos). Each row is a small step label, a big title and the description, all starting on the same top line (each is trimmed to its capitals). See "Process" below. |
+| 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede stands on the headline's left edge (right-aligned until 2026-12-29), and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
+| 2 | **About** | One row: smaller text on the left and the portrait on the right. The text's first capitals meet the portrait's top edge. |
+| 3 | **Process** | The About intro in large type (see "About and the set paragraph"), then five steps, text only (no photos). Each row is a small step label, a big title and the description, all starting on the same top line (each is trimmed to its capitals). See "Process" below. |
 | 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
 
 Between frames the page flows normally.
@@ -52,7 +52,8 @@ grey).
   step lighter than the dark page (`#121212`). The footer carries its own tokens
   (`.footer` in `Footer.module.css`: `--canvas #1c1c1c`, `--ink #f4f4f3`, `--soft
   #a0a0a0`, `--rule`), so the pill, the labels and the focus ring inside it never flip
-  with the theme. In the dark theme the About band (`--band`) is the same `#1c1c1c`.
+  with the theme. In the dark theme the About band (`--band`) is
+  `#262626`, a step lighter again, because the two touch.
 - **How it is built** (`globals.css`, "Footer curtain"): `footer[data-curtain]` is
   `position: sticky; bottom: 0; z-index: 0`, and the `main` before it
   (`main:has(+ [data-curtain])`) is `position: relative; z-index: 1` with the canvas as its
@@ -62,8 +63,9 @@ grey).
   would scroll away with the page. `main` is also as wide as the screen (`margin-inline:
   -px; padding-inline: px`, the same content box as before), or the footer would show in
   the 20px gutters. **The navbar is part of that covering layer too** (`.top` in
-  `Navbar.module.css`: a wrapper with the canvas as its background, `z-index: 1`, as
-  wide as the screen). The pinned footer fills the whole screen, the bar's strip
+  `Navbar.module.css`: a wrapper with the canvas as its background, as
+  wide as the screen; `z-index: 2` since 2026-12-29, one above `main`, which otherwise cut
+  the links' focus rings at the bar's bottom edge). The pinned footer fills the whole screen, the bar's strip
   included, and it paints over anything that is not positioned, so without `.top` the
   header was gone, replaced by a block of grey (the owner's report, 2026-12-06: it
   slipped past because the first checks only looked at the bottom of the page). The bar
@@ -103,6 +105,13 @@ grey).
 - Not tried on a physical phone or in Safari (sticky inside a transformed `.page` is
   expected to be fine; checked in Chromium only).
 
+### The footer's sizes
+
+Calm on purpose (the owner, 2026-12-29: "too large on text"): the headline is `28px + 42px *
+--p` (49px at 1440px, 59px at 1920px; it was `36px + 92px * --p`), the button `17px + 4px *
+--p`, the space between them `28px + 24px * --p`. The frame is still one screen: the rest is
+empty grey.
+
 ### The footer's bottom row
 
 Redone on 2026-12-04 after a reference footer the owner shared (two screenshots, a
@@ -114,11 +123,9 @@ over a value, in groups (`Footer.module.css`, `.bottom`):
   `32px + 34px * --p` apart; at the right, Socials (LinkedIn, Bluesky, from
   `site.socials`), `20px + 21px * --p` between links. The three groups share one
   top and one bottom (measured: label tops equal and value bottoms equal at 1440,
-  1920, 769px). Labels are `max(11px, 9.6px + 4.2px * --p)`, uppercase, 0.05em,
-  `--soft`; values are the navbar's size (`17px + 3px * --p`) from about 1020px up and
-  a little smaller below it (owner, 2026-12-06: "lil smaller in mobile"): `min(17px +
-  3px * --p, 15.5px + 8.7px * --p)`, which is 15.5px at 320px, 15.7px at 430px,
-  16.3px at 768px, and meets the navbar curve at `--p` 0.263 (no jump), weight 500, `--ink`;
+  1920, 769px). Labels are `max(12px, 9.6px + 4.2px * --p)`, uppercase, 0.05em,
+  `--soft`; values are `15px + 2px * --p`, a step
+  under the navbar's (the owner, 2026-12-29, found the footer's text too large), weight 500, `--ink`;
   a link goes `--soft` on hover (it used to be the other way round: the whole row
   was grey). The links keep their soft magnetic lean. The gap from label to value is
   `10px + 14px * --p`.
@@ -171,25 +178,46 @@ over a value, in groups (`Footer.module.css`, `.bottom`):
   Edition" in the reference had no equivalent here, so the first group says
   Copyright.
 
+### The portrait in the hero (owner, 2026-12-29)
+
+- The big "I help brands stand out ..." paragraph moved below the portrait, where it leads
+  into the Process steps. The Process intro it replaced ("I prioritise close
+  collaboration ...") is still in `process.ts` (`processIntro`), not shown: two big
+  paragraphs one after the other read as repetition.
+- Where the headline and lede are stacked (899px and below, not a phone on its side), the
+  hero looked empty, so the portrait fills the rest of the first screen and ends one
+  `--edge` above its bottom. The About section hides its own copy with the same media
+  condition; a hidden lazy image is not downloaded. The text is therefore no longer
+  centred on phones; older notes below about centring describe the version before this.
+
+### One left edge and one type scale on phones
+
+The owner's recording of the phone home page (2026-12-29, "unpolished") showed three left
+edges and seven sizes of text. Everything now starts at the page margin, and there are five
+sizes under the headline: 33px project titles, 26px for the large paragraph and the step
+titles, 20px for the lede, 18px for the About text, 16px for descriptions (labels are 15px).
+Sections are about 120px apart, more than any space inside one. Each is a second `--p` line in
+a `min()` or `max()` that meets the desktop's curve between 600 and 1000px, so desktop sizes are as
+they were.
+
 ### About and the set paragraph
 
 The About copy is the owner's own words (`src/content/about.ts`, as of 2026-12-03),
 in three parts:
 
-1. **Intro**: "I help brands stand out in the digital era. My work sits where
+1. **Intro** (shown above the Process steps since 2026-12-29): "I help brands stand out in the digital era. My work sits where
    creativity meets ..." in the set-paragraph style, the same as the Process intro.
    The style lives in one place, `components/SetParagraph`: from tablet width up
-   the first line starts at the third column, every line is justified to both
-   edges, leading is tight (1.12) and the size is `calc(26px + 34px * var(--p))`
-   (52px at 1920px; 3 lines at 1920px, 4 at 1440px, 8 on a 375px phone). On phones
-   (768px and below) the paragraph is justified too (owner, 2026-12-06: left-aligned
-   lines "look awkward"), with the first line set in by 25% instead of two columns.
-   A justified line of 335px at 26px (13em) leaves holes of 3 to 4em between words, so
-   the size is the smaller of the desktop curve and `22px + 64px * --p` (they meet at
-   about 750px; 22.7px at 375px): 15em, which cuts the loose lines from 5 to 1 or 3
-   (gaps over 1.2em, both home paragraphs, 360 to 430px). Some remain at every phone
-   width, and they are always long words ("preferences personal", "close
-   collaboration"). Words are never cut (owner, 2026-12-06): no hyphenation, and a word
+   the first line starts at the third column and the rest at the left edge (at 768px and
+   below there is no indent). Below 1024px it is left-aligned (owner,
+   2026-12-29; justified before, which left wide holes between the words, worst on
+   phones), leading is tight (1.12) and the size is `calc(26px + 34px * var(--p))`. From 1024px up it
+   is justified (owner, later the same day), and sized from its own width instead:
+   `100cqi / 34.15`, so it breaks after the same words ("... My work sits where / ... in
+   design, / ...") at every width, three nearly full lines, and no gap is over about 0.3em
+   (a plain space is 0.23em; on the curve they reached 0.9em). That number belongs to this
+   text: if the copy changes, try values between 28 and 42 and keep the one with the
+   smallest widest gap. Words are never cut (owner, 2026-12-06): no hyphenation, and a word
    with a hyphen inside ("user-friendly") is held on one line (see "Justified or
    indented paragraphs" in `docs/TEXT_REVEAL.md`, which also says why hyphenation would
    need the reveal changed first).
@@ -203,12 +231,12 @@ in three parts:
 3. **Aside**: "Away from the screen, you'll find me reading ..." under the lead, one blank
    line down (`gap`, 1.45 x the lead size) and in the lighter grey.
 
-Both text blocks are trimmed (`.trim`), so they are spaced with `gap`. Under the
-intro there are two `--block-gap` before the row, as under the Process intro. On
-phones the order is intro, portrait, lead and aside, at the page margins.
+Both text blocks are trimmed (`.trim`), so they are spaced with `gap`. On phones the portrait is in the hero, and the lead and aside follow at the page
+margins.
 
 Phrases can be set in the lighter grey by passing parts instead of a string to
-`SetParagraph` (the Process intro does; the About intro does not).
+`SetParagraph` (the About intro does, for everything but "stand out", "creativity meets user-friendly
+interfaces" and "every angle"; owner, 2026-12-29).
 
 ### Process (was Services)
 
@@ -269,14 +297,14 @@ with the subject near the middle.
 - **Body**: a 12-column grid (`.body`, `align-items: stretch`). The photo is columns 1
   to 8 (`grid-row: 1`); the text column (`.aside`) is columns 9 to 12 with one more
   gutter of left padding between it and the photo. The markup has the text first, then
-  the picture, so a screen reader reads the heading before the image and a phone
-  stacks title, text, photo with no reordering; the grid places the photo first on
-  wider screens. The column is as tall as the photo and `justify-content:
-  space-between` puts the title (its own `Reveal`) at the top and the description and
-  buttons (`.details`, a second `Reveal`) at the bottom; `gap: var(--stack)` is the least
-  space between them. The title is trimmed, so its capitals sit on the photo's top
-  edge, and the chips' bottom edge is the photo's bottom edge (measured at 770, 1006,
-  1440 and 1920px: equal; the photo stays 16:10 at all of them). The description
+  the picture, so a screen reader reads the heading before the image; the photo is drawn first at
+  every width (on phones since 2026-12-29: it marks where the projects start after the steps). The column is as tall as the photo and `justify-content:
+  space-between` puts the title, the description and the areas of expertise
+  (`.header`) at the top and the buttons at the bottom; `gap: var(--stack)` is the least
+  space between them. The title is trimmed, so its capitals sit about 10px under the
+  photo's top edge and the chips' bottom edge 10px above its bottom one: level with the edges
+  they looked off (the owner, 2026-12-29, who also asked for the description under the title
+  and the expertise). The description
   (`tagline` in projects.ts, written to run two or three lines, at most 26em wide) is
   trimmed too. **Why the text is anchored at both ends**: with the text in one block
   at the top, the column was 140px of text beside a 500px photo and a void under it
@@ -304,18 +332,26 @@ with the subject near the middle.
   study" button, so it has `tabindex="-1"` and `aria-hidden`: the button is the one
   real link for keyboard and screen readers. The cover is not inside the revealed
   text, because the text is rewritten while it animates.
-- Hover (mouse only): "See more" follows the pointer over the photo, the photo
-  pushes in slightly. The title does nothing on hover: the owner found the underline
+- **Areas of expertise** (`expertise` in projects.ts): small highlighted tags under the
+  description, in the project's own pastel with fixed dark ink (the owner, 2026-12-29, after
+  a reference). They must not read as buttons: smaller, square-cornered (4px), no hover, and
+  away from the buttons.
+- Hover (mouse only): "See more" appears at the pointer anywhere on the project, the text
+  column included, follows it, and fades out as the pointer leaves the project or the
+  project scrolls away from under it, so there is never more than one (the owner,
+  2026-12-29; leaving it where the mouse went out was a misreading). It hides near the
+  buttons and never leaves the project's box. The photo pushes in slightly. The title does nothing on hover: the owner found the underline
   that used to draw under it "super ugly" and had it removed (2026-12-04), here and
   on the case study's next-project teaser, so `.project-underline` and `data-project`
-  are gone; don't bring either back. On touch or with reduced motion, "See more" sits
-  in the photo's corner all the time.
+  are gone; don't bring either back. A touch screen has no "See more" at all:
+  people tap the picture or "Case study" anyway (the owner, 2026-12-29). With a mouse and
+  reduced motion it rests in the photo's corner.
 - Tried and rejected on the same day: the title over a photo at the right with the
   description at its left, first with the buttons at the top and then at the bottom
   (the owner: not balanced, twice). The two other sketches they saw and did not
   pick: all text in one block at the left with the photo at the right (B), and the
   photo first with the title and description underneath (C).
-- Phones (768px and below): title, description and buttons (left-aligned), then the
+- Phones (768px and below): title, description, tags and buttons (left-aligned), then the
   photo across the page, each one `--stack` apart (the title's baseline to the
   description's capitals is one `--stack`, the same as the desktop minimum). The body
   is a column there and must have `align-items: stretch`: the photo has no width of
@@ -342,19 +378,21 @@ with the subject near the middle.
   The panel is `aria-hidden` (the project's real title is in the heading or caption
   beside it; the brand name is decoration).
   Hover: "See more" still works; the photo's push-in has nothing
-  to push on a flat panel. The case study's picture bands (`scenes`) are still
-  photos.
+  to push on a flat panel. The case study's bands (`scenes`) show
+  screens of the made-up websites instead.
 
-The case study page (`/work/[slug]`) follows the order of Dennis Snellenberg's
-case studies (format only; the wording and look are ours):
+The case study page (`/work/[slug]`), after two references the owner picked (2026-12-29;
+the approach only: type, colours, words and pictures are ours): Fluid Glass's project pages
+for how the text is laid out, Dennis Snellenberg's case studies for how the website itself
+is shown.
 
 1. A big title (`--work-title`), then the facts in three columns: Role, Built
-   with, Year. A soft label above each value, no lines. The facts and the story
-   are set in from both sides by one column of the 12-column grid
-   (`--inset` in case.module.css), so they read as a caption under the title.
+   with, Year. A soft label above each value, no lines. The facts and the text
+   stand on the title's own edge (`--e`; `--inset` in case.module.css), with the same room
+   at the right (the owner, 2026-12-29: title, facts and picture had three unrelated edges).
    **The "Live site" button (`LiveButton`) is at the right end of that row**, in
-   the third column: its right edge is the story's third column's right edge (so
-   the space at its right equals the first fact's at its left: 115px each side at
+   the third column: its right edge is the text columns' right edge (so
+   the space at its right equals the first fact's at its left: 217px each side at
    1440px) and its centre is the facts' vertical centre (measured: equal). It is
    the site's small chip (`components/Chip`, shared with the home page's Work
    frames), not the big round ink circle that sat on the picture's top edge before
@@ -365,27 +403,35 @@ case studies (format only; the wording and look are ours):
    fits beside "Year" with room to spare (no overlap down to there); on phones the
    facts stack and the chip goes under them on the same left edge, one fact-gap
    below the last.
-2. One wide picture (5:3; 4:3 on phones) inside the page gutters, with nothing on
+2. One wide picture (5:3; 4:3 on phones), an even step wider than the text on both sides
+   (`--c`, 110px from the screen's edges at 1440px, as on the reference), with nothing on
    its edge.
-3. The story, as three short columns set in like the facts (stacked on phones).
-4. The picture bands (`scenes` in projects.ts): one full-width band per picture,
-   edge to edge of the screen (the page's side padding is cancelled), touching
-   each other. A band is either `framed` (the picture sits in the middle at 68%
-   of the page width, with room above and below; about 790px tall at 1440px
-   wide) or `full` (the picture is the band). A band's colour is the project's
-   own `tone`; left out, it is a soft tint of the page colour that follows light
-   and dark mode. The bands are the one place a colour block is used: they are
-   the project's backdrop, not a divider.
-5. A small, centred "Next project" teaser and the contact frame. The teaser is
-   a label, the next project's title, a modest picture
-   (about 360px wide at 1280px, never wider than the page) and an "All work"
-   button back to the Work section. One link covers the label, title and
-   picture; the button (a magnetic `PillLink`, not revealed) sits outside it and
-   opens the Work page, `/work`. The
-   next project wraps around to the first. Only space (one `--section-gap`)
-   separates the teaser from the bands above: no line.
+3. The overview: the project's `tagline`, large, starting at the facts' second column, with
+   a soft "Overview" at the title's edge.
+4. The chapters (`chapters` in projects.ts). Each is a soft label, a short title in the first
+   column and the text in the other two (at most 36em wide), on the facts' own three
+   columns; the title's and the text's first lines share one top. No lines between them
+   (Fluid Glass has them): one space, `--chapter-gap`, sits above and below every text. On
+   phones a chapter reads down: label, title, text.
+   Under its text a chapter can show the website (`scenes`), on full-width bands of the
+   project's own `tone` (left out, a soft tint of the page that follows light and dark
+   mode). `show` picks how: `laptop` (a drawn laptop, 76% of the page's width), `screen` (a
+   plain desktop screenshot, 68%), `full` (edge to edge, 16:10) or `phones` (three phone
+   screenshots side by side at every width). On phones the first two take the page's width.
+   Bands in one chapter touch and read as one backdrop. The laptop is two CSS shapes sized
+   in container units, not a picture, so there is no device image to keep.
+5. The next project (`NextProject`), which ends the page, right down to the footer's curtain
+   (no `--section-gap` under it). Short (under half a screen) and centred, so it reads as an
+   ending: "Next project", the name, a plain "See all work", and a small glimpse of the next
+   picture coming up from behind the page's end. The whole section is one link and "See all
+   work" sits above it; a mouse on it draws a line under the name and brings the picture up a
+   little. Tried before: a small centred teaser with a whole picture (the owner wanted
+   better) and the top of the next page as it is (commit 59a0984; "weird", because it looked
+   like a new page starting halfway down this one).
 
-The project data is placeholder text until the real projects go in.
+The project data is placeholder text until the real projects go in: each placeholder says what
+to write there. The screens of the first two are made-up websites
+(`public/images/placeholders`); delete that folder once real screenshots replace them.
 
 ## Pages
 
@@ -572,8 +618,9 @@ numbers. `about.module.css` and `components/Achievements`.
   (parallax); this one does not.
 - **The photo ends where the band begins**, with no space between, as in the
   reference.
-- **Achievements band**: a full-width band (`--band`: `#e8e8e6`, `#1c1c1c` on the
-  dark theme) with the heading "Achievements" at `--c` and three columns. Each
+- **Achievements band**: a full-width band (`--band`: `#e8e8e6`, `#262626` on the
+  dark theme) that runs right up to the footer, with no strip of the page's colour between
+  them (`--page-end`; the owner, 2026-12-29), with the heading "Achievements" at `--c` and three columns. Each
   column is a small line (what kind of recognition it is), a hairline (`--rule`),
   a title and a description. The reference numbers its columns "01 02 03"; the
   owner dislikes number labels, so the line says "Professional Certificate" (or
@@ -621,10 +668,7 @@ from those fits; the CSS comments carry the numbers.
   ("Elsewhere" was renamed "Socials").
 - **The details links lean gently toward the pointer** (`MagneticLink`, and
   `EmailLink` for the address; `MAGNET.gentle` = 0.2, the owner asked for "a gentler
-  magnetism"; about 15px at the end of the email address). Their reveal masks clip,
-  so `.aside .reveal-line-mask` has 16px of room at each side and 6px under (padding
-  with a matching negative margin, so nothing moves; none at the top, where negative
-  margins would collapse between lines). The links are `inline-block` with
+  magnetism"; about 15px at the end of the email address). The links are `inline-block` with
   `line-height: 1.25` so the underline stays where it was. The footer's copies of the
   email and Intro Call lean the same way (`.link` is the footer's own class). On a
   phone the whole column is gone: the footer shows all of it, once (see above). From
@@ -853,7 +897,7 @@ from those fits; the CSS comments carry the numbers.
   that `resize()`.
 - **Where we differ from the reference on purpose**: the Send button is the
   site's grey pill that morphs, not a coloured circle, with no line;
-  the details labels never go below 10px (the reference's are smaller); "* Required"
+  the details labels never go below 12px (10px until 2026-12-29, too small to read) (the reference's are smaller); "* Required"
   stays as a legend; the placeholder ends in an ellipsis on a phone instead of being
   cut.
 
@@ -914,25 +958,15 @@ How it is built (all in `pill.module.css`, no JavaScript for the hover):
   `--sweep-ease` `cubic-bezier(0.65, 0, 0.35, 1)`. The colours are the page's `--canvas`
   and `--ink`; the footer defines its own pair (`#1c1c1c`, `#f4f4f3`) so the pill inverts
   correctly on the slab.
-- Hover and focus selectors are `.pill:hover:where(:not([data-leaving]))`, which keeps
-  them at specificity (0,2,0), so the Send button's own phase rules (`data-phase`) win.
 - `.plain` is the old simple pill (padding, border, fills on hover) for the two round
   layout buttons on `/work`; "Show more" is a real `.pill`.
 
-**On click the pill goes back to rest while the page changes.** A View Transition
-photographs the old page as a still picture, so a pill pressed in the middle of its hover
-would be frozen in that picture, hovered. `TransitionLink` takes a `settle` prop (the pills
-pass it): a plain left click sets `data-leaving` on the link (the hover rules stop applying,
-so the pill plays back to rest) and the transition waits `PILL.settle` (380ms, `lib/motion.ts`)
-before it starts, through the `lead` argument of `navigate`, which is counted as running and
-is cancelled like the transition itself (a second link, a second click). A pressed pill
-goes back a little faster than a hover-out (`.pill[data-leaving] { --sweep: 0.42s }`, so the
-page does not wait the whole 0.5s); `settle` must stay a little under that 0.42s, at about
-90% of it: by then the ease in and out has all but finished (measured with the earlier 0.5s
-return, at 84% of it the dot was still 4px too big in the picture, a small blob; at 90% it
-is at rest). `data-leaving` goes when the pointer leaves, or after
-`PILL.release` (1500ms) if the click did not change the page (same path). Ctrl/Cmd/Shift
-clicks and middle clicks are not plain clicks and skip all this.
+**Nothing waits for a pressed pill** (2026-12-29 review). A View Transition photographs the old
+page as a still picture, and a pill caught in the middle of its sweep would be frozen in it as a
+blob. It used to be let go of first, and the page waited 380ms for it to play back. Now
+`TransitionLink`'s `settle` prop (the pills pass it) puts the pill at the end of its sweep, with
+no transition, the instant before the photograph (`finishTap`, `lib/tap.ts`): the picture holds
+the finished, filled pill, with a mouse as with a finger.
 
 **On a touch screen a tap plays the way in, one way** (owner, 2026-12-06: "on the phone there
 is no such thing as hover, so clicking the button had no effect: make it one way for a tap, in
@@ -952,16 +986,11 @@ visitor off the button is what comes next:
   when the animation finishes", then "we are still only transitioning after the animation
   completes: make it a chained action"). The sweep is a quick ease out with no slow start
   (`.pill[data-tapped]`: 0.3s on `cubic-bezier(0.2, 0.85, 0.3, 1)`, the fill over the whole pill
-  and the word and arrow done in about a third of it), and the transition starts `PILL.tap`
-  (100ms, `lib/motion.ts`) after the tap, as it is under way: 84% done by then. The old page is
-  photographed once, and a pill photographed mid-sweep is a blob, so `finishTap` (`lib/tap.ts`)
-  puts the pill at the very end of its sweep, with no transition (`data-snap`), the instant
-  before the photograph: the picture holds the finished pill and the window rises as the sweep
-  ends. (The first version waited 360ms for the whole sweep, then 0.4s on an ease in and out.
-  The sweep could not run inside the transition itself: a layer of the transition is painted
-  above the rising window, and a pill sits in the middle of the screen, where the window
-  arrives at about 0.3s. The menu's lines can be layers, because they are gone by then.)
-  With a mouse the same wait, `PILL.settle`, is for the pill to go back to rest.
+  and the word and arrow done in about a third of it), and the transition starts as soon as the
+  next page is loaded. `finishTap` puts the pill at the very end of its sweep the instant before
+  the photograph. (The sweep could not run inside the transition itself: a layer of the
+  transition is painted above the rising window, and a pill sits in the middle of the screen.
+  The menu's lines can be layers, because they are gone by then.)
 - "Live site" (a new tab) and "Show more" (the list grows): the button is put back to rest
   **at once, without a transition** (`data-snap`, `globals.css`: `transition: none` for the
   moment the state changes) when that cannot be seen: the tab goes away
@@ -971,17 +1000,12 @@ visitor off the button is what comes next:
   own that answer a tap (sending, pressed).
 Checked in headless Chrome with real touch events (`Input.dispatchTouchEvent`) at 390px: a
 tap sets `data-tapped`, four transitions run, the chip ends filled, a tap elsewhere puts it
-back with none running; "Case study" starts the page transition about 110ms after the tap with
-the pill filled in the photograph; a mouse click still sets `data-leaving` and never
+back with none running; "Case study" is filled in the photograph; a mouse click never sets
 `data-tapped`.
 
-**A button inside a text reveal's mask needs room.** On the home page "Case study" and "Live site"
-rise with the Work frame's reveal (`RevealItem`, `.reveal-line-mask`, `overflow: clip`), and the
-mask clipped them at their own edge (owner, 2026-12-06: "the case study button is cut from the
-left when hovered": the ink's left cap came out flat, in the browser; a software render did not
-show it). `Work.module.css` gives that mask room on every side (`padding: 6px 10px`, taken back
-with the same negative margins, so nothing moves), as the contact column does. Do the same for
-any button put in a mask; better, keep buttons out of masks (AGENTS.md section 6).
+**Text reveals have no mask** (since 2026-12-29), so "Case study" and "Live site", which come in
+with the Work frame's text (`RevealItem`), and the contact links are never cut, neither as they
+arrive nor as they lean.
 
 **The small pill: "Case study".** `.small` (pill.module.css) is the pill in the chip's size
 (`14.5px + 5.5px * --p`, `--pad-y` `0.65em - 1px`, `--pad-x` 1.45em, `--dot` 0.4em, `--slot`
@@ -1096,14 +1120,16 @@ small and have no breathing space on top", the options "out of reach of the thum
   Transition layer of its own (`globals.css`, "The phone menu's lines": `menu-line-1` is the
   last line, up to `menu-line-5`; the menu has three, so five names are enough for a longer
   list; named there and not in the CSS module, which would rename them). Only the old state
-  has them, so each drops by its own height (`menu-line-away`, `translateY(110%)`, 0.34s on
+  has them, so each drops by its own height (`menu-line-away`, `translateY(110%)`, 0.24s on
   `cubic-bezier(0.32, 0, 0.67, 0)`, an ease-in: the arrival was an ease-out), the **last line
-  first** (0.04s between them), and the layer's `clip-path` is the mask. Everything else in
+  first** (0.02s between them), and the layer's `clip-path` is the mask. Everything else in
   the menu (its background, the name, "Close", the theme icon) stays in the old page's
   picture and is dimmed with it as the window rises. A layer is painted above the new page,
   so each line has to be gone before the window has grown over it: they are (the last at
-  0.42s of the 0.95s window; checked in headless Chrome at 390px, paused at 0, 120, 250, 400
-  and 600ms: the lines clip as they drop, nothing is left on the window). The tap changes
+  0.28s, while the window, which sets off 0.12s later when it opens from the menu,
+  `FROM_MENU_CLASS`, is still a small box at the bottom; with the first, slower lines "Let's
+  talk" floated over the new page. Checked at 390px and sideways at 740px, paused at 60 to
+  420ms). The tap changes
   the menu to `instant` (hidden at once, no fade) only once the old page is photographed
   (`onCovered`), so the layers are made from the open menu. Tapping the page you are on,
   Close and Escape are the ordinary close, with its fade, and start no transition.
@@ -1152,42 +1178,28 @@ small and have no breathing space on top", the options "out of reach of the thum
   (`::before`) as its minimum height and the photo fills it (`next/image` `fill`),
   so the row is as tall as the taller of photo and text, and the photo crops
   rather than distorts.
-- **Scrolling with the wheel or the trackpad is a spring** (`lib/wheelSpring.ts`,
-  `SCROLL` in `lib/motion.ts`, `SmoothScrollProvider`). The owner felt the page
-  "jitter" when scrolling up and down, most when the page had not finished moving and
-  they scrolled the other way (2026-12-06). It was Lenis's own tween: each wheel tick
-  restarted a 1.2s exponential-out curve from the current position, and that curve
-  starts at about seven times its average speed, so every tick made the speed jump at
-  once (measured in the browser with scripted wheel events: up to 700 to 1000px/s in a
-  single frame), and a tick against the direction of travel flipped it. Frame pacing
-  was never the problem (median 6.9ms, worst 12.9ms over a full page of scrolling at
-  144Hz). Now the page follows a **critically damped spring** (`SCROLL.spring`, 10
-  rad/s) pulled towards the wheel's target; it keeps its speed from one tick to the
-  next, so a tick changes how the page accelerates and not how fast it already goes,
-  and a reversal turns round in one smooth curve. It settles like the old curve (within
-  1% in about 0.66s) but sets off softer, which is the weightless feel the rest of the
-  site has. Measured the same way on the real Lenis: the largest one-frame speed change
-  fell from 715 to 311px/s (3 notches down, 1 up), 590 to 243 (alternating every
-  150ms) and 981 to 604 (a long run down and back); a clean simulation of the same
-  inputs gives 600 down to 110px/s, with no step frames at all. Every run ends exactly
-  where the wheel asked.
-  - **How**: Lenis keeps all the input work (nested scroll areas, locking, units, the
-    page's limits); `springWheel` replaces how its `Animate` object moves, only for an
-    animation started without a `duration` (the wheel's). A slide with a duration
-    (`glideTo`, the in-page links) is untouched and runs as before: the links pass
-    `SCROLL.anchor` (1.2s, the old curve) explicitly now, since Lenis no longer has a
-    default one. A wheel tick in the middle of a glide carries on from the glide's
-    speed. `Animate` is private to Lenis, so `springWheel` checks it is there and does
-    nothing if a later version changes it (the page then scrolls with Lenis's own
-    smoothing). Reduced motion keeps Lenis's instant scroll (`lerp` 1 is not sprung).
-  - **Tuning**: `SCROLL.spring` is the only number. Higher is snappier (13 sets off as
-    fast as the old curve but has a few step frames again), lower is floatier (9 is the
-    smoothest and a little slow). Do not give Lenis a `duration` or `easing` again: the
-    wheel would go back to restarting a tween.
-  - **To measure**: expose the instance for a moment (`window.__lenis = lenis` in the
-    provider, removed after), dispatch `WheelEvent`s on `main` on a schedule, log
-    `scrollY` every `requestAnimationFrame` and take the largest change of speed
-    between frames. The tab must be in front, or rAF runs at about 1fps.
+- **Scrolling with the wheel or the trackpad is a slightly heavy glide with momentum**
+  (`lib/wheelGlide.ts`, `SCROLL` in `lib/motion.ts`, `SmoothScrollProvider`). The owner tried
+  the browser's own scroll and a stiff spring (18 rad/s) side by side and found them smoother
+  but too fast: "that smooth yet slightly heavy scroll with velocity effect" (2026-12-29).
+  - **Heavy**: the page follows an overdamped spring towards where the wheel has asked it to
+    go. `answer` is how soon it sets off, `coast` how slowly it runs out. One notch covers half
+    its way in about 0.2s and 90% in just over half a second.
+  - **Momentum**: the faster the wheel is rolled, the further each tick carries the page, up to
+    half as far again (`SCROLL.momentum`). One notch alone moves it as far as the browser would.
+  - **No steps**: the speed is kept from one tick to the next, so a tick changes how the page
+    accelerates and never how fast it already goes, and a reversal turns round in one curve.
+    (Lenis's own 1.2s tween restarted at full speed on every tick: speed jumps of up to 700 to
+    1000px/s in one frame, felt as "jitter", 2026-12-06.) Do not give Lenis a `duration` or
+    `easing`: the wheel would go back to that.
+  - **How**: Lenis keeps the input work (nested scroll areas, locking, the page's limits);
+    `glideWheel` replaces how its private `Animate` object moves, only for an animation started
+    without a `duration` (the wheel's), and does nothing if a later Lenis changes that object.
+    Slides with a duration (`glideTo`, the in-page links, which pass `SCROLL.anchor`) run as
+    before, and a tick in the middle of one carries on from its speed. Reduced motion scrolls
+    at once, with no momentum. Touch screens scroll natively.
+  - **To measure**: wheel in Playwright (`page.mouse.wheel`) and log `scrollY` on every
+    `requestAnimationFrame`.
 
 ## Breakpoints (layout only; sizes come from `--p`)
 
@@ -1196,7 +1208,7 @@ small and have no breathing space on top", the options "out of reach of the thum
 | 1024px and up | Process: label, title and description in one row |
 | 900px and up | Hero lede beside the headline, level with its last baseline, in two or three lines |
 | 899px and below | Hero lede drops under the headline, right-aligned |
-| 768px and below (hero) | Headline (left) and lede (right) centred vertically on the screen (below) |
+| 768px and below (hero) | The portrait fills the first screen under the lede (also up to 899px, not sideways phones) |
 | 769 to 1023px | Process: the description drops under the title |
 | 768px and below | Everything stacks, photo first. Process: label, title and description one under the other. Navbar links are replaced by a "Menu" button (the phone menu, above). |
 
@@ -1214,7 +1226,8 @@ clear; 1024px: 2 lines, 89px clear). Below about 900px even four short lines do 
 fit beside it, so it goes under. If the headline or lede copy changes length,
 re-measure those gaps.
 
-**Phones centre the hero vertically** (768px and below, the same switch as the phone
+**Phones centred the hero vertically until 2026-12-29** (now the portrait fills the
+screen under the text, see "The portrait in the hero"; 768px and below, the same switch as the phone
 menu; owner, 2026-12-06). The first try centred the text across as well ("get the title
 and the subtext on the centre"); the owner meant the **position**, not the alignment:
 the headline stays **left-aligned** and the lede **right-aligned** (as the rule above has
@@ -1222,7 +1235,7 @@ them), like the reference's name at the left with its right-hand links (marmikso
 a phone: the name at the left, the links right-aligned under it, the small text at the
 left, the group in the middle of the screen). So the pair sits in the middle of the
 **screen**, top to bottom, not of the frame under the bar (that middle is half a bar
-lower and reads as low): the frame has `--edge` over the text and `--edge + --bar-h`
+lower and reads as low): the frame had `--edge` over the text and `--edge + --bar-h`
 under it, and `--hero-extra` counts the bar again so the headline still fits a short
 frame. Nothing is sized there: the headline and lede keep their sizes, and bar plus hero
 are still exactly the screen. Measured: 375x812 (text 287 to 524, middle 406 of 406,

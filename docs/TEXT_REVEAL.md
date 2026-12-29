@@ -1,8 +1,8 @@
 # Text reveal: why it feels light
 
 One reveal for every piece of text (`components/Reveal`, tuned in `REVEAL` in
-`src/lib/motion.ts`). Each line drifts up a short way out of a mask while it
-fades in, one line after another. Pictures, the navbar fade and the page
+`src/lib/motion.ts`). Each line lifts a little into place while it
+fades in, one line just after another. There is no mask. Pictures, the navbar fade and the page
 transition follow the same idea (see below), so everything moves with the same
 hand.
 
@@ -12,11 +12,44 @@ How heavy a motion feels is mostly how fast it starts and how far it travels.
 
 | | Before | Now |
 |---|---|---|
-| Travel | 200% of the line's height (97px for the 40px About statement) | 80% (39px) |
-| Opening speed of the first line | about 220px/s | about 60px/s |
-| Fade | none, so a hard mask edge was visible the whole way | own clock: 0.45s, `power1.out` (see "The pale ghost" below) |
-| Position | 1.5s `power3.out` | 1.7s `power3.out` (a long, soft landing) |
-| Gap between lines | 0.1s | 0.08s |
+| Travel | 200% of the line's height (97px for the 40px About statement) | 35% (17px) |
+| Opening speed of the first line | about 220px/s | about 25px/s |
+| Fade | none, so a hard mask edge was visible the whole way | own clock: 0.4s, `power1.out` (see "The pale ghost" below) |
+| Position | 1.5s `power3.out` | 0.9s `butter` (1.7s `power3.out` until 2026-12-29) |
+| Gap between lines | 0.1s | 0.05s |
+| Starts when | the block's top is at 90% of the screen | at 98%, as it comes on screen (phones: 110%, just before, with a 0.25s fade and a 0.02s stagger, `revealClock`) |
+
+**Clean, not dramatic** (the owner, 2026-12-29: "clean and to the point yet minimalistic and super
+smooth"). Two versions were tried on the way and turned down: a snappy 0.8s on `power3.out` ("much
+better text reveal, smoother like butter" was the answer), and a full-height rise out of a
+soft-edged mask in 1.5s ("dramatic"). So: no masks, no long travel, lines almost together.
+
+**The ease is `butter`** (`cubic-bezier(0.25, 0.25, 0.1, 1)`, `lib/gsap.ts`): it sets off almost
+from rest, covers 80% of the way in the first third and spends the rest landing. `power3.out`
+sets off at full speed, which reads as a snap however long it lasts.
+
+**Back and forward show the page as it was.** What the browser's back button brings back does
+not arrive again (`wasRestored`, `lib/restored.ts`): text, titles, pictures and the "Live site"
+button are simply there. The page itself changes with the same transition as a link (the owner,
+2026-12-29), and opens where it was left: the site keeps the scroll positions itself
+(`lib/scrollMemory.ts`), because the browser would scroll the old page while the new one loads.
+A swipe that the browser animates itself (`hasUAVisualTransition`) gets no second animation.
+
+**A stall does not make text jump.** `gsap.ticker.lagSmoothing(100, 33)`
+(`SmoothScrollProvider`): after a frame longer than 100ms, animations carry on from where they
+were.
+
+## The page title (`components/Headline`)
+
+The title a page opens with does the same in CSS: its lines lift 18% of their height into place in
+1s on `butter`, 0.05s apart, with a 0.45s fade. (A smaller share than the text's 35%, because the
+title is far bigger.)
+
+- **CSS alone**, so the title shows as soon as the page does and never waits for the site's
+  scripts (`Reveal` hides the text until GSAP has loaded and split it). Only transform and
+  opacity move, which the browser's compositor plays: scripts starting up cannot make it stutter.
+- The lines are given in the code (`lines`); one that does not fit wraps and moves as one piece.
+- Its typeface, Trap, is inside the stylesheet (`styles/fonts.css`), there from the first frame.
 
 ## The pale ghost (why the fade is short)
 
@@ -29,16 +62,16 @@ under 90% strength for about 0.85s and 1s. That was reported as a "whitewash
 flash" on text, photos, page changes and first load (every reveal uses the same
 fade).
 
-Now the fade only has to hide the mask's edge, so it is short and starts early:
+Now it is short and starts early:
 
 | | Fade | Under 90% strength for |
 |---|---|---|
 | Text, before | 1.1s `sine.inOut` | about 0.85s |
-| Text, now | 0.45s `power1.out` | about 0.3s |
+| Text, now | 0.4s `power1.out` | about 0.27s |
 | Pictures, before | 1.3s `sine.inOut` | about 1s |
-| Pictures, now | 0.6s `power2.out` | about 0.3s |
+| Pictures, now | 0.4s `power2.out` | about 0.2s |
 
-The drift (1.7s, `power3.out`) is unchanged, so most of the time is still spent
+The drift (0.9s, `butter`) is longer than the fade, so most of the time is still spent
 settling, at full strength.
 
 Measured frame by frame in the browser (1280x720, 144Hz): no dropped frames, the
@@ -71,17 +104,15 @@ drifts up out of its mask while it fades, what arrives rises from below.
 
 | | Reveal | The form's roll |
 |---|---|---|
-| Travel | `REVEAL.from`, 80% of the line | the same, both ways |
+| Travel | 35% of the line, no mask | 80% (`SEND.roll.from`), in a mask, both ways |
 | Leaving | n/a | 0.5s `power2.inOut`, fade 0.32s `power1.in` |
-| Arriving | 1.7s `power3.out`, fade 0.45s `power1.out` | 1.0s `power3.out`, the same fade |
-| Between lines / rows | 0.08s | 0.08s lines, 0.07s rows |
+| Arriving | 0.9s `butter`, fade 0.4s `power1.out` | 1.0s `butter`, the same fade |
+| Between lines / rows | 0.05s | 0.05s lines, 0.07s rows |
 | The newcomer starts | at once | 0.15s after the leaver, so they cross |
 
-Only the landing is shorter: it is feedback to a click, not a page's entrance. The
-fade stays at `REVEAL.fade` for the reason above (a slow fade is a pale ghost).
+The fade stays at `REVEAL.fade` for the reason above (a slow fade is a pale ghost).
 
-- **The answers** (`rollAnswers.ts`, GSAP + SplitText, the same `reveal-line` masks as
-  `Reveal`). A field's own text cannot be transformed (and `::placeholder` allows no
+- **The answers** (`rollAnswers.ts`, GSAP + SplitText, lines in masks). A field's own text cannot be transformed (and `::placeholder` allows no
   `transform`), so each answer that has something in it gets a copy laid over it for
   the length of the roll: the typed words and the placeholder, in the field's own
   computed type, split into lines behind masks. The real field is emptied at once with
@@ -110,6 +141,8 @@ fade stays at `REVEAL.fade` for the reason above (a slow fade is a pale ghost).
 
 ## Justified or indented paragraphs
 
+`SetParagraph` is justified from 1024px up and left-aligned below (2026-12-29).
+
 SplitText turns a paragraph into one block per line while it is revealed, then puts
 the plain paragraph back. Two things that belong to the paragraph as a whole are
 lost in between, so a paragraph that uses them must restore them on the lines or
@@ -129,7 +162,7 @@ it will visibly snap when the split is undone:
   itself" when the split is undone. Only the paragraph itself may carry the indent:
   `.paragraph * { text-indent: 0 }`.
 
-The lines are `.reveal-line` and their wrappers `.reveal-line-mask` (the Process
+The lines are `.reveal-line` (the Process
 paragraph in `SetParagraph.module.css`, used by About and Process, is the working example). Check by measuring each
 line's text and its left and right edge in the split state (right after load,
 before scrolling) and again after the reveal ends: they must be identical (they are,
@@ -165,8 +198,9 @@ Two things made text jump one to three seconds after a page opened, on every pag
 1. **Fonts that arrived late.** The text was split and measured in the fallback font, and
    re-laid out when the real one came in: the hero moved sideways, the lede went from
    three lines to two, the Process descriptions re-wrapped. Satoshi (every lede,
-   description, caption and label) was not preloaded; Trap was. Now all four faces are
-   preloaded (`layout.tsx`), and `Reveal` does not split anything until `fontsReady()`
+   description, caption and label) was not preloaded; Trap was. Now Satoshi is preloaded
+   (`layout.tsx`), Trap is inside the stylesheet, what stands in for Satoshi until it comes is
+   drawn at its width (`Satoshi Fallback`, `styles/fonts.css`), and `Reveal` does not split anything until `fontsReady()`
    (`lib/fonts.ts`) says they are in: it asks for each face outright with
    `document.fonts.load` (`document.fonts.ready` resolves at once if no text has asked
    for a font yet), so the hidden text waits and the reveal starts in the right font.
@@ -190,6 +224,13 @@ lines by dropping `word.length + 1` characters per word, so any delimiter that i
 separator character corrupts the measure inside spans: the justified About paragraph broke
 a line early (5 lines split, 4 plain) at 1280 and 1440px.
 
+**The test.** `pnpm test:browser` (`tests/browser/`, also in CI) checks both on every kind of
+page at 390, 1440 and 1536px, with fonts at once and 2s late: it notes where each word is laid
+out in each frame and fails if one moves more than 1px after its block appears. It does not care
+how a reveal is made. It leaves out the navbar and the form's notes, which are not revealed, and
+fonts later than `FONT_WAIT`, where the text is shown in the fallback and does move. To look
+closer, or at other widths, by hand:
+
 **Checking it.** Headless Chrome over CDP (the Browser pane's timing is unreliable). For
 (1) hold the font files back with the Fetch domain (`Fetch.enable` on `*/fonts/*`, continue
 each request after 2.5s) and log every text block's width, height and top each frame:
@@ -203,8 +244,8 @@ the break depends on the exact width, and 1440 and 1536 were the ones that faile
 ## Pictures (`components/Picture`)
 
 Every picture frame (the portrait, the Work photos, the case study pictures) drifts up a short way while it fades in: the same drift duration
-and ease as the text, and a slightly longer fade (0.6s) because it is a bigger
-surface. The drift is 10% of the frame's height, kept between 24px and 64px (see
+and ease as the text, and a slightly longer fade (0.4s) because it is a bigger
+surface. The drift is 5% of the frame's height, kept between 12px and 28px (see
 `REVEAL_PICTURE`), so a small thumbnail and a large photo both feel like the
 same gentle lift.
 
@@ -216,7 +257,7 @@ Only the frame moves. Never animate the `img` inside it: the Work photos push in
 hover with a CSS transition on the image's transform, and a reveal on the same
 property would be smoothed by that transition and lag.
 
-## Page transition: one masked window (`PageTransition.tsx`, `globals.css`)
+## Page transition: one masked window (`PageTransition.tsx`, `styles/transition.css`)
 
 Changing page plays **one** animation: the masked window below, opening from the
 old page onto the new one. It used to play twice (first onto a full-screen panel
@@ -228,37 +269,41 @@ other transition animation on the site.
 It is one View Transition (`document.startViewTransition`) running the CSS below
 (`::view-transition-new(root)` clipped by `page-window`, the old page dimmed by
 `page-dim`). The update callback changes the route and waits for the new page, then
-the browser opens the window onto it. GSAP owns nothing here. At full frame rate
-the window takes 0.95s; the route change before it adds the time the new page needs
-to render (about 100 to 150ms on a warm dev server, longer on a cold route), during
-which the old page simply stays as it is. In all that is roughly 1.1s (it was about
-1.9s with the named panel, and 2.4s before that).
+the browser opens the window onto it. GSAP owns nothing here. The window takes 1.05s.
 
-Checked in the browser by pausing the animations: at 450ms the new page is in a
+**Load first, animate after.** The browser draws nothing between its two pictures, so nothing in
+that gap may wait for the network (it used to: a slow page froze the screen for up to 3s). Every
+page ends in `<PageReady />`, which holds the new page back behind a gate (`lib/pageGate.ts`)
+once it is loaded; Next.js changes route in a React transition, so meanwhile the old page is
+still on screen and still works. Only when the gate is reached does the transition start, and
+putting the page in place is then a matter of milliseconds. A link whose page takes longer than
+0.2s breathes (`a[aria-busy]`, `styles/transition.css`). **A new page needs `<PageReady />` as
+its last child**; without it the page opens, but with no animation.
+
+Checked in the browser by pausing the animations (at the old 0.95s): at 450ms the new page is in a
 window about two-thirds of the screen wide over the dimmed old page; afterwards
 nothing is left behind: the `page-transition` class is removed and no animation or
 inline style remains.
 
 Rules this relies on:
 
-- Clicking a second link during the transition is never swallowed: the running
-  transition is cancelled (skipped, class removed) and the new link navigates at
-  once. Clicking the same link twice is ignored. A skipped View Transition still
-  runs its update callback a moment later, so the callback checks that it was not
-  cancelled (otherwise the cancelled link would navigate after the new one).
+- **No click is lost.** A second link, while the first page loads or its window opens, takes over
+  at once: the last press wins (the same link twice is ignored). While the window opens the
+  browser shows pictures, and a click lands on `<html>`: `useClicksDuringTransition` ends the
+  animation and gives the click to what is really there, link, button or field. A skipped View
+  Transition still runs its update callback a moment later, so the callback checks that it was
+  not cancelled.
 - `TransitionLink` takes an `onCovered` callback for things that sit on top of the
   page (the phone menu). It runs inside the transition's update callback, before the
-  route changes, wrapped in `flushSync` so React has updated the DOM before the
+  new page is let in, wrapped in `flushSync` so React has updated the DOM before the
   browser takes its second snapshot, or at once when the page simply changes. The
   old snapshot has already been taken by then, so it shows the menu the visitor
   was looking at and the window opens over it. Hiding the menu when the link is
   tapped (the first version did) removes it before the old page is photographed,
   and the window opens over the page behind it with a visible pop.
-- A pill that opens a page (`TransitionLink` with `settle`) is given `data-leaving` on a
-  plain click and the transition starts `PILL.settle` (380ms) later (`lead`, the third
-  argument of `navigate`, a timer that `cancel` clears like the transition itself): the
-  pill plays back to rest first, so the old page is not photographed with it hovered. See
-  "The shared pill" in `FRAME_PLAN.md`.
+- A pill that opens a page (`TransitionLink` with `settle`) is not waited for: whatever it was
+  doing is put at its end as the old page is photographed. See "The shared pill" in
+  `FRAME_PLAN.md`.
 - The phone menu does not wait for anything: its lines are layers of the transition itself
   (`globals.css`, "The phone menu's lines") and drop into their masks, the last first, an
   ease-in, while the window rises (owner: "it first closes the menu, then it transitions:
@@ -272,7 +317,7 @@ Rules this relies on:
   effect. GSAP can throw there while it measures triggers created a moment ago, if
   a once-only trigger already in view removes itself mid-loop ("Cannot read properties
   of undefined (reading 'end')"; seen twice in the console, then reproduced on 2026-12-06
-  by a touch tap into a case study at 390px). `go()` catches it and retries 60ms later,
+  by a touch tap into a case study at 390px). `arrived()` catches it and retries 60ms later,
   then falls back to `window.scrollTo(0, 0)`, so the screen is never stuck. **The retry
   is a timer, never `requestAnimationFrame`**: while the transition's update callback is
   pending the browser holds back rendering, so no frame comes until it gives up after
@@ -309,7 +354,7 @@ there are words to drop, and it is `inert` while closed. No transform is left at
 `clip-path` is open a little at the sides and below, for the letters' tails (the line is trimmed
 to its baseline).
 
-### The masked window (`globals.css`, "Page transition")
+### The masked window (`styles/transition.css`)
 
 A masked window, studied from a reference screen recording (OSMO's "Masked
 Window Transition" demo; only the method is borrowed). The new page is cut to a
@@ -333,10 +378,10 @@ full screen; sizes and brightness are estimated from the frames):
    effect serves every link.
 
 Ours: `clip-path` on `::view-transition-new(root)` from `inset()` at the bottom
-centre (28x16px, 16px radius) to `inset(0)`, 0.95s, `cubic-bezier(0.4, 0, 0.2, 1)`
+centre (28x16px, 16px radius) to `inset(0)`, 1.05s, `cubic-bezier(0.4, 0, 0.15, 1)`
 (a gentle start, an unhurried middle, a soft landing). The old page dims to 55% over
 the same curve, on the black `::view-transition` background. Text on the new page
-starts after `TRANSITION_REVEAL_DELAY` (0.45s), as the window nears full size.
+starts after `TRANSITION_REVEAL_DELAY` (0.4s), as the window opens.
 
 Why that curve: the first version was 1.1s on `cubic-bezier(0.5, 0, 0.1, 1)`, which
 is sharp in the middle (it travels 3.4x its average speed at the fastest moment) and
@@ -344,8 +389,11 @@ read as abrupt. The curve and duration were picked by computing each candidate's
 speed along the way: `(0.4, 0, 0.2, 1)` at 0.95s peaks at 2.9x the average (about
 14% gentler, in absolute terms), reaches 90% at 0.60s instead of 0.66s and is 98% done
 at 0.78s instead of 0.88s. The reference recording takes about 0.8s to full screen,
-so this is still a little slower than it, on purpose. To go faster, shorten both
-`globals.css` durations (and `TRANSITION_REVEAL_DELAY` with them).
+so 0.95s was a little slower than it, on purpose. The 2026-12-29 review made it 0.6s, which the owner found
+too fast ("slow enough for clients but still remain smooth"), so it is 1.05s with a slightly
+longer landing. What was slow before was the waiting in front of it (the pill, the network), and
+that is gone. To change it, set both durations in
+`styles/transition.css` (and `TRANSITION_REVEAL_DELAY` with them).
 
 Not copied: the reference keeps its navbar fixed above the transition. Ours is
 part of the page and scrolls away, so it dims and opens with the page. Giving it
@@ -353,7 +401,7 @@ its own `view-transition-name` would make it slide from wherever it was scrolled
 to.
 
 Checked in the browser by pausing the browser's transition animations at set
-moments (1280x720, light): at 150ms a small dot at the bottom centre; at 470ms the
+moments (1280x720, light, at the old 0.95s): at 150ms a small dot at the bottom centre; at 470ms the
 window is 70% of the way (70% wide, top edge at 30%) over a page dimmed to 69%; at
 640ms it is nearly full with a thin dim edge; at 860ms it is full. Afterwards the
 transition class is removed and nothing is left hidden.
@@ -376,38 +424,25 @@ is the same thing backwards):
 
 All of it takes about 0.8s.
 
-Ours, the same three beats (`VIEW_SWITCH`): text out 0.18s `power1.out`; every
-picture moved with GSAP Flip over 0.6s `power2.inOut`, `0.035s` apart; the new text
-in over 0.3s from 0.42s after the move starts, `0.02s` apart. It plays on every
-screen size (phones and tablets move between the cards and the compact list the
-same way); reduced motion changes layout at once.
+Ours, the same three beats (`VIEW_SWITCH`): the text fades out in 0.14s; the layout changes at
+once, and every picture glides from its old place to its new one in 0.85s, 0.04s apart; each
+row's text fades in over 0.45s as its picture lands. It plays on every screen size; reduced
+motion changes layout at once.
 
-How it works:
+How it works (rebuilt 2026-12-29: the owner's recording showed it stuttering):
 
+- **Nothing is laid out while it moves.** It used to animate widths and heights (GSAP Flip,
+  `scale: false`), so the browser laid out the page and re-cropped every photo on every frame.
+  Now the new layout is in place from the first frame, and `glidePictures.ts` starts each
+  picture moved and scaled over its old place and cut to its old shape (`transform` and
+  `clip-path`, Web Animations), and runs that back to nothing. The scale is the same both ways,
+  so a picture is never stretched. Never animate a size here.
 - One DOM, two layouts. Every project is one `li` whose `data-view` ancestor picks
-  the list or the card CSS, so the picture (`[data-thumb]`) is the same element in
-  both and Flip can move it. Two separate lists could not be moved between.
-- Step 1 tweens `[data-fade]` (and the preview panels' own text) to opacity 0.
-  Step 2 captures the pictures' state, switches the layout in one `flushSync`
-  React update, and `Flip.from(..., { scale: false })`. `scale: false` animates
-  width and height instead of stretching, so a picture re-crops as its shape
-  changes (card to thumbnail is a very different shape). Step 3 fades the text
-  back in with `clearProps: 'opacity'`.
-- The panels' brand names and corner text are too big for a thumbnail, so they are
-  hidden in the list; they fade out before the switch and back in after it, so
-  they never pop.
-- A second click is ignored while it runs (`switching`), and `ScrollTrigger.refresh()`
-  runs at the end because the page height changed.
-- The text blocks keep their reveal-on-scroll (SplitText) behaviour: the fade acts
-  on the blocks themselves, the reveal on the lines inside, and unrevealed blocks
-  are `visibility: hidden`, so fading them in does not show them early.
+  the list or the card CSS, so the picture (`[data-thumb]`) is the same element in both.
+- Only pictures that are on screen before or after are moved.
+- Rows that had not been scrolled to yet are shown at once when the layout changes, so a row
+  that comes on screen with the new layout is not empty.
+- **The last click wins**: a click in the middle fades the text from where it is, and the
+  pictures turn round from where they are seen (`seenAt`). Nothing is left inline at the end.
 - Hovering a list row steps the other rows' text back to the lighter grey with a
-  colour transition, not opacity: GSAP animates opacity inline, and a CSS opacity
-  transition would smooth (lag) it.
-
-Checked in the browser (1440x900) by sampling the first and third pictures and
-the first name once per animation frame: opacity 1 to 0 in 170ms; the first picture
-then grows from 66x50 to 583x622 over the next ~540ms with its top edge easing up
-from 695 to 654, the third picture arriving about 85ms after it (two steps of the stagger); the new text
-runs from 0.2 to 1 opacity between 710 and 980ms (237 frames, no jump at either
-end). Afterwards no inline width, height or transform is left on a picture.
+  colour transition, not opacity, so it never fights the fades.

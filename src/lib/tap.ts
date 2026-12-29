@@ -28,7 +28,7 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * The tapped button at the very end of its way in, at once: what is left of the sweep (the
+ * The pressed button at the very end of its way in (a tap's, or a mouse's hover), at once: what is left of the sweep (the
  * last of the fill, the arrow) is done in the same moment, with no transition. The page
  * transition photographs the old page a moment after the tap, while the sweep is still
  * running, and a pill photographed half way is a blob; this makes the photograph the finished

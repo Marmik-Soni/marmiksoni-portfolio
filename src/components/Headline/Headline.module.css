@@ -1,0 +1,43 @@
+/* The page title's arrival (Headline.tsx): the text reveal (`REVEAL`, lib/motion.ts) in CSS. The
+   lines lift a little into place, almost as one, while they fade in. Clean and quiet: no mask, no
+   long rise (the owner found those "dramatic", 2026-12-29). Only transform and opacity move, so
+   the browser's compositor plays it and the site's scripts starting up cannot make it stutter.
+   The ease is `butter` (lib/gsap.ts). */
+.line {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* `backwards`, so nothing is left on the text at rest (AGENTS.md section 2). The short wait
+     is for the browser to unpack the typeface (styles/fonts.css). */
+  .line {
+    --wait: 0.1s;
+    animation:
+      headline-lift 1s cubic-bezier(0.25, 0.25, 0.1, 1) backwards,
+      headline-fade 0.45s ease-out backwards;
+    animation-delay: calc(var(--wait) + var(--i) * 0.05s);
+  }
+
+  /* Arriving through the page transition: TRANSITION_REVEAL_DELAY, as the window opens. */
+  .headline[data-arriving] .line {
+    --wait: 0.4s;
+  }
+
+  /* Brought back by the back button: already seen. */
+  .headline[data-still] .line {
+    animation: none;
+  }
+}
+
+/* Less than the text's 35%: the title is far bigger, and it is the distance the eye sees. */
+@keyframes headline-lift {
+  from {
+    transform: translateY(18%);
+  }
+}
+
+@keyframes headline-fade {
+  from {
+    opacity: 0;
+  }
+}

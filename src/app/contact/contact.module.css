@@ -52,7 +52,7 @@
 /* The details hang from the same line the form starts on: the first label's
    capitals sit on it, so the aside is pulled up by the space above them. */
 .aside {
-  --label-fs: max(10px, calc(8.51px + 3.75px * var(--p)));
+  --label-fs: max(12px, calc(8.51px + 3.75px * var(--p)));
   grid-column: 4;
   align-self: start;
   display: flex;
@@ -73,16 +73,6 @@
   letter-spacing: 0.05em;
   line-height: 1.4;
   text-transform: uppercase;
-}
-
-/* Room inside the reveal masks (which clip) for what the links do: the 1px underline
-   below each one, and the gentle lean toward the pointer (at most about 15px to
-   either side and 3px up or down). Padding with a matching negative margin leaves
-   the layout as it was; the top has none, since negative margins on both sides of a
-   line would collapse between lines. */
-.aside :global(.reveal-line-mask) {
-  padding: 0 16px 6px;
-  margin: 0 -16px -6px;
 }
 
 /* Underline slide-in, same as the Coming Soon page. The transform is on a 1px
