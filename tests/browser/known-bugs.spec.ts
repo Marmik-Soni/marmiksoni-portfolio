@@ -475,13 +475,24 @@ for (const path of ['/', '/work/project-one']) {
     page,
     baseURL,
   }) => {
-    // The page's HTML arrives in two parts, cut just before the footer.
+    // The page's HTML arrives in two parts, cut just before the footer. Everything else is
+    // passed on, from the same address, so the page's scripts run as they do on the site.
     const html = await (await fetch(baseURL + path)).text();
     const cut = html.indexOf('<footer');
     expect(cut).toBeGreaterThan(0);
-    const server = createServer((_, response) => {
+    const server = createServer(async (request, response) => {
+      if (request.url !== path) {
+        const file = await fetch(baseURL + request.url!, {
+          headers: request.headers.rsc ? { rsc: '1' } : {},
+        });
+        response.writeHead(file.status, {
+          'content-type': file.headers.get('content-type') ?? 'text/plain',
+        });
+        response.end(Buffer.from(await file.arrayBuffer()));
+        return;
+      }
       response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      response.write(html.slice(0, cut).replace('<head>', `<head><base href="${baseURL}/">`));
+      response.write(html.slice(0, cut));
       setTimeout(() => response.end(html.slice(cut)), 700);
     });
     await new Promise<void>((resolve) => server.listen(0, () => resolve()));
@@ -499,10 +510,10 @@ for (const path of ['/', '/work/project-one']) {
         };
         look();
       });
-      await page.goto(`http://localhost:${(server.address() as AddressInfo).port}/`);
+      await page.goto(`http://localhost:${(server.address() as AddressInfo).port}${path}`);
       await after(1200);
       const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
-      expect(seen.length).toBeGreaterThan(2);
+      expect(seen.length).toBeGreaterThan(20);
       expect(Math.min(...seen)).toBeGreaterThan(0.98);
     } finally {
       server.close();
