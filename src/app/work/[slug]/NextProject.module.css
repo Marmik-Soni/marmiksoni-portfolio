@@ -85,8 +85,7 @@
 /* A mouse on the section: the picture comes up a little further, as if on its way. It rests
    a little low so that there is room for it. */
 .lift {
-  translate: 0 0;
-  transition: translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -95,7 +94,7 @@
   }
 
   .next:has(.link:hover) .lift {
-    translate: 0 calc(-12px - (28px - 12px) * var(--p));
+    transform: translateY(calc(-12px - (28px - 12px) * var(--p)));
   }
 }
 
