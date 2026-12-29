@@ -16,7 +16,7 @@
    (html.js) and motion allowed, so the picture is simply visible otherwise. If
    the script never arrives, the safety net shows it after 4 seconds. */
 @media (prefers-reduced-motion: no-preference) {
-  :global(html.js) .picture:not([data-open]) {
+  :global(html.js) .picture:not([data-open], [data-load]) {
     opacity: 0;
     animation: picture-fallback 0s linear 4s forwards;
   }
@@ -25,5 +25,39 @@
 @keyframes picture-fallback {
   to {
     opacity: 1;
+  }
+}
+
+/* On screen as the page opens (`when="load"`): the same arrival in CSS alone, just behind the
+   headline (Headline.module.css) and on its clock, so the first screen comes in as one and
+   not in pieces as the scripts get to them. */
+@media (prefers-reduced-motion: no-preference) {
+  .picture[data-load] {
+    --wait: 0.25s;
+    animation:
+      picture-lift 1s cubic-bezier(0.25, 0.25, 0.1, 1) var(--wait) backwards,
+      picture-fade 0.45s ease-out var(--wait) backwards;
+  }
+
+  /* Arriving through the page transition: as the window opens. */
+  .picture[data-load][data-arriving] {
+    --wait: 0.45s;
+  }
+
+  /* Brought back by the back button: already seen. */
+  .picture[data-load][data-still] {
+    animation: none;
+  }
+}
+
+@keyframes picture-lift {
+  from {
+    transform: translateY(clamp(12px, 5%, 28px));
+  }
+}
+
+@keyframes picture-fade {
+  from {
+    opacity: 0;
   }
 }

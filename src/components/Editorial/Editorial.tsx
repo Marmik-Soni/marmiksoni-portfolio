@@ -2,8 +2,7 @@ import Image from 'next/image';
 import portraitImg from '../../../public/images/portrait.jpg';
 import { Picture } from '@/components/Picture/Picture';
 import { Reveal } from '@/components/Reveal/Reveal';
-import { SetParagraph } from '@/components/SetParagraph/SetParagraph';
-import { aboutAside, aboutIntro, aboutLead } from '@/content/about';
+import { aboutAside, aboutLead } from '@/content/about';
 import styles from './Editorial.module.css';
 
 /**
@@ -16,10 +15,7 @@ export function Editorial() {
     <section className={styles.editorial} id="about" aria-label="About">
       <h2 className="sr-only">About</h2>
 
-      {/* Row 1: the opening paragraph, set in large type. */}
-      <SetParagraph text={aboutIntro} className={styles.intro} />
-
-      {/* Row 2: the portrait, with the rest of the text beside it. */}
+      {/* On phones and small tablets the portrait is in the hero instead (Hero.tsx). */}
       <Picture className={styles.imageWrapper}>
         <Image
           src={portraitImg}

@@ -3,6 +3,8 @@ import Image from 'next/image';
 import portraitImg from '../../../public/images/portrait.jpg';
 import { Achievements } from '@/components/Achievements/Achievements';
 import { Footer } from '@/components/Footer/Footer';
+import { Headline } from '@/components/Headline/Headline';
+import { PageReady } from '@/components/PageTransition/PageReady';
 import { Picture } from '@/components/Picture/Picture';
 import { Reveal } from '@/components/Reveal/Reveal';
 import { aboutAside, aboutIntroRest, aboutLead, aboutTitle } from '@/content/about';
@@ -19,11 +21,7 @@ export default function AboutPage() {
     <>
       <main id="top" className={styles.main}>
         {/* A two-line title, then a hairline with a round mark at its end. */}
-        <Reveal when="load">
-          <h1 className={`page-title trim ${styles.title}`} data-reveal="">
-            {aboutTitle[0]} <br /> {aboutTitle[1]}
-          </h1>
-        </Reveal>
+        <Headline lines={aboutTitle} className={`page-title trim ${styles.title}`} />
 
         <div className={styles.rule} aria-hidden="true">
           <Picture when="load" className={styles.ball}>
@@ -80,6 +78,7 @@ export default function AboutPage() {
       </main>
 
       <Footer />
+      <PageReady />
     </>
   );
 }

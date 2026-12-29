@@ -1,9 +1,13 @@
 /* Work: the projects, one after another, in normal scroll (nothing pins or
    steps). Each is one wide photo on the left (the first eight of twelve columns) and
-   a text column at its right: the title at the top, level with the photo's top edge,
-   then the short description and two small buttons at the bottom, level with the
-   photo's bottom. */
+   a text column at its right: the title at the top with the short description right under
+   it, then the areas of expertise, and two small buttons at the bottom. Both ends sit 10px
+   inside the photo's edges. */
 .work {
+  /* Between projects, and above "All work". The second line is a phone's: roomier, so a
+     picture belongs to the text under it and not to the project above. */
+  --row-gap: max(calc(40px + (112px - 40px) * var(--p)), calc(68px - 40px * var(--p)));
+
   margin-top: var(--section-gap);
 }
 
@@ -11,19 +15,19 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: calc(40px + (112px - 40px) * var(--p));
+  gap: var(--row-gap);
 }
 
 /* "All work": centred under the last project, with the space between rows. */
 .all {
   display: flex;
   justify-content: center;
-  margin-top: calc(40px + (112px - 40px) * var(--p));
+  margin-top: var(--row-gap);
 }
 
 .frame {
-  /* The least space between the title and the description (at the text column's two
-     ends), and between the text and the photo when they stack on a phone. */
+  /* The least space between the text column's two ends (title, description and
+     expertise, then the buttons), and between the text and the photo when they stack on a phone. */
   --stack: calc(20px + (40px - 20px) * var(--p));
 
   /* The link below covers the whole project. */
@@ -34,16 +38,15 @@
 
 /* ── Title ─────────────────────────────────────────────────── */
 /* The title is trimmed to its capitals and baseline (.trim), with a descender's room
-   under it so the "j" in Project stays clear. It is the top of the text column, so its
-   capitals sit on the photo's top edge. */
+   under it so the "j" in Project stays clear. */
 
 /* A step below the other project titles (--work-title, which the case study's next
    project and the 404 still use): the owner found the first size too big for this
    layout (2026-12-04), then a step smaller again (0.75 to 0.7) when the layout still
-   looked top-heavy. 77px at 1440px wide, 29px on a phone. */
+   looked top-heavy. 77px at 1440px wide; held at 33px on a phone, over the steps' titles. */
 .title {
   --L: calc(var(--lh) + 0.08);
-  font-size: calc(var(--work-title) * 0.7);
+  font-size: max(calc(var(--work-title) * 0.7), calc(33px - 10px * var(--p)));
   font-weight: var(--wght);
   letter-spacing: var(--track);
   margin-left: -0.05em;
@@ -54,8 +57,8 @@
 
 /* ── Photo and text column ─────────────────────────────────── */
 /* The 12-column grid: the photo in the first eight columns, the text in the last four.
-   The text column is as tall as the photo (stretch): the title hangs from the photo's
-   top edge and the description and buttons rest on its bottom edge, so the column has
+   The text column is as tall as the photo (stretch): the title, description and expertise
+   hang from its top and the buttons rest on its bottom, so the column has
    the photo's height instead of a void under a short block of text (the owner found
    the title-over-photo layouts unbalanced twice, 2026-12-04, and chose this one from
    four sketches). The markup has the text first (the heading before the picture); the
@@ -67,7 +70,9 @@
   align-items: stretch;
 }
 
-/* The title at the top, the description and buttons at the bottom, on one left edge.
+/* The title, description and expertise at the top, the buttons at the bottom, on one left
+   edge, 10px in from the photo's top and bottom: exactly level with it looked off (the owner,
+   2026-12-29).
    Spaced with `gap` (the least space between them on a short photo), never margins
    (trimmed blocks, see .trim in globals.css). The left padding is one more gutter
    between the photo and the text. */
@@ -79,10 +84,10 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--stack);
-  padding-left: var(--gap);
+  padding: 10px 0 10px var(--gap);
 }
 
-.details {
+.header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -92,8 +97,34 @@
 .tagline {
   --L: 1.4;
   max-width: 26em;
-  font-size: calc(15px + (20px - 15px) * var(--p));
+  font-size: max(16px, calc(15px + (20px - 15px) * var(--p)));
   text-wrap: pretty;
+}
+
+/* Highlighted, in the project's own pastel (the owner, 2026-12-29, after a reference), and
+   not like the buttons: small, flat, square-cornered, and up here with the text, away from
+   them. The ink is fixed dark on that fixed colour; a project with no pastel gets the grey
+   of the theme. */
+.expertise {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+  font-family: var(--font-2);
+  font-size: calc(13px + (17px - 13px) * var(--p));
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.expertise li {
+  padding: 0.4em 0.65em;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.expertise[style] li {
+  background: var(--tag);
+  color: #161616;
 }
 
 /* ── Buttons ───────────────────────────────────────────────── */
@@ -103,16 +134,7 @@
   z-index: 3;
 }
 
-/* The buttons rise with the reveal, so they sit in its mask (`overflow: clip`), and the mask
-   clipped them at their own edge: in the browser (not in a software render) the hovered
-   pill's ink lost its left cap, a flat edge (owner, 2026-12-06: "the case study button is cut
-   from the left when hovered"). The mask gets room on every side, taken back with negative
-   margins so the layout does not move (the contact column does the same). */
-.details .actions {
-  padding: 6px 10px 6px;
-  margin: -6px -10px -6px;
-}
-
+/* They come in with the text of the frame (RevealItem), which has no mask to cut them. */
 .buttons {
   display: flex;
   flex-wrap: wrap;
@@ -129,19 +151,23 @@
 .photo {
   grid-column: 1 / 9;
   grid-row: 1;
+  /* Beside a longer column it grows taller, never wider than its columns. */
+  width: 100%;
   aspect-ratio: 16 / 10;
 }
 
 /* ── "See more" ────────────────────────────────────────────── */
-/* Default (touch, or reduced motion): always visible in the photo's corner. */
+/* For a mouse only. This is the still version (reduced motion): always visible in the photo's
+   corner. */
 .label {
   position: absolute;
   left: 12px;
   bottom: 12px;
-  z-index: 1;
+  /* Above the buttons' level: it steps aside for them itself (Work.tsx). */
+  z-index: 4;
   padding: 0.7em 1.3em;
   border-radius: 999px;
-  /* Fixed colours, not the theme's: it sits on a photo, so it has to be
+  /* Fixed colours, not the theme's: it sits on a photo most of the time, so it has to be
      readable on dark and light pictures in either theme. */
   background: #f4f4f3;
   color: #0f0f0f;
@@ -154,7 +180,15 @@
   pointer-events: none;
 }
 
-/* With a mouse: it follows the pointer over the photo (Work.tsx moves it with
+/* A touch screen has none: people tap the picture or "Case study" anyway (the owner,
+   2026-12-29). The picture still opens the project. */
+@media (hover: none), (pointer: coarse) {
+  .label {
+    display: none;
+  }
+}
+
+/* With a mouse: it follows the pointer over the project (Work.tsx moves it with
    x and y; `translate` and `scale` are separate properties, so they don't fight). */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .label {
@@ -165,11 +199,11 @@
     scale: 0.6;
     opacity: 0;
     transition:
-      opacity 0.3s ease,
+      opacity 0.25s ease,
       scale 0.5s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
-  .frame[data-photo-hover] .label {
+  .frame[data-label] .label {
     scale: 1;
     opacity: 1;
   }
@@ -192,7 +226,8 @@
 }
 
 /* ── Phones ────────────────────────────────────────────────── */
-/* Title, then the description and the buttons, then the photo across the page. */
+/* The photo across the page, then title, description, expertise and buttons, in the order of
+   the desktop's columns. The picture is what tells the projects from the steps above. */
 @media (max-width: 768px) {
   .title {
     padding-bottom: 0;
@@ -207,14 +242,23 @@
     gap: var(--stack);
   }
 
-  /* One --stack from the title's baseline to the description's capitals, as on a
-     desktop's shortest photo. */
   .aside {
     justify-content: flex-start;
-    padding-left: 0;
+    padding: 0;
   }
 
   .photo {
+    order: -1;
     aspect-ratio: 3 / 2;
+  }
+}
+
+/* The still "See more" in a narrow window: the photo's corner is not the project's here. The
+   photo is as wide as the page and starts the project, so its height is known. */
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .label {
+    top: calc((100vw - 2 * var(--px)) * 2 / 3 - 12px);
+    bottom: auto;
+    translate: 0 -100%;
   }
 }

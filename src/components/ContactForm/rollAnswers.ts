@@ -82,7 +82,7 @@ function rollLines(
     .to(
       out,
       {
-        yPercent: -REVEAL.from,
+        yPercent: -motion.from,
         duration: motion.out,
         ease: 'power2.inOut',
         stagger: REVEAL.stagger,
@@ -96,7 +96,7 @@ function rollLines(
     )
     .fromTo(
       arrive,
-      { yPercent: REVEAL.from },
+      { yPercent: motion.from },
       { yPercent: 0, duration: motion.in, ease: REVEAL.ease, stagger: REVEAL.stagger },
       at + motion.overlap
     )

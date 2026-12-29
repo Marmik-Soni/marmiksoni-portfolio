@@ -1,9 +1,7 @@
-/* Frame 2 (docs/FRAME_PLAN.md). Row 1 is the opening paragraph in large type
-   (components/SetParagraph, the same style as the Process intro). Row 2 is the
-   portrait on the right with the rest of the text beside it. The text's first
-   capitals meet the portrait's top edge, at every width. The row is as tall as
-   the taller of the two; the portrait stretches (and crops) if the text is ever
-   taller. Space alone separates the rows. */
+/* Frame 2 (docs/FRAME_PLAN.md): the portrait on the right with the About text beside
+   it. The text's first capitals meet the portrait's top edge, at every width. The row
+   is as tall as the taller of the two; the portrait stretches (and crops) if the text
+   is ever taller. */
 .editorial {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -13,21 +11,10 @@
   align-items: stretch;
 }
 
-/* ── Row 1: the paragraph ──────────────────────────────────── */
-/* A big block of type needs more room under it than the rows between each
-   other (the same two --block-gap as under the Process intro). The paragraph is
-   not a trimmed block, so a margin is fine here. */
-.intro {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  margin-bottom: var(--block-gap);
-}
-
-/* ── Row 2: portrait and text ──────────────────────────────── */
 .imageWrapper {
   position: relative;
   grid-column: 7 / -1;
-  grid-row: 2;
+  grid-row: 1;
   overflow: hidden;
   border-radius: 4px;
   margin-left: calc(-0.5 * (15px + (48px - 15px) * var(--p)));
@@ -52,7 +39,7 @@
   --lead-size: calc(18px + (26px - 18px) * var(--p));
 
   grid-column: 1 / 6;
-  grid-row: 2;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
   gap: calc(var(--lead-size) * 1.45);
@@ -71,8 +58,7 @@
   color: var(--soft);
 }
 
-/* Phones: the paragraph, then the portrait, then the text, all at the page
-   margins. */
+/* Phones: the portrait, then the text, at the page margins. */
 @media (max-width: 768px) {
   .imageWrapper {
     grid-column: 1 / -1;
@@ -82,6 +68,25 @@
 
   .textWrapper {
     grid-column: 1 / -1;
-    grid-row: 3;
+    grid-row: 2;
+  }
+}
+
+/* The portrait is in the hero here (the same condition as in Hero.module.css), so the
+   text stands alone, from the column the Process titles start at. */
+@media (max-width: 899px) and (min-height: 480.02px), (max-width: 559.98px) {
+  .imageWrapper {
+    display: none;
+  }
+
+  .textWrapper {
+    grid-column: 3 / -1;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 768px) and (min-height: 480.02px), (max-width: 559.98px) {
+  .textWrapper {
+    grid-column: 1 / -1;
   }
 }

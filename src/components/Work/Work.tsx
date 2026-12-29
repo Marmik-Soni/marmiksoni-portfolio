@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { LiveSiteLink } from '@/components/Chip/LiveSiteLink';
 import { Picture } from '@/components/Picture/Picture';
 import { TransitionLink } from '@/components/PageTransition/PageTransition';
@@ -13,13 +13,17 @@ import { gsap } from '@/lib/gsap';
 import { prefersReducedMotion } from '@/lib/motion';
 import styles from './Work.module.css';
 
+/** The closest "See more" comes to the project's edge and to its buttons, px. */
+const EDGE = 8;
+
 function ProjectFrame({ project }: { project: Project }) {
   const frameRef = useRef<HTMLLIElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
 
-  // "See more" follows the mouse while it is over the photo. It only runs with
-  // a real pointer and motion allowed; otherwise the CSS shows the label in the
-  // photo's corner all the time.
+  // "See more" appears at the mouse anywhere on the project, text included, follows it, and
+  // goes when the mouse leaves (the owner, 2026-12-29). It steps aside for the buttons, which
+  // do something else. It only runs with a mouse and motion allowed: with reduced
+  // motion the CSS rests the label in the photo's corner, and a touch screen has none.
   useEffect(() => {
     const frame = frameRef.current;
     const label = labelRef.current;
@@ -27,44 +31,67 @@ function ProjectFrame({ project }: { project: Project }) {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     if (prefersReducedMotion()) return;
 
-    const photo = frame.querySelector<HTMLElement>('[data-photo]');
-    if (!photo) return;
-
+    const buttons = frame.querySelector<HTMLElement>('[data-buttons]');
     const xTo = gsap.quickTo(label, 'x', { duration: 0.5, ease: 'power3.out' });
     const yTo = gsap.quickTo(label, 'y', { duration: 0.5, ease: 'power3.out' });
-    let inside = false;
+    /** Where the mouse is on the screen, while it is over the project. */
+    let mouse: { x: number; y: number } | null = null;
 
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      const rect = photo.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      const nowInside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+    /** The whole label stays inside the project. */
+    const within = (at: number, size: number, label: number) =>
+      gsap.utils.clamp(label / 2 + EDGE, Math.max(label / 2 + EDGE, size - label / 2 - EDGE), at);
 
-      // On the way in, start at the pointer instead of flying over from the corner.
-      if (nowInside && !inside) gsap.set(label, { x, y });
-      if (nowInside) {
+    /** Centred here (on the screen), it would touch the buttons. */
+    const onButtons = (x: number, y: number) => {
+      if (!buttons) return false;
+      const box = buttons.getBoundingClientRect();
+      const w = label.offsetWidth / 2 + EDGE;
+      const h = label.offsetHeight / 2 + EDGE;
+      return x > box.left - w && x < box.right + w && y > box.top - h && y < box.bottom + h;
+    };
+
+    const follow = (mouseX: number, mouseY: number) => {
+      const rect = frame.getBoundingClientRect();
+      const x = within(mouseX - rect.left, rect.width, label.offsetWidth);
+      const y = within(mouseY - rect.top, rect.height, label.offsetHeight);
+      if (mouse) {
         xTo(x);
         yTo(y);
+      } else {
+        // The second value is where the follow starts: at the mouse, not where it was last.
+        xTo(x, x);
+        yTo(y, y);
       }
-      if (nowInside !== inside) {
-        inside = nowInside;
-        frame.toggleAttribute('data-photo-hover', nowInside);
-      }
+      mouse = { x: mouseX, y: mouseY };
+      frame.toggleAttribute('data-label', !onButtons(rect.left + x, rect.top + y));
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') follow(event.clientX, event.clientY);
     };
 
     const onLeave = () => {
-      inside = false;
-      frame.removeAttribute('data-photo-hover');
+      mouse = null;
+      frame.removeAttribute('data-label');
+    };
+
+    // The page scrolls under a still mouse: the browser tells of it late, if at all.
+    const onScroll = () => {
+      if (!mouse) return;
+      const rect = frame.getBoundingClientRect();
+      if (mouse.y < rect.top || mouse.y > rect.bottom) onLeave();
+      else follow(mouse.x, mouse.y);
     };
 
     frame.addEventListener('pointermove', onMove);
     frame.addEventListener('pointerleave', onLeave);
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
       frame.removeEventListener('pointermove', onMove);
       frame.removeEventListener('pointerleave', onLeave);
-      frame.removeAttribute('data-photo-hover');
+      window.removeEventListener('scroll', onScroll);
+      onLeave();
       gsap.killTweensOf(label);
       label.style.transform = '';
     };
@@ -72,26 +99,37 @@ function ProjectFrame({ project }: { project: Project }) {
 
   return (
     <li ref={frameRef} className={styles.frame}>
-      {/* The photo at the left, the text column at its right: the title at the top,
-          level with the photo's top edge, the description and buttons at the bottom,
-          level with its bottom edge. The text comes first in the markup (title,
-          then the rest, then the picture), and the grid puts the photo first. */}
+      {/* The photo at the left, the text column at its right: the title at the top with the
+          description and the areas of expertise under it, the buttons at the bottom, both ends
+          a little inside the photo's edges. The text comes first in the markup, and the grid
+          puts the photo first. */}
       <div className={styles.body}>
         <div className={styles.aside}>
           <Reveal className={styles.header}>
             <h3 className={`${styles.title} trim`} data-reveal="">
               {project.title}
             </h3>
-          </Reveal>
-
-          <Reveal className={styles.details}>
             <p className={`${styles.tagline} trim sans`} data-reveal="">
               {project.tagline}
             </p>
+            {/* Tags in the project's own colour. They move as one: a tag is not split. */}
+            <ul
+              className={styles.expertise}
+              style={project.preview && ({ '--tag': project.preview.tone } as CSSProperties)}
+              aria-label="Areas of expertise"
+              data-reveal-item=""
+            >
+              {project.expertise.map((area) => (
+                <li key={area}>{area}</li>
+              ))}
+            </ul>
+          </Reveal>
+
+          <Reveal>
             {/* Not split: they are links, and splitting rewrites the text. The holder
                 sits above the cover link so the buttons stay clickable. */}
             <RevealItem className={styles.actions}>
-              <div className={styles.buttons}>
+              <div className={styles.buttons} data-buttons="">
                 <TransitionLink
                   href={`/work/${project.slug}`}
                   className={`${pill.pill} ${pill.small}`}
@@ -108,11 +146,12 @@ function ProjectFrame({ project }: { project: Project }) {
 
         <Picture className={styles.photo} data-photo="">
           <ProjectPreview project={project} sizes="(max-width: 768px) 100vw, 67vw" />
-          <span ref={labelRef} className={styles.label} aria-hidden="true">
-            See more
-          </span>
         </Picture>
       </div>
+
+      <span ref={labelRef} className={styles.label} aria-hidden="true">
+        See more
+      </span>
 
       {/* Clicking anywhere on the frame opens the case study, for the mouse. It
           repeats the "Case study" button, so it is left out of the tab order and

@@ -3,7 +3,7 @@
   --font: 'Trap', 'Geist Sans', sans-serif;
   /* Secondary typeface: supporting text (ledes, descriptions, captions, form).
      Headlines, navigation and the large About paragraphs stay in Trap. */
-  --font-2: 'Satoshi', 'Trap', 'Geist Sans', sans-serif;
+  --font-2: 'Satoshi', 'Satoshi Fallback', 'Trap', 'Geist Sans', sans-serif;
   /* Satoshi's measurements, in em (canvas measureText at 1000px: ascent and
      descent of the font box, cap height of "H"). A trimmed (.trim) block set in
      Satoshi swaps these in for the three --font-* values below it. */
@@ -93,8 +93,10 @@
   /* Section rhythm (docs/FRAME_PLAN.md, "Sections"). Sections are told apart by
      space alone: no lines, labels or boxes. --section-gap is the space above
      each section (about 175px at 1280px wide, 13.6% of the width); --block-gap
-     is the smaller space between the parts inside one section. */
-  --section-gap: calc(96px + (288px - 96px) * var(--p));
+     is the smaller space between the parts inside one section. On a phone the
+     section gap is held at about 120px, so it is clearly more than the spaces
+     inside a section. */
+  --section-gap: max(calc(96px + (288px - 96px) * var(--p)), calc(120px - 60px * var(--p)));
   --block-gap: calc(40px + (96px - 40px) * var(--p));
 }
 
@@ -112,7 +114,8 @@
   --soft: #a0a0a0;
   --line: rgba(244, 244, 243, 0.15);
   --rule: rgba(244, 244, 243, 0.2);
-  --band: #1c1c1c;
+  /* A step lighter than the footer (#1c1c1c), which it touches. */
+  --band: #262626;
   --error: #ff8a80;
   color-scheme: dark;
 }

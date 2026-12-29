@@ -1,6 +1,7 @@
 import { Reveal } from '@/components/Reveal/Reveal';
 import { SetParagraph } from '@/components/SetParagraph/SetParagraph';
-import { processIntro, processSteps } from '@/content/process';
+import { aboutIntro } from '@/content/about';
+import { processSteps } from '@/content/process';
 import styles from './Process.module.css';
 
 /**
@@ -12,7 +13,7 @@ export function Process() {
   return (
     <section className={styles.process} id="process" aria-label="Process">
       <h2 className="sr-only">Process</h2>
-      <SetParagraph text={processIntro} />
+      <SetParagraph text={aboutIntro} />
 
       <ol className={styles.list}>
         {processSteps.map((step, index) => (

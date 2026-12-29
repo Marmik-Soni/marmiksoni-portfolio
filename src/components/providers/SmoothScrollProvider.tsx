@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 import { fontsLoaded } from '@/lib/fonts';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { GLIDE, prefersReducedMotion, SCROLL } from '@/lib/motion';
-import { springWheel } from '@/lib/wheelSpring';
+import { glideWheel, momentum, scrollsInside } from '@/lib/wheelGlide';
 
 let activeLenis: Lenis | null = null;
 
@@ -136,16 +136,22 @@ export function lockScroll(locked: boolean) {
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // No `duration` or `easing` here on purpose: the wheel is followed by a spring that
-    // keeps its speed from one tick to the next (`springWheel`, see `SCROLL`), and a
+    // keeps its speed from one tick to the next (`glideWheel`, see `SCROLL`), and a
     // slide that wants a duration says so itself (`glideTo`, the links below).
-    const lenis = new Lenis({
+    const push = momentum(SCROLL.momentum);
+    const lenis: Lenis = new Lenis({
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 2,
+      // A long message scrolls inside its box, but only when there is more of it that way
+      // and the page is at rest: a wheel turned as the box passes under the pointer goes on
+      // moving the page.
+      virtualScroll: (data) =>
+        lenis.isScrolling !== 'smooth' && scrollsInside(data) ? false : push(data),
     });
-    springWheel(lenis, SCROLL.spring);
+    glideWheel(lenis, SCROLL.glide);
     activeLenis = lenis;
 
     // Smooth-scroll same-page links like <a href="#contact">. Lenis's own
@@ -193,8 +199,11 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     gsap.ticker.add(lenisRaf);
 
-    // Disable GSAP's default lag smoothing to prevent conflicts with Lenis
-    gsap.ticker.lagSmoothing(0);
+    // After a stall (a busy phone, a heavy picture) animations carry on from where they were
+    // instead of jumping to where they would have been. GSAP does this from 500ms by
+    // default, which lets a jump of half a reveal through. The scroll is on the same clock,
+    // so the two stay together.
+    gsap.ticker.lagSmoothing(100, 33);
 
     return () => {
       unmounted = true;

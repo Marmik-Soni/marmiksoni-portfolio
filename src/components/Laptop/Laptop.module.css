@@ -1,0 +1,41 @@
+/* A laptop drawn from two shapes: a dark lid round the screen and a thin base, wider
+   than the lid. Everything is a share of its width (container units), so it keeps its
+   proportions at any size. */
+.laptop {
+  container-type: inline-size;
+}
+
+.lid {
+  width: 82%;
+  margin-inline: auto;
+  padding: 1cqw 1cqw 1.6cqw;
+  border-radius: 2cqw 2cqw 0 0;
+  background: #101011;
+}
+
+.display {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 1cqw 1cqw 0 0;
+}
+
+.base {
+  position: relative;
+  height: 1.9cqw;
+  border-radius: 0.3cqw 0.3cqw 1.6cqw 1.6cqw;
+  background: linear-gradient(#c9cbce, #a5a8ac 45%, #77797d);
+}
+
+/* The notch the lid is opened by. */
+.base::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 13cqw;
+  height: 0.8cqw;
+  border-radius: 0 0 0.8cqw 0.8cqw;
+  background: #8b8e92;
+  translate: -50%;
+}
