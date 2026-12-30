@@ -13,6 +13,7 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
   --opening: 2.15s;
   /* How much bigger the name is in the middle of the screen than in the header. */
   --opening-size: 1.7;
+  --opening-enter: 0.7s cubic-bezier(0.4, 0, 0.4, 1) 0.15s backwards;
   --opening-spread: 0.8s cubic-bezier(0.6, 0, 0.2, 1) 0.8s backwards;
 }
 
@@ -54,16 +55,21 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
     animation: opening-glide 1s cubic-bezier(0.6, 0, 0.1, 1) 1.6s backwards;
   }
 
-  /* The initials come up out of an empty screen, one just after the other. It is empty for a
-     moment first, because the first frames of a loading page are the ones a browser drops: the
-     initials would simply be there. */
-  .opening-initial {
+  /* The initials open sideways from the middle, M and then S, the way the rest of the name does
+     after them (the owner, 2026-12-30): a window slides off them to the right while they make
+     room to the left. The screen is empty for a moment first, because the first frames of a
+     loading page are the ones a browser drops: the initials would simply be there. */
+  .opening-enter {
     display: inline-block;
-    animation: opening-initial 0.65s cubic-bezier(0.2, 0.6, 0.2, 1) 0.2s backwards;
+    overflow: clip;
+    animation:
+      opening-enter var(--opening-enter),
+      opening-hidden 0.2s linear 0.15s backwards;
   }
 
-  .opening-last .opening-initial {
-    animation-delay: 0.3s;
+  .opening-enter-still {
+    display: inline-block;
+    animation: opening-enter-still var(--opening-enter);
   }
 
   /* The initials alone are centred: 1.557em of the name's 5.769em. */
@@ -147,10 +153,24 @@ html[data-opening-away][data-opening='arrive'] .opening-away {
   pointer-events: none;
 }
 
-@keyframes opening-initial {
+/* The window's right edge goes from the M's left side to the S's right side (1.557em), and both
+   letters move half that to the left, so they stay centred. The window is the whole name wide
+   (5.769em); after this it is out of the way. */
+@keyframes opening-enter {
   from {
-    transform: translateY(0.5em);
-    opacity: 0;
+    transform: translateX(-4.99em);
+  }
+  to {
+    transform: translateX(-4.212em);
+  }
+}
+
+@keyframes opening-enter-still {
+  from {
+    transform: translateX(5.769em);
+  }
+  to {
+    transform: translateX(4.212em);
   }
 }
 

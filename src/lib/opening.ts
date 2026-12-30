@@ -57,7 +57,7 @@ export function startOpening() {
     if (scrollY > 0 && root.getAttribute('data-opening') === 'cover') away();
   };
   const onStart = (event: AnimationEvent) => {
-    if (event.animationName === 'opening-initial') doneIn(6000);
+    if (event.animationName === 'opening-enter') doneIn(6000);
     if (event.animationName !== 'opening-item' || root.dataset.opening !== 'cover') return;
     arrive();
     doneIn(1800); // the last of the first screen has come to rest

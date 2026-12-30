@@ -11,11 +11,15 @@ export function OpeningName() {
   return (
     <span className="opening-glide">
       <span className="opening-spread">
-        <span className="opening-initial">{first[0]}</span>
-        <Rest>{`${first.slice(1)} `}</Rest>
-        <span className="opening-last">
-          <span className="opening-initial">{last[0]}</span>
-          <Rest>{last.slice(1)}</Rest>
+        <span className="opening-enter">
+          <span className="opening-enter-still">
+            {first[0]}
+            <Rest>{`${first.slice(1)} `}</Rest>
+            <span className="opening-last">
+              {last[0]}
+              <Rest>{last.slice(1)}</Rest>
+            </span>
+          </span>
         </span>
       </span>
     </span>
