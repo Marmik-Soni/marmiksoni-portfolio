@@ -9,8 +9,10 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
   /* When the page starts to come in: once the name is on its way out of the middle, because on
      a phone it passes where the headline comes up. The headline and the pictures count from it
      (Headline.module.css, Picture.module.css); text waits for the same moment (`opened`). */
-  --opening: 2.75s;
-  --opening-spread: 0.85s cubic-bezier(0.65, 0, 0.15, 1) 0.75s backwards;
+  --opening: 2.15s;
+  /* How much bigger the name is in the middle of the screen than in the header. */
+  --opening-size: 1.7;
+  --opening-spread: 0.8s cubic-bezier(0.6, 0, 0.2, 1) 0.8s backwards;
 }
 
 /* The page cannot be scrolled away from under the cover. */
@@ -28,7 +30,7 @@ html:is([data-opening='cover'], [data-opening='arrive']) .opening-cover::before 
   height: 100vh;
   height: 100lvh;
   background: var(--ink);
-  animation: opening-cover 0.9s cubic-bezier(0.4, 0, 0.4, 1) 2.2s both;
+  animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) 1.6s both;
 }
 
 html[data-opening='arrive'] .opening-cover::before {
@@ -50,9 +52,20 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
     display: inline-block;
     white-space: pre;
     animation:
-      opening-name-in 0.4s ease-out 0.05s backwards,
-      opening-glide 1.15s cubic-bezier(0.6, 0, 0.1, 1) 2.2s backwards,
-      opening-colour 0.22s linear 2.54s backwards;
+      opening-glide 1s cubic-bezier(0.6, 0, 0.1, 1) 1.6s backwards,
+      opening-colour 0.2s linear 1.9s backwards;
+  }
+
+  /* The initials come up out of an empty screen, one just after the other. It is empty for a
+     moment first, because the first frames of a loading page are the ones a browser drops: the
+     initials would simply be there. */
+  .opening-initial {
+    display: inline-block;
+    animation: opening-initial 0.65s cubic-bezier(0.2, 0.6, 0.2, 1) 0.2s backwards;
+  }
+
+  .opening-last .opening-initial {
+    animation-delay: 0.3s;
   }
 
   /* The initials alone are centred: 1.557em of the name's 5.769em. */
@@ -67,12 +80,14 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
     animation: opening-last var(--opening-spread);
   }
 
-  /* The letters in between do not move: a window slides off them
-     (from 2px further, or the edge of the first letter shows beside the initial). */
+  /* The letters in between do not move: a window slides off them. It is see-through until it
+     sets off, or the edge of the first letter shows beside the initial. */
   .opening-window {
     display: inline-block;
     overflow: clip;
-    animation: opening-window var(--opening-spread);
+    animation:
+      opening-window var(--opening-spread),
+      opening-hidden 0.2s linear 0.85s backwards;
   }
 
   .opening-still {
@@ -119,17 +134,15 @@ html[data-opening-away]:is([data-opening='cover'], [data-opening='arrive']) {
     box-shadow: 0 var(--bars) 0 var(--ink);
     background: var(--ink);
     color: var(--canvas);
-    font-size: var(--bar-font);
+    font-size: calc(var(--bar-font) * var(--opening-size));
     font-weight: 500;
     letter-spacing: -0.02em;
-    animation: opening-cover 0.9s cubic-bezier(0.4, 0, 0.4, 1) 2.2s both;
+    animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) 1.6s both;
   }
 
   /* Gone before the page can be read through it. */
   .opening-away .opening-glide {
-    animation:
-      opening-name-in 0.4s ease-out 0.05s backwards,
-      opening-name-out 0.4s ease-in 2.1s forwards;
+    animation: opening-name-out 0.4s ease-in 1.55s forwards;
   }
 }
 
@@ -137,8 +150,9 @@ html[data-opening-away][data-opening='arrive'] .opening-away {
   pointer-events: none;
 }
 
-@keyframes opening-name-in {
+@keyframes opening-initial {
   from {
+    transform: translateY(0.5em);
     opacity: 0;
   }
 }
@@ -152,13 +166,15 @@ html[data-opening-away][data-opening='arrive'] .opening-away {
 @keyframes opening-glide {
   from {
     transform: translate(
-      calc(50vw - var(--px) - 50%),
-      calc(50vh - var(--bar-top) - var(--nav-row) / 2)
-    );
+        calc(50vw - var(--px) - 50%),
+        calc(50vh - var(--bar-top) - var(--nav-row) / 2)
+      )
+      scale(var(--opening-size));
     transform: translate(
-      calc(50vw - var(--px) - 50%),
-      calc(50svh - var(--bar-top) - var(--nav-row) / 2)
-    );
+        calc(50vw - var(--px) - 50%),
+        calc(50svh - var(--bar-top) - var(--nav-row) / 2)
+      )
+      scale(var(--opening-size));
   }
 }
 
@@ -183,6 +199,12 @@ html[data-opening-away][data-opening='arrive'] .opening-away {
 @keyframes opening-window {
   from {
     transform: translateX(calc(-100% - 2px));
+  }
+}
+
+@keyframes opening-hidden {
+  from {
+    opacity: 0;
   }
 }
 

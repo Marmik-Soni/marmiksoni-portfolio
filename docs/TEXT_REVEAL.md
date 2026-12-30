@@ -57,8 +57,10 @@ Each time the site is loaded, a reload included, it opens with a plain screen in
 "MS" small in the middle. The initials open into the name, the name glides to its place in the
 header while the screen fades, and the menu (one item after another), the headline and the rest
 of the first screen arrive under it. The owner's pick from two sketches (2026-12-30: "Name going
-to the header is perfect"). The name lands about 3.3s in, and is still in the middle
-for about 0.6s first, to be read (at 1.9s in all the owner found it "just too fast").
+to the header is perfect"). The name lands about 2.6s in. The
+owner found 1.9s "just too fast" and 3.3s "slower instead of calmer": the calm comes from moves that
+flow into each other, not from waiting. The initials have an entrance of their own from an empty
+screen, and the name is 1.7 times its size in the header until it glides.
 
 - **It is the header's own name that moves**, in pieces (`OpeningName`), so it cannot land beside
   itself. The widths in `opening.css` are Trap's, in em: measure them again if the font or the
