@@ -105,14 +105,19 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
 }
 
 /* ── Away from the top (OpeningAway) ────────────────────────
-   After a reload further down the page the header is not on screen. The same screen and name,
-   but outside `.page`, so they hold still over the place the visitor was at, and the name fades
-   where it stands. */
+   After a reload further down the page the header is not on screen, so there is nowhere to
+   glide to. The same screen and name, but outside `.page`, so they hold still over the place the
+   visitor was at, and the name leaves the way it came (the owner, 2026-12-30): the letters fade
+   back behind their initials as those close up, and the initials fade as they meet. */
 .opening-away {
   display: none;
 }
 
 html[data-opening-away]:is([data-opening='cover'], [data-opening='arrive']) {
+  --opening: 2.3s;
+  /* The entry's keyframes, played backwards. */
+  --opening-close: 0.9s cubic-bezier(0.75, 0, 0.4, 1) 1.35s reverse forwards;
+
   .opening-cover::before {
     display: none;
   }
@@ -131,23 +136,49 @@ html[data-opening-away]:is([data-opening='cover'], [data-opening='arrive']) {
     font-size: var(--bar-name);
     font-weight: 500;
     letter-spacing: -0.02em;
-    animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) 1.6s both;
+    animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) 2s both;
+  }
+
+  .opening-away .opening-glide {
+    animation: none;
+  }
+
+  .opening-away .opening-spread {
+    animation:
+      opening-spread var(--opening-name),
+      opening-spread var(--opening-close);
+  }
+
+  .opening-away .opening-last {
+    animation:
+      opening-last var(--opening-name),
+      opening-last var(--opening-close);
+  }
+
+  .opening-away .opening-window {
+    animation:
+      opening-window var(--opening-name),
+      opening-window var(--opening-close);
+  }
+
+  .opening-away .opening-letters {
+    animation:
+      opening-letters var(--opening-name),
+      opening-fade 0.85s ease-in-out var(--opening-wait, 0.55s) backwards,
+      opening-letters var(--opening-close),
+      opening-fade 0.5s ease-in-out 1.45s reverse forwards;
   }
 
   /* Gone before the page can be read through it. */
-  .opening-away .opening-glide {
-    animation: opening-name-out 0.4s ease-in 1.4s forwards;
+  .opening-away .opening-initial {
+    animation:
+      opening-fade 0.85s ease-out 0.15s backwards,
+      opening-fade 0.55s ease-in-out 1.65s reverse forwards;
   }
 }
 
 html[data-opening-away][data-opening='arrive'] .opening-away {
   pointer-events: none;
-}
-
-@keyframes opening-name-out {
-  to {
-    opacity: 0;
-  }
 }
 
 @keyframes opening-glide {

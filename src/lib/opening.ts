@@ -11,8 +11,8 @@
  *
  * It plays each time the site is loaded, a reload included (the owner, 2026-12-30), and a reload
  * puts the visitor back where they were. Anywhere but at the top the header is not on screen, so
- * there is no place for the name to go: `data-opening-away` is on <html> too, and the name fades
- * with the screen, over the place they were at (`OpeningAway`).
+ * there is no place for the name to go: `data-opening-away` is on <html> too, and the name leaves
+ * the way it came, over the place they were at (`OpeningAway`).
  */
 const ARRIVED = 'opening-arrived';
 

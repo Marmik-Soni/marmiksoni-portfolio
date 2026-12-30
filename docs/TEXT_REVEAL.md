@@ -88,8 +88,9 @@ How it works:
   text revealed by script waits for the same moment (`opened`, in `afterFonts`), and so does the
   scroll. On a phone it is late enough for the name to have passed the headline's place.
 - **A reload puts the visitor back where they were** (the browser does, under the cover). Further
-  down the page the header is not on screen, so there the name fades in the middle and the page
-  comes up behind it (`OpeningAway`, `data-opening-away`). So does a link to a section.
+  down the page the header is not on screen, so there the name leaves the way it came: it closes
+  back into its initials, which fade as they meet, and the page comes up behind them (the owner,
+  2026-12-30: "seamless exit animation just like the entry"; `OpeningAway`, `data-opening-away`). So does a link to a section.
 - Not between pages (that is the page transition), with reduced motion, or coming back from
   another site with the back button.
 
