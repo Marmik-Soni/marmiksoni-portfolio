@@ -51,6 +51,26 @@ title is far bigger.)
 - The lines are given in the code (`lines`); one that does not fit wraps and moves as one piece.
 - Its typeface, Trap, is inside the stylesheet (`styles/fonts.css`), there from the first frame.
 
+## The opening (`styles/opening.css`, `lib/opening.ts`)
+
+The first page of a visit opens with a plain screen in the inverse of the page's colours and
+"MS" small in the middle. The initials open into the name, the name glides to its place in the
+header while the screen fades, and the menu (one item after another), the headline and the rest
+of the first screen arrive under it. The owner's pick from two sketches (2026-12-30: "Name going
+to the header is perfect"). About 1.9s until the name has landed.
+
+- **It is the header's own name that moves**, in pieces (`OpeningName`), so it cannot land beside
+  itself. The widths in `opening.css` are Trap's, in em: measure them again if the font or the
+  name changes.
+- **CSS from start to finish**, and only what the compositor can move, so the scripts starting
+  up do not make it stutter and a script that fails cannot leave the page covered. Do not add
+  another property to its keyframes.
+- **`--opening` is when the page comes in.** The headline and the first pictures count from it;
+  text revealed by script waits for the same moment (`opened`, in `afterFonts`), and so does the
+  scroll. On a phone it is late enough for the name to have passed the headline's place.
+- **Once per visit** (a tab's session), on the first page only. Not with reduced motion, on a
+  link to a section, or coming back with the back button. To see it again, open a new tab.
+
 ## What is scrolled to (`REVEAL_SCROLL`, `lib/motion.ts`)
 
 The table above is the clock of the first screen and of the form's roll. What a visitor scrolls to

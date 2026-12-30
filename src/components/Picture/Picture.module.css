@@ -33,7 +33,7 @@
    not in pieces as the scripts get to them. */
 @media (prefers-reduced-motion: no-preference) {
   .picture[data-load] {
-    --wait: 0.25s;
+    --wait: calc(var(--opening, 0.1s) + 0.15s);
     animation:
       picture-lift 1s cubic-bezier(0.25, 0.25, 0.1, 1) var(--wait) backwards,
       picture-fade 0.45s ease-out var(--wait) backwards;

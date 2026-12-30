@@ -545,13 +545,17 @@ test('the first screen of a phone arrives as one, without waiting for the script
     }, selector);
   // Under the 4s after which hidden things are shown anyway.
   for (const part of ['h1', 'header', 'main img'])
-    await expect.poll(() => shown(part), { message: part, timeout: 2500 }).toBe(1);
+    await expect
+      .poll(() => shown(part), { message: part, timeout: 2500, intervals: [100] })
+      .toBe(1);
 });
 
 test.describe('on a screen with a fractional pixel ratio', () => {
   test.use({ viewport: { width: 384, height: 687 }, deviceScaleFactor: 1.34, isMobile: true });
 
   test('no line shows under the header while the page loads', async ({ page }) => {
+    // Not the first page of the visit: the opening would cover the header (lib/opening.ts).
+    await page.addInitScript(() => sessionStorage.setItem('opening-seen', '1'));
     await holdScripts(page);
     await page.goto('/', { waitUntil: 'commit' });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

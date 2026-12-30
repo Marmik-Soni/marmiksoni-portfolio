@@ -1,4 +1,5 @@
 import { FONT_WAIT } from '@/lib/motion';
+import { opened } from '@/lib/opening';
 
 /** `useGSAP`'s second argument (its type is not exported by @gsap/react). */
 type ContextSafe = (run: () => void) => () => void;
@@ -53,7 +54,8 @@ export function fontsReady(): Promise<void> {
 
 /**
  * For a `useGSAP` callback whose animation must not start before the fonts are in (text,
- * and anything timed to arrive with text): runs `start` once `fontsReady` resolves, inside
+ * and anything timed to arrive with text): runs `start` once `fontsReady` resolves and the
+ * opening, if there is one, lets the page in (`opened`), inside
  * the component's GSAP context (`contextSafe`), so what it makes is cleaned up with the
  * component. Return what it returns from the callback: it cancels `start` if the component
  * leaves first.
@@ -63,7 +65,9 @@ export function afterFonts(contextSafe: ContextSafe | undefined, start: () => vo
   const run = () => {
     if (!gone) start();
   };
-  void fontsReady().then(contextSafe ? contextSafe(run) : run);
+  void fontsReady()
+    .then(opened)
+    .then(contextSafe ? contextSafe(run) : run);
   return () => {
     gone = true;
   };

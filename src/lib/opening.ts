@@ -1,0 +1,80 @@
+/**
+ * The opening (styles/opening.css, docs/TEXT_REVEAL.md "The opening"): "MS" opens into the
+ * name, and the name glides to its place in the header while the screen fades to the page.
+ *
+ * It is CSS from start to finish, so the site's scripts starting up cannot make it stutter and
+ * a script that fails cannot leave the page covered. <html data-opening> says where it is:
+ *   cover    the screen is covered; the page underneath waits
+ *   arrive   the page is coming in, and is the visitor's
+ *   done     over
+ * Without the attribute it does not play.
+ */
+const ARRIVED = 'opening-arrived';
+
+/**
+ * Decides if the opening plays, and keeps its stages. Its source is inlined in the page's head
+ * (layout.tsx), so it must stay self-contained: no imports, no constants from outside.
+ */
+export function startOpening() {
+  const root = document.documentElement;
+  const seen = 'opening-seen';
+  try {
+    // Once per visit (a tab's session), on the first page, from its top.
+    const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    if (
+      sessionStorage.getItem(seen) ||
+      location.hash ||
+      entry?.type === 'back_forward' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      sessionStorage.setItem(seen, '1');
+      return;
+    }
+    sessionStorage.setItem(seen, '1');
+  } catch {
+    return; // Storage is blocked: it would play on every page load.
+  }
+
+  let timer = 0;
+  const done = () => {
+    arrive();
+    root.setAttribute('data-opening', 'done');
+    document.removeEventListener('animationstart', onStart);
+  };
+  const arrive = () => {
+    if (root.getAttribute('data-opening') !== 'cover') return;
+    root.setAttribute('data-opening', 'arrive');
+    document.dispatchEvent(new Event('opening-arrived'));
+  };
+  const doneIn = (ms: number) => {
+    clearTimeout(timer);
+    timer = window.setTimeout(done, ms);
+  };
+  const onStart = (event: AnimationEvent) => {
+    if (event.animationName === 'opening-name-in') doneIn(4000);
+    if (event.animationName !== 'opening-item' || root.dataset.opening !== 'cover') return;
+    arrive();
+    doneIn(1800); // the last of the first screen has come to rest
+  };
+
+  root.setAttribute('data-opening', 'cover');
+  document.addEventListener('animationstart', onStart);
+
+  // A page that takes this long to draw is shown as it is. A tab opened in the background
+  // draws nothing until it is looked at, so there it is counted from then.
+  if (!document.hidden) doneIn(5000);
+  else document.addEventListener('visibilitychange', () => doneIn(5000), { once: true });
+}
+
+/** The screen is still covered by the opening. */
+export function isCovered(): boolean {
+  return document.documentElement.getAttribute('data-opening') === 'cover';
+}
+
+/** Resolves once the page is coming in: at once if there is no opening. */
+export function opened(): Promise<void> {
+  if (typeof document === 'undefined' || !isCovered()) return Promise.resolve();
+  return new Promise((resolve) =>
+    document.addEventListener(ARRIVED, () => resolve(), { once: true })
+  );
+}

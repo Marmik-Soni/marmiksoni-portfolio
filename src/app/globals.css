@@ -8,5 +8,6 @@
 @import '../styles/base.css'; /* reset, html, body, focus */
 @import '../styles/reveal.css'; /* the text reveal's hidden state and masks */
 @import '../styles/transition.css'; /* the page transition (view transitions) */
+@import '../styles/opening.css'; /* the first page of a visit: the name glides to the header */
 @import '../styles/helpers.css'; /* .sans, .trim, .page-title, .sr-only, .page, taps */
 @import '../styles/footer-curtain.css'; /* the footer that waits under the page */

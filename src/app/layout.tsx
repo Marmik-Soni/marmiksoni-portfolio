@@ -6,6 +6,7 @@ import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvide
 import { Navbar } from '@/components/Navbar/Navbar';
 import { PageTransitionProvider } from '@/components/PageTransition/PageTransition';
 import { fluidScale } from '@/lib/fluidScale';
+import { startOpening } from '@/lib/opening';
 import { Analytics } from '@vercel/analytics/react';
 
 export const metadata: Metadata = {
@@ -36,6 +37,8 @@ const initScript = `
       var fluidScale = ${fluidScale.toString()};
       root.style.setProperty('--p', fluidScale(root.clientWidth || window.innerWidth).toFixed(4));
     } catch (e) {}
+    // After the theme and the sizes, which it is drawn with (lib/opening.ts).
+    (${startOpening.toString()})();
   })();
 `;
 
