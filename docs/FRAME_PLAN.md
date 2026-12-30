@@ -8,8 +8,8 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 | # | Frame | Rule |
 |---|---|---|
 | 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede stands on the headline's left edge (right-aligned until 2026-12-29), and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
-| 2 | **About** | The portrait alone, 16:9, from the third column to the right edge: the edge the large paragraph and the step titles under it start at. |
-| 3 | **Process** | The About intro in large type (see "About and the set paragraph"), then the five services as a list, one of them open over its picture. Each row is a number, a big title and the description, all starting on the same top line (each is trimmed to its capitals). See "The services" below. |
+| 2 | **About** | The About intro in large type (see "About and the set paragraph") beside the portrait, six columns and five, on one screen (1024px and up). Below that the portrait, 16:9, is over the paragraph; on phones it is in the hero. |
+| 3 | **Process** | The services: one photo beside five big names and a text, all changing together. See "The services" below. |
 | 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
 
 Between frames the page flows normally.
@@ -23,9 +23,8 @@ labels looked heavy).
 - `--section-gap` (globals.css): the space above each section. It runs from about
   100px on phones to about 175px at 1280px wide (13.6% of the width) and 288px at
   2560px, so the gap stays generous at every size.
-- `--block-gap`: the smaller space between parts inside one section (About's
-  paragraph to its portrait, Process' intro to its rows; both put two of them
-  under the big paragraph).
+- `--block-gap`: the smaller space between parts inside one section. Below 1024px two of them
+  stand between the big About paragraph and the services.
 - Sections have no bottom margin, so gaps never add up: the space between two
   sections is exactly one `--section-gap`. Space between projects inside Work is
   smaller on purpose, so a project break reads smaller than a section break.
@@ -214,18 +213,18 @@ The About copy is the owner's own words (`src/content/about.ts`, as of 2026-12-0
 in three parts:
 
 1. **Intro** (shown above the Process steps since 2026-12-29): "I help brands stand out in the digital era. My work sits where
-   creativity meets ..." in the set-paragraph style, the same as the Process intro.
-   The style lives in one place, `components/SetParagraph`: from tablet width up
-   the first line starts at the third column and the rest at the left edge (at 768px and
-   below there is no indent). Below 1024px it is left-aligned (owner,
-   2026-12-29; justified before, which left wide holes between the words, worst on
-   phones), leading is tight (1.12) and the size is `calc(26px + 34px * var(--p))`. From 1024px up it
-   is justified (owner, later the same day), and sized from its own width instead:
-   `100cqi / 34.15`, so it breaks after the same words ("... My work sits where / ... in
-   design, / ...") at every width, three nearly full lines, and no gap is over about 0.3em
-   (a plain space is 0.23em; on the curve they reached 0.9em). That number belongs to this
-   text: if the copy changes, try values between 28 and 42 and keep the one with the
-   smallest widest gap. Words are never cut (owner, 2026-12-06): no hyphenation, and a word
+   creativity meets ..." in the set-paragraph style. The style lives in one place,
+   `components/SetParagraph`: from tablet width up the first line is indented (at 768px and
+   below there is no indent). Below 1024px it is left-aligned (owner, 2026-12-29; justified
+   before, which left wide holes between the words, worst on phones), leading is tight (1.12)
+   and the size is `calc(26px + 34px * var(--p))`. From 1024px up it stands in six columns
+   beside the portrait (owner, 2026-12-30: "move the text right next to the portrait image,
+   just keep the paragraph effect"), on the left, because the person in the photo looks that
+   way. There it is justified and sized from its own width: `100cqi / 14.72` with an indent of
+   7%, so it breaks into the same seven lines at every width. One line ("creativity meets
+   user-friendly") has gaps of 0.6em, the others about a normal space; every other size left
+   more holes. Those two numbers belong to this text and this column: if either changes, try
+   others and keep the pair with the smallest widest gap. Words are never cut (owner, 2026-12-06): no hyphenation, and a word
    with a hyphen inside ("user-friendly") is held on one line (see "Justified or
    indented paragraphs" in `docs/TEXT_REVEAL.md`, which also says why hyphenation would
    need the reveal changed first).
@@ -234,10 +233,7 @@ in three parts:
 2. **Lead** ("I'm passionate about web technologies ...") and 3. **Aside** ("Away from the
    screen ..."): on the About page only. On the home page they stood beside the portrait until
    2026-12-29, when the owner called the lead "super redundant" next to the paragraph below it.
-   The aside went with it: one grey line alone beside a photo looked left over. The portrait
-   then took the room (`components/Editorial`): from the third column, where the paragraph's
-   first line and the step titles start, to the right edge. On phones and small tablets, with
-   the portrait in the hero, nothing is left of the section and it is not shown.
+   The aside went with it: one grey line alone beside a photo looked left over.
 
 Phrases can be set in the lighter grey by passing parts instead of a string to
 `SetParagraph` (the About intro does, for everything but "stand out", "creativity meets user-friendly
@@ -245,28 +241,28 @@ interfaces" and "every angle"; owner, 2026-12-29).
 
 ### The services (`components/Process`)
 
-A list of rows that open on hover, after the owner's reference (2026-12-30). It replaces the
-plain text steps ("all just text and boring") and a version that held the screen while they
-changed, which the owner dropped because it interrupted the flow of the page.
+One photo, the five names, and a text about the chosen one (the owner's reference and
+recording, 2026-12-30: "The photo switches when we hover over other option and the text, it
+changes like this in the video"). Tried before it and dropped by the owner: a version that
+held the screen (it interrupted the flow of the page), and rows that opened on hover.
 
-- Under the intro there are two `--block-gap` before the first row.
-- 1024px and up: number in columns 1 to 2, title in 3 to 7, description in 8 to 11, a plus in
-  12. 769 to 1023px: the description drops under the title. 768px and below: number, title and
-  description stack from the page margin, and the picture is as wide as the page.
-- The picture is under the title, six columns wide, at most 44svh tall, so the rows round the
-  open one stay on screen to be hovered.
-- **One row is always open** (the first, to begin with), and all rows are as tall as the
-  tallest, so the list never changes height and nothing below it moves.
-- **Nothing is resized.** Each row is an opaque sheet with its picture under its text, lying
-  over the one before. The sheets after the open row sit one picture lower. Only transforms and
-  opacity move. All rows are on one spring, so a sweep of the mouse is one smooth movement.
-- The row under the mouse is still under it when the slide ends, whichever row was open and
-  wherever in the row the mouse is, so it cannot flicker.
-- Only a hand moving the mouse opens a row. The browser also reports a move when the page
-  scrolls under a still mouse; those are told apart by the pointer's position, so scrolling
-  past opens nothing.
-- Touch: a tap. Keyboard: focus. If the title then ends up above the screen, the page scrolls
-  to it. Reduced motion: it opens at once.
+- 1024px and up, and on a phone held sideways: the photo (5:4) in columns 1 to 5, the names
+  and the text in 7 to 12, the mirror of the About block above. The first name's capitals are
+  at the photo's top edge, the text's last line at its bottom edge. The names' size is the
+  column's width / 11.3, so the longest and its dot fill it.
+- Otherwise: photo, names, text, one under the other, so that on a phone all three are on the
+  screen together.
+- **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
+  the longest text decides the room.
+- **The photo** (`blendPhotos.ts`): every photo has a share of the picture, all on one spring,
+  so a new choice halfway only changes where they are heading. No flash, however fast.
+- **The text** (`switchText.ts`): each line in its own mask; the old lines leave through the
+  top one after another, then the new ones rise from below. Never two texts at once: a mouse
+  running over all the names ends on the last one's text.
+- **The names**: the chosen one in full colour with a dot, the others at 48% (3 to 1 on the
+  page, large text). Their rows touch, so the mouse is never between two.
+- Only a hand moving the mouse chooses: scrolling past with a still mouse changes nothing.
+  Touch: a tap. Keyboard: focus. Reduced motion: it changes at once.
 - The pictures (`public/images/services`) are photos of hands in silhouette (Lorin Both,
   Unsplash License: commercial use, no credit needed), in neutral grey, with this website's own
   screens on the devices. No generated images and no made-up clients. The owner turned down one
@@ -1209,12 +1205,12 @@ small and have no breathing space on top", the options "out of reach of the thum
 
 | Width | Layout |
 |---|---|
-| 1024px and up | Services: number, title and description in one row |
+| 1024px and up | The About paragraph and the portrait side by side; the services' photo and names side by side |
 | 900px and up | Hero lede beside the headline, level with its last baseline, in two or three lines |
 | 899px and below | Hero lede drops under the headline, right-aligned |
 | 768px and below (hero) | The portrait fills the first screen under the lede (also up to 899px, not sideways phones) |
-| 769 to 1023px | Services: the description drops under the title |
-| 768px and below | Everything stacks, photo first. Services: number, title and description one under the other. Navbar links are replaced by a "Menu" button (the phone menu, above). |
+| 769 to 1023px | Both go one over the other |
+| 768px and below | Everything stacks, photo first. Navbar links are replaced by a "Menu" button (the phone menu, above). |
 
 Why the hero breaks at 900px (it was 1023px): the headline is 100px from about
 670px up to 1024px and takes 566px of the width, while the room beside it shrinks

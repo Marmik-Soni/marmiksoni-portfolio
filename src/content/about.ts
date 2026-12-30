@@ -3,7 +3,7 @@
  * parts:
  *   intro  two sentences: the first is the About page's title, the second opens
  *          its text (on the home page they are one large paragraph
- *          that leads into the Process steps)
+ *          beside the portrait)
  *   lead   smaller text, on the About page only
  *   aside  one last line under the lead, in the lighter grey, on the About page only
  */

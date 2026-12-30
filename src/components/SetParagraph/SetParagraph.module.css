@@ -1,9 +1,9 @@
-/* A set paragraph, like the reference: the first line starts where the step
-   titles start (the third column), the lines after it start at the left edge,
+/* A set paragraph, like the reference: the first line is
+   indented (two columns on a tablet), the lines after it start at the left edge,
    with tight line spacing. On wide screens every line runs to both edges (justified);
    below 1024px it is left-aligned, because a line of a few words cannot be stretched
    without holes. Phrases can be set in the lighter grey, to give it a rhythm.
-   The indent is two columns and two gaps of the 12-column grid. A percentage in
+   On a tablet the indent is two columns and two gaps of the 12-column grid. A percentage in
    text-indent and padding is the width of the paragraph's container, which is
    the full row for both the paragraph and its lines. */
 /* The paragraph's width is what its size is fitted to on wide screens (cqi). */
@@ -15,8 +15,6 @@
   --indent: calc((100% - 11 * var(--gap)) / 12 * 2 + 2 * var(--gap));
 
   font-size: calc(26px + (60px - 26px) * var(--p));
-  /* For wide screens (the end of this file): the paragraph is this many ems wide. */
-  --ems: 34.15;
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.12;
@@ -63,15 +61,16 @@
   }
 }
 
-/* Wide screens: justified, without holes (owner, 2026-12-29). How wide the gaps get
-   depends only on how many ems fit in a line, so the type is sized from the paragraph's
-   own width and the lines break after the same words at every width, each nearly full
-   before it is stretched. On the --p curve they broke elsewhere at every width and some
-   gaps were four times a space. --ems fits the About intro: if the copy changes, look
-   for the value that fills its lines again (docs/FRAME_PLAN.md, "About and the set
-   paragraph"). */
+/* Wide screens: justified, without holes (owner, 2026-12-29), in the six columns beside the
+   portrait. How wide the gaps get depends only on how many ems fit in a line (--ems), so the
+   type is sized from the paragraph's own width and the lines break after the same words at
+   every width. --ems and --indent fit the About intro in lines of this length: if the copy or
+   the column changes, look for the values that fill its lines again (docs/FRAME_PLAN.md,
+   "About and the set paragraph"). */
 @media (min-width: 1024px) {
   .paragraph {
+    --ems: 14.72;
+    --indent: 7%;
     font-size: calc(100cqi / var(--ems));
     text-align: justify;
   }

@@ -1,16 +1,19 @@
 import Image from 'next/image';
 import portraitImg from '../../../public/images/portrait.jpg';
 import { Picture } from '@/components/Picture/Picture';
+import { SetParagraph } from '@/components/SetParagraph/SetParagraph';
+import { aboutIntro } from '@/content/about';
 import styles from './Editorial.module.css';
 
 /**
- * The portrait on the home page, between the hero and the large About paragraph that opens
- * the Process steps. On phones and small tablets it is in the hero instead (Hero.tsx). It had
- * a short text beside it, which said the same as that paragraph; the About page still has it.
+ * The large About paragraph and the portrait, side by side on wide screens so both are seen at
+ * once. On phones and small tablets the portrait is in the hero instead (Hero.tsx) and the
+ * paragraph is alone here.
  */
 export function Editorial() {
   return (
     <div className={styles.editorial}>
+      <SetParagraph text={aboutIntro} className={styles.text} />
       <Picture className={styles.portrait}>
         <Image
           src={portraitImg}
@@ -18,7 +21,7 @@ export function Editorial() {
           className={styles.image}
           fill
           placeholder="blur"
-          sizes="85vw"
+          sizes="(max-width: 1023px) 85vw, 60vw"
         />
       </Picture>
     </div>

@@ -1,111 +1,120 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The services on the home page: hovering one opens it over its picture (the owner's idea,
-// 2026-12-30). What a visitor sees, not how it is done.
+// The services on the home page: one photo, five names, and a text that change together (the
+// owner's reference, 2026-12-30). What a visitor sees, not how it is done.
 
-// A slide is over well within this, its last half pixel included.
-const SETTLED = 2200;
+const SETTLED = 1800;
 
-const rows = (page: Page) => page.locator('#process li');
+const name = (page: Page, index: number) => page.locator('#process button').nth(index);
 
-/** Which row says it is open, and which picture can be seen and has loaded. */
-const open = (page: Page) =>
+/** Which service each of the three parts shows. */
+const shown = (page: Page) =>
   page.evaluate(() => {
-    const all = [...document.querySelectorAll('#process li')];
-    const shown = all.flatMap((row, index) => {
-      const img = row.querySelector('img')!;
-      const visible = img.checkVisibility({ visibilityProperty: true, opacityProperty: true });
-      return visible && img.complete && img.naturalWidth ? [index] : [];
-    });
+    const section = document.querySelector('#process')!;
+    const seen = (selector: string) =>
+      [...section.querySelectorAll(selector)].flatMap((el, index) =>
+        el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ? [index] : []
+      );
+    const buttons = [...section.querySelectorAll('button')];
     return {
-      says: all.flatMap((row, i) => (row.querySelector('[aria-expanded="true"]') ? [i] : [])),
-      shown,
+      name: buttons.flatMap((el, i) => (el.getAttribute('aria-pressed') === 'true' ? [i] : [])),
+      photo: seen('img').filter((i) => section.querySelectorAll('img')[i].naturalWidth > 0),
+      text: seen('p'),
     };
   });
+const only = (index: number) => ({ name: [index], photo: [index], text: [index] });
 
-async function toList(page: Page, above = 60) {
+const size = (page: Page) =>
+  page.evaluate(() => {
+    const box = document.querySelector('#process')!.getBoundingClientRect();
+    return [box.height, document.documentElement.scrollHeight];
+  });
+
+async function toServices(page: Page, above = 60) {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.evaluate((space) => {
-    const top = document.querySelector('#process ol')!.getBoundingClientRect().top;
+    const top = document.querySelector('#process')!.getBoundingClientRect().top;
     window.scrollTo({ top: top + window.scrollY - space, behavior: 'instant' });
   }, above);
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(2000);
 }
 
 test.describe('with a mouse', () => {
-  // Tall, so every row is on screen.
-  test.use({ viewport: { width: 1440, height: 1440 } });
+  test.use({ viewport: { width: 1440, height: 810 } });
 
-  test('hovering a row opens it alone, and it stays under the mouse', async ({ page }) => {
-    await toList(page);
-    expect(await open(page)).toEqual({ says: [0], shown: [0] });
-    const height = await page.evaluate(() => document.documentElement.scrollHeight);
-
-    for (const [row, edge] of [
-      [3, 'top'],
-      [1, 'bottom'],
-      [4, 'bottom'],
-      [0, 'top'],
-      [2, 'bottom'],
-    ] as const) {
-      const box = (await rows(page).nth(row).boundingBox())!;
-      const y = edge === 'top' ? box.y + 4 : box.y + box.height - 4;
-      expect(y, 'on screen').toBeLessThan(1440);
-      await page.mouse.move(700, y, { steps: 4 });
+  test('hovering a name changes the photo and the text, and nothing moves', async ({ page }) => {
+    await toServices(page);
+    expect(await shown(page)).toEqual(only(0));
+    const before = await size(page);
+    for (const index of [2, 4, 1]) {
+      await name(page, index).hover();
       await page.waitForTimeout(SETTLED);
-      expect(await open(page), `row ${row}`).toEqual({ says: [row], shown: [row] });
-      const under = await page.evaluate(
-        (at) =>
-          [...document.querySelectorAll('#process li')].findIndex((el) =>
-            el.contains(document.elementFromPoint(700, at))
-          ),
-        y
-      );
-      expect(under, 'the row under the mouse').toBe(row);
-      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+      expect(await shown(page)).toEqual(only(index));
+      expect(await size(page)).toEqual(before);
     }
   });
 
-  test('scrolling past with a still mouse opens nothing', async ({ page }) => {
-    await toList(page, 1000);
-    await page.mouse.move(700, 700);
+  test('a mouse running over the names ends on the last one', async ({ page }) => {
+    await toServices(page);
+    for (const index of [1, 2, 3, 4, 3, 2, 1, 0, 1, 2, 3]) {
+      const box = (await name(page, index).boundingBox())!;
+      await page.mouse.move(box.x + 80, box.y + box.height / 2);
+      await page.waitForTimeout(45);
+      // Never two texts over each other.
+      expect((await shown(page)).text.length).toBeLessThanOrEqual(1);
+    }
+    await page.waitForTimeout(SETTLED);
+    expect(await shown(page)).toEqual(only(3));
+  });
+
+  test('scrolling past with a still mouse changes nothing', async ({ page }) => {
+    await toServices(page, 700);
+    const box = (await name(page, 0).boundingBox())!;
+    await page.mouse.move(box.x + 80, 400);
     await page.waitForTimeout(300);
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 9; i += 1) {
       await page.mouse.wheel(0, 100);
       await page.waitForTimeout(80);
     }
     await page.waitForTimeout(SETTLED);
-    expect((await open(page)).says).toEqual([0]);
+    expect(await shown(page)).toEqual(only(0));
   });
 
-  test('the keyboard opens a row, with its title on screen', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 810 });
-    await toList(page);
-    await rows(page).nth(0).getByRole('button').focus();
-    for (const row of [1, 2, 3, 4]) {
-      await page.keyboard.press('Tab');
-      await page.waitForTimeout(SETTLED);
-      expect(await open(page)).toEqual({ says: [row], shown: [row] });
-      const title = (await rows(page).nth(row).getByRole('heading').boundingBox())!;
-      expect(title.y).toBeGreaterThanOrEqual(0);
-      expect(title.y).toBeLessThan(810);
-    }
+  test('the keyboard chooses a service', async ({ page }) => {
+    await toServices(page);
+    await name(page, 0).focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(SETTLED);
+    expect(await shown(page)).toEqual(only(2));
+  });
+
+  test('the large paragraph and the portrait are on the screen together', async ({ page }) => {
+    await toServices(page);
+    const [text, portrait] = await page.evaluate(() =>
+      [
+        [...document.querySelectorAll('main p')].find((p) => /I help brands/.test(p.textContent!))!,
+        [...document.querySelectorAll('main img[alt^="Portrait"]')].find((i) => i.clientWidth)!,
+      ].map((el) => el.getBoundingClientRect().toJSON())
+    );
+    expect(text.right).toBeLessThan(portrait.left);
+    expect(
+      Math.max(text.bottom, portrait.bottom) - Math.min(text.top, portrait.top)
+    ).toBeLessThanOrEqual(810);
   });
 });
 
 test.describe('on a phone', () => {
-  test.use({ viewport: { width: 390, height: 720 }, isMobile: true, hasTouch: true });
+  test.use({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
 
-  test('a tap opens a row and its title is on screen', async ({ page }) => {
-    await toList(page);
-    for (const row of [1, 2, 4, 0]) {
-      await rows(page).nth(row).getByRole('heading').tap();
+  test('a tap changes the photo and the text', async ({ page }) => {
+    await toServices(page);
+    for (const index of [2, 4]) {
+      await name(page, index).tap();
       await page.waitForTimeout(SETTLED);
-      expect(await open(page)).toEqual({ says: [row], shown: [row] });
-      const title = (await rows(page).nth(row).getByRole('heading').boundingBox())!;
-      expect(title.y).toBeGreaterThanOrEqual(0);
-      expect(title.y).toBeLessThan(720);
+      expect(await shown(page)).toEqual(only(index));
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
 });

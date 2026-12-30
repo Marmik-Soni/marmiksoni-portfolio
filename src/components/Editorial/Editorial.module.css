@@ -1,12 +1,15 @@
-/* Frame 2 (docs/FRAME_PLAN.md): the portrait alone, over the large About paragraph. It starts
-   at the third column, where that paragraph's first line and the step titles start, and runs
-   to the page's right edge. */
+/* Frame 2 (docs/FRAME_PLAN.md): the large About paragraph and the portrait. From 1024px up they
+   stand side by side, six columns of text and five of portrait, on one screen (owner,
+   2026-12-30). Under that the portrait is over the paragraph, from the third column. */
 .editorial {
+  display: grid;
+  gap: var(--section-gap);
   margin-top: var(--section-gap);
 }
 
 .portrait {
   position: relative;
+  order: -1;
   aspect-ratio: 16 / 9;
   margin-left: calc((100% - 11 * var(--gap)) / 12 * 2 + 2 * var(--gap));
   overflow: hidden;
@@ -18,9 +21,30 @@
   object-position: center 20%;
 }
 
+@media (min-width: 1024px) {
+  .editorial {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .text {
+    grid-column: 1 / 7;
+  }
+
+  /* Never taller than the screen, so the two are seen together. */
+  .portrait {
+    order: 0;
+    grid-column: 8 / 13;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    max-height: calc(100svh - 2 * var(--edge));
+    margin-left: 0;
+  }
+}
+
 /* The portrait is in the hero here (the same condition as in Hero.module.css). */
 @media (max-width: 899px) and (min-height: 480.02px), (max-width: 559.98px) {
-  .editorial {
+  .portrait {
     display: none;
   }
 }

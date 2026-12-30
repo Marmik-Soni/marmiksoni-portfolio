@@ -91,19 +91,20 @@ export const REVEAL_PICTURE = {
 } as const;
 
 /**
- * The services on the home page (components/Process/OpenRows): hovering a row opens it over its
- * picture while the one that was open closes (the owner's idea, 2026-12-30).
+ * The services on the home page (components/Process): choosing another name changes the photo
+ * and the text (the owner's reference and recording, 2026-12-30).
  */
-export const ROWS = {
-  /** 1/s. The spring that opens and closes them: lower is slower. Nine tenths of the way in
-   *  3.9 / pace seconds. It keeps its speed when the mouse moves on halfway. */
-  pace: 6.5,
-  /** ms the mouse rests on a row before it opens, so a sweep across the list stays calm. */
-  rest: 70,
-  /** ms without scrolling before the mouse counts again: rows passing under it stay shut. */
+export const SERVICES = {
+  /** 1/s. The spring that melts one photo into the next: lower is slower. */
+  pace: 11,
+  /** A photo settles from this much larger as it comes in. */
+  zoom: 0.04,
+  /** ms without scrolling before the mouse counts again: names passing under it stay as they are. */
   afterScroll: 140,
-  /** The picture settles from this much larger as its row opens. */
-  zoom: 0.05,
+  /** The text's lines, measured on the recording: out through the top, then in from below.
+   *  `stagger` is what all the lines together add, whatever their number. */
+  leave: { duration: 0.24, ease: 'power2.in', stagger: 0.08 },
+  arrive: { duration: 0.7, ease: 'expo.out', stagger: 0.14 },
 } as const;
 
 /** Wait before above-the-fold text starts on first load. */

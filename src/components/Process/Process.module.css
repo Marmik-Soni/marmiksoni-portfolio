@@ -1,251 +1,171 @@
-/* The services: the About intro paragraph (components/SetParagraph), then the rows. The intro
-   is a big block of type, so it needs more room under it than a row has inside. Sizes come
-   from the --p curve. */
+/* The services: one photo, the names, and a text that changes with them. From 1024px up (and
+   on a phone held sideways) the photo is on the left in five columns, the names on the right in
+   six: the About block above it the other way round. Otherwise they are one over the other.
+   Nothing here changes size or place when another service is chosen. */
 .process {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--block-gap) * 2);
-  margin-top: var(--section-gap);
+  margin-top: calc(var(--block-gap) * 2);
 }
 
-/* What the picture's height is worked out from (cqi). */
-.measure {
-  container-type: inline-size;
-}
-
-/* ── The rows ──────────────────────────────────────────────── */
-/* Each row is an opaque sheet: its text, and under that its picture. They lie one over the
-   other like a hand of cards, a text's height apart, and the sheets after the open row sit one
-   picture lower, which is what shows it. Only those offsets move (OpenRows.tsx), so nothing is
-   laid out again and the list is always as tall: five texts and one picture. */
-.list {
-  /* Room beside the text for the open row's tint: the text keeps the page's edges. */
-  --bleed: calc(var(--gap) * 0.75);
-  /* Over and under the text. */
-  --air: calc(20px + (36px - 20px) * var(--p));
-  /* The picture is under the title, six columns wide, but never so tall that the rows around
-     the open one are pushed off the screen: they have to be there to be hovered. */
-  --wide: min(
-    calc((100cqi - 11 * var(--gap)) / 12 * 6 + 5 * var(--gap)),
-    max(44svh, 220px) * 16 / 9
-  );
-  /* What a row gains when it is open: the picture and the space under it. */
-  --open: calc(var(--wide) * 9 / 16 + var(--air));
-
-  list-style: none;
+.picker {
   display: grid;
-  /* Every text as tall as the tallest, then the room for one picture. */
-  grid-template-rows: repeat(5, minmax(0, 1fr)) var(--open);
-  margin-inline: calc(-1 * var(--bleed));
-  overflow: clip;
+  gap: calc(28px + 24px * var(--p));
 }
 
-.item {
-  --row-open: 0;
-
+/* ── The photo ─────────────────────────────────────────────── */
+.photo {
   position: relative;
-  padding-inline: var(--bleed);
-  background: var(--canvas);
-  /* With the page's own colour (footer-curtain.css). */
-  transition: background-color 0.4s ease;
-  cursor: pointer;
+  aspect-ratio: 4 / 3;
+  /* On a tablet the names have to be on the screen with it. */
+  width: 100%;
+  max-height: 48svh;
 }
 
-/* Before the script: the first is open. */
-.item:first-child {
-  --row-open: 1;
-}
-
-.item:not(:first-child) {
-  transform: translateY(var(--open));
-}
-
-/* Only an open row's picture is there (OpenRows.tsx, which sets the same). */
-.item:not(:first-child) .picture {
-  visibility: hidden;
-}
-
-/* The sheet goes on under the text, for the picture. */
-.item::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 calc(-1 * var(--open));
-  background: inherit;
-}
-
-/* The tint of the open row. */
-.item::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 calc(-1 * var(--open));
-  background: var(--band);
-  opacity: var(--row-open);
-}
-
-.list[data-live] .item,
-.list[data-live] .zoom {
-  will-change: transform;
-}
-
-/* The whole row, for the keyboard and screen readers. */
-.button {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  border: 0;
-  background: none;
-  cursor: inherit;
-}
-
-.button:focus-visible {
-  outline-offset: -3px;
-}
-
-.row {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
-  align-items: start;
-  padding-block: var(--air);
-}
-
-/* The line between two rows. */
-.row::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: var(--line);
-}
-
-/* Number, title and description share one top line: each is trimmed to its
-   capitals, so they start on the same edge whatever their size. */
-.num {
-  --L: 1.4;
-  grid-column: 1 / 3;
-  color: var(--soft);
-  font-size: calc(15px + (19px - 15px) * var(--p));
-}
-
-.title {
-  --L: 1.05;
-  grid-column: 3 / 8;
-  /* On a phone the size of the paragraph above (26px), a step under the projects' titles;
-     the desktop's curve from about 740px up. */
-  font-size: min(calc(30px + (88px - 30px) * var(--p)), calc(26px + 100px * var(--p)));
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-  /* Trimmed to its baseline: keep descenders (the "g" in Design) clear. */
-  padding-bottom: calc(1em * var(--font-desc));
-}
-
-.desc {
-  --L: 1.5;
-  grid-column: 8 / 12;
-  /* Never under 16px, the size for reading on a phone. */
-  font-size: max(16px, calc(15px + (19px - 15px) * var(--p)));
-  text-wrap: pretty;
-}
-
-/* A plus that turns away as the row opens. */
-.mark {
-  grid-column: 12;
-  justify-self: end;
-}
-
-.plus {
-  display: block;
-  position: relative;
-  width: calc(14px + (20px - 14px) * var(--p));
-  aspect-ratio: 1;
-  opacity: calc(1 - var(--row-open));
-  transform: rotate(calc(90deg * var(--row-open)));
-}
-
-.plus::before,
-.plus::after {
-  content: '';
-  position: absolute;
-  inset: calc(50% - 0.75px) 0 auto;
-  height: 1.5px;
-  background: currentColor;
-}
-
-.plus::after {
-  transform: rotate(90deg);
-}
-
-/* ── The picture ───────────────────────────────────────────── */
-.picture {
-  position: absolute;
-  z-index: 1;
-  top: 100%;
-  left: calc(var(--bleed) + (100cqi - 11 * var(--gap)) / 12 * 2 + 2 * var(--gap));
-  width: var(--wide);
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 4px;
-}
-
-.zoom {
+.layer {
   position: absolute;
   inset: 0;
 }
 
-.zoom img {
+.layer:not(:first-child) {
+  opacity: 0;
+}
+
+.picker[data-live] .layer {
+  will-change: opacity;
+}
+
+.photo img {
   object-fit: cover;
 }
 
-/* ── Narrower screens ──────────────────────────────────────── */
-/* The description drops under the title, in the same column. Spaced with
-   row-gap, never margins (trimmed blocks, see .trim in globals.css). */
-@media (max-width: 1023.98px) {
-  .list {
-    /* From the title to the right edge. */
-    --wide: calc((100cqi - 11 * var(--gap)) / 12 * 10 + 9 * var(--gap));
+/* ── The names ─────────────────────────────────────────────── */
+/* What their size is worked out from (cqi). */
+.words {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(24px + 24px * var(--p));
+}
+
+.names {
+  list-style: none;
+  /* The longest name and its dot fill the column, and never wrap. */
+  --size: min(calc(100cqi / 10.9), 54px);
+  --pitch: 1.34;
+  font-size: var(--size);
+  /* The rows touch, so there is no gap between them to lose the mouse in. What they have above
+     the first capitals and under the last baseline is taken off again. */
+  margin-block: calc(-1em * ((var(--pitch) - 1) / 2 + var(--font-asc) - var(--font-cap)))
+    calc(-1em * ((var(--pitch) - 1) / 2 + var(--font-desc)));
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: var(--pitch);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.name:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Large text: at least 3 to 1 on the page in both themes. */
+.label {
+  opacity: 0.48;
+  transition: opacity 0.35s ease;
+}
+
+.name[aria-pressed='true'] .label {
+  opacity: 1;
+}
+
+/* The dot after the chosen one. */
+.name::after {
+  content: '';
+  flex: none;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.36em;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: translateX(-0.25em);
+  transition:
+    opacity 0.3s ease,
+    transform 0.5s cubic-bezier(0.25, 0.25, 0.1, 1);
+}
+
+.name[aria-pressed='true']::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── The text ──────────────────────────────────────────────── */
+/* All five in one place, so the longest decides the room. */
+.texts {
+  display: grid;
+}
+
+.text {
+  --L: 1.5;
+  grid-area: 1 / 1;
+  align-self: start;
+  max-width: 34em;
+  color: var(--ink);
+  /* Never under 16px, the size for reading on a phone. */
+  font-size: max(16px, calc(15px + (21px - 15px) * var(--p)));
+}
+
+.text:not(:first-child) {
+  visibility: hidden;
+}
+
+@media (min-width: 1024px), (max-height: 480px) and (min-width: 560px) {
+  .picker {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
   }
 
-  .row {
-    row-gap: calc(14px + (24px - 14px) * var(--p));
+  .photo {
+    grid-column: 1 / 6;
+    align-self: start;
+    aspect-ratio: 5 / 4;
+    max-height: none;
   }
 
-  .title {
-    grid-column: 3 / 12;
+  /* As tall as the photo: the first capitals at its top edge, the text's last line at its
+     bottom edge. */
+  .words {
+    grid-column: 7 / 13;
+    gap: calc(22px + 12px * var(--p));
   }
 
-  .desc {
-    grid-column: 3 / 12;
-  }
-
-  .mark {
-    grid-area: 1 / 12;
+  .names {
+    --size: calc(100cqi / 11.3);
+    --pitch: 1.2;
   }
 }
 
-/* Phones: number, title, description, one under the other, from the margin. */
-@media (max-width: 768px) {
-  .list {
-    --wide: 100cqi;
+@media (min-width: 1024px) {
+  .process {
+    margin-top: var(--section-gap);
   }
+}
 
-  .row {
-    row-gap: calc(12px + (20px - 12px) * var(--p));
-  }
-
-  .num,
-  .title,
-  .desc {
-    grid-column: 1 / -1;
-  }
-
-  .num {
-    grid-row: 1;
-  }
-
-  .picture {
-    left: var(--bleed);
+@media (prefers-reduced-motion: reduce) {
+  .label,
+  .name::after {
+    transition: none;
   }
 }

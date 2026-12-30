@@ -20,7 +20,7 @@ import type { ParagraphPart } from '@/components/SetParagraph/SetParagraph';
 
 /**
  * Not shown since 2026-12-29: the owner replaced it with the About intro (`aboutIntro`),
- * which now leads into the steps. To bring it back, pass it to SetParagraph in Process.tsx.
+ * beside the portrait. To bring it back, pass it to SetParagraph in Editorial.tsx.
  */
 export const processIntro: ParagraphPart[] = [
   { text: 'I prioritise ' },
@@ -34,7 +34,7 @@ export interface ProcessStep {
   title: string;
   description: string;
   /**
-   * Shown when the row opens (16:9). One set: hands in silhouette holding a device, with this
+   * Shown when the service is chosen (16:9, cropped to 5:4 or 4:3). One set: hands in silhouette holding a device, with this
    * website's own brief, design, tools and pages on it. Photos: Lorin Both, Unsplash License.
    */
   picture: { src: StaticImageData; alt: string };
