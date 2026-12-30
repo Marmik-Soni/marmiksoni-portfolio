@@ -21,6 +21,13 @@ const FONT_DELAY = 2000;
 const AT_REST = 1000;
 
 async function expectStillText(page: Page) {
+  // All of it has come in (the opening covers the page first), and then come to rest.
+  await expect
+    .poll(() => page.evaluate(() => window.textReport().hidden), {
+      message: 'text that never appeared',
+      timeout: 15_000,
+    })
+    .toEqual([]);
   await expect
     .poll(() => page.evaluate(() => window.textReport().quiet), { timeout: 15_000 })
     .toBeGreaterThan(AT_REST);
