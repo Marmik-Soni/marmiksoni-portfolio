@@ -9,7 +9,7 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
   /* When the page starts to come in: once the name is on its way out of the middle, because on
      a phone it passes where the headline comes up. The headline and the pictures count from it
      (Headline.module.css, Picture.module.css); text waits for the same moment (`opened`). */
-  --opening: 1.9s;
+  --opening: 2s;
   /* How much bigger the name is in the middle of the screen than in the header. */
   --opening-size: 1.7;
   /* One clock for everything that opens: the pieces only stay together if they share it. */
