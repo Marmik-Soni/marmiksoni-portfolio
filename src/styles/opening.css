@@ -13,7 +13,6 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
   --opening: 2.15s;
   /* How much bigger the name is in the middle of the screen than in the header. */
   --opening-size: 1.7;
-  --opening-enter: 0.7s cubic-bezier(0.4, 0, 0.4, 1) 0.15s backwards;
   --opening-spread: 0.8s cubic-bezier(0.6, 0, 0.2, 1) 0.8s backwards;
 }
 
@@ -55,21 +54,23 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
     animation: opening-glide 1s cubic-bezier(0.6, 0, 0.1, 1) 1.6s backwards;
   }
 
-  /* The initials open sideways from the middle, M and then S, the way the rest of the name does
-     after them (the owner, 2026-12-30): a window slides off them to the right while they make
-     room to the left. The screen is empty for a moment first, because the first frames of a
-     loading page are the ones a browser drops: the initials would simply be there. */
-  .opening-enter {
+  /* The initials open sideways, the way the rest of the name does after them, but each by itself
+     and in its own place (the owner, 2026-12-30: they do not share one reveal). They overlap:
+     one after the other they look like a single reveal passing across both. The screen is empty
+     for a moment first, because the first frames of a loading page are the ones a browser drops:
+     the initials would simply be there. */
+  .opening-initial {
+    --opening-initial: 0.6s cubic-bezier(0.4, 0, 0.3, 1) var(--opening-wait, 0.15s) backwards;
     display: inline-block;
     overflow: clip;
     animation:
-      opening-enter var(--opening-enter),
-      opening-hidden 0.2s linear 0.15s backwards;
+      opening-window var(--opening-initial),
+      opening-hidden 0.15s linear var(--opening-wait, 0.15s) backwards;
   }
 
-  .opening-enter-still {
+  .opening-initial-still {
     display: inline-block;
-    animation: opening-enter-still var(--opening-enter);
+    animation: opening-still var(--opening-initial);
   }
 
   /* The initials alone are centred: 1.557em of the name's 5.769em. */
@@ -80,6 +81,7 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
 
   /* The second initial starts against the first: "armik " is 2.835em. */
   .opening-last {
+    --opening-wait: 0.22s;
     display: inline-block;
     animation: opening-last var(--opening-spread);
   }
@@ -151,27 +153,6 @@ html[data-opening-away]:is([data-opening='cover'], [data-opening='arrive']) {
 
 html[data-opening-away][data-opening='arrive'] .opening-away {
   pointer-events: none;
-}
-
-/* The window's right edge goes from the M's left side to the S's right side (1.557em), and both
-   letters move half that to the left, so they stay centred. The window is the whole name wide
-   (5.769em); after this it is out of the way. */
-@keyframes opening-enter {
-  from {
-    transform: translateX(-4.99em);
-  }
-  to {
-    transform: translateX(-4.212em);
-  }
-}
-
-@keyframes opening-enter-still {
-  from {
-    transform: translateX(5.769em);
-  }
-  to {
-    transform: translateX(4.212em);
-  }
 }
 
 @keyframes opening-name-out {

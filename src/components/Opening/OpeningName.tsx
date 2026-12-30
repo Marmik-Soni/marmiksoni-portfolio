@@ -11,15 +11,11 @@ export function OpeningName() {
   return (
     <span className="opening-glide">
       <span className="opening-spread">
-        <span className="opening-enter">
-          <span className="opening-enter-still">
-            {first[0]}
-            <Rest>{`${first.slice(1)} `}</Rest>
-            <span className="opening-last">
-              {last[0]}
-              <Rest>{last.slice(1)}</Rest>
-            </span>
-          </span>
+        <Initial>{first[0]}</Initial>
+        <Rest>{`${first.slice(1)} `}</Rest>
+        <span className="opening-last">
+          <Initial>{last[0]}</Initial>
+          <Rest>{last.slice(1)}</Rest>
         </span>
       </span>
     </span>
@@ -35,6 +31,15 @@ export function OpeningAway() {
     <div className="opening-away" aria-hidden="true">
       <OpeningName />
     </div>
+  );
+}
+
+/** Each initial opens by itself, in its own place. */
+function Initial({ children }: { children: string }) {
+  return (
+    <span className="opening-initial">
+      <span className="opening-initial-still">{children}</span>
+    </span>
   );
 }
 
