@@ -53,10 +53,12 @@ title is far bigger.)
 
 ## The opening (`styles/opening.css`, `lib/opening.ts`)
 
-Each time the site is loaded, a reload included, it opens with a plain screen in the inverse of the page's colours and
-"MS" small in the middle. The initials open into the name, the name glides to its place in the
-header while the screen fades, and the menu (one item after another), the headline and the rest
-of the first screen arrive under it. The owner's pick from two sketches (2026-12-30: "Name going
+Each time the site is loaded, a reload included, it opens with a plain screen in the page's own colour and
+"MS" in the middle. The initials open into the name, the name glides to its place in the
+header, and the menu (one item after another), the headline and the rest
+of the first screen arrive around it. The name keeps one
+colour all the way: on an inverted screen it vanished as the two swapped (the owner, 2026-12-30: "almost
+lost in between transition"). The owner's pick from two sketches (2026-12-30: "Name going
 to the header is perfect"). The name lands about 2.6s in. The
 owner found 1.9s "just too fast" and 3.3s "slower instead of calmer": the calm comes from moves that
 flow into each other, not from waiting. The initials have an entrance of their own from an empty

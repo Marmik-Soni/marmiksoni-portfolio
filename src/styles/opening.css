@@ -1,9 +1,10 @@
 /* ── The opening (lib/opening.ts) ───────────────────────────
-   Each time the site is loaded: a plain screen in the inverse of the page's colours with "MS"
-   small in the middle. The initials open into the name, then the name glides to its place in
-   the header while the screen fades, and the menu, the headline and the rest of the first
-   screen arrive under it.
-   Only `transform`, `translate` and `opacity` move (and the name's colour, once), so the
+   Each time the site is loaded: a plain screen in the page's own colour with "MS" in the
+   middle. The initials open into the name, then the name glides to its place in
+   the header and the menu, the headline and the rest of the first
+   screen arrive around it. (The screen was the inverse of the page once:
+   then the name and the screen pass through the same grey, and the name is lost on its way.)
+   Only `transform`, `translate` and `opacity` move, so the
    browser's compositor plays it while the site's scripts start up. */
 html:is([data-opening='cover'], [data-opening='arrive']) {
   /* When the page starts to come in: once the name is on its way out of the middle, because on
@@ -29,7 +30,7 @@ html:is([data-opening='cover'], [data-opening='arrive']) .opening-cover::before 
   z-index: -1;
   height: 100vh;
   height: 100lvh;
-  background: var(--ink);
+  background: var(--canvas);
   animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) 1.6s both;
 }
 
@@ -46,14 +47,11 @@ html[data-opening='arrive'] .opening-cover::before {
 }
 
 html:is([data-opening='cover'], [data-opening='arrive']) {
-  /* From the middle of the screen (with the browser's bars) to its place, and from the
-     screen's colour to the page's as the screen gives way. */
+  /* From the middle of the screen (with the browser's bars) to its place. */
   .opening-glide {
     display: inline-block;
     white-space: pre;
-    animation:
-      opening-glide 1s cubic-bezier(0.6, 0, 0.1, 1) 1.6s backwards,
-      opening-colour 0.2s linear 1.9s backwards;
+    animation: opening-glide 1s cubic-bezier(0.6, 0, 0.1, 1) 1.6s backwards;
   }
 
   /* The initials come up out of an empty screen, one just after the other. It is empty for a
@@ -131,13 +129,12 @@ html[data-opening-away]:is([data-opening='cover'], [data-opening='arrive']) {
     height: 100vh;
     height: 100svh;
     /* The rest of the screen, when the browser's bars are hidden. */
-    box-shadow: 0 var(--bars) 0 var(--ink);
-    background: var(--ink);
-    color: var(--canvas);
+    box-shadow: 0 var(--bars) 0 var(--canvas);
+    background: var(--canvas);
     font-size: calc(var(--bar-font) * var(--opening-size));
     font-weight: 500;
     letter-spacing: -0.02em;
-    animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) 1.6s both;
+    animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) 1.75s both;
   }
 
   /* Gone before the page can be read through it. */
@@ -175,12 +172,6 @@ html[data-opening-away][data-opening='arrive'] .opening-away {
         calc(50svh - var(--bar-top) - var(--nav-row) / 2)
       )
       scale(var(--opening-size));
-  }
-}
-
-@keyframes opening-colour {
-  from {
-    color: var(--canvas);
   }
 }
 
