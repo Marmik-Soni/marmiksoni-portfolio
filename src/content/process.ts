@@ -10,6 +10,12 @@
  * large, so short words work best.
  */
 
+import type { StaticImageData } from 'next/image';
+import consultation from '../../public/images/placeholders/steps/consultation.webp';
+import design from '../../public/images/placeholders/steps/design.webp';
+import development from '../../public/images/placeholders/steps/development.webp';
+import launch from '../../public/images/placeholders/steps/launch.webp';
+import technology from '../../public/images/placeholders/steps/technology.webp';
 import type { ParagraphPart } from '@/components/SetParagraph/SetParagraph';
 
 /**
@@ -27,31 +33,41 @@ export const processIntro: ParagraphPart[] = [
 export interface ProcessStep {
   title: string;
   description: string;
+  /**
+   * Shown beside the text from 1024px up. ⚠️ PLACEHOLDERS, all of them: replace with real
+   * photos (landscape, 2000px wide or more, the subject near the middle: cropped to 16:9).
+   */
+  photo: StaticImageData;
 }
 
 export const processSteps: ProcessStep[] = [
   {
     title: 'Consultation',
+    photo: consultation,
     description:
       'I start by learning about your vision, goals and audience, then turn them into a clear brief covering requirements, user flows, content and technical constraints.',
   },
   {
     title: 'Design & Concept',
+    photo: design,
     description:
       'I design the interface in Figma, from wireframes to high-fidelity prototypes with real content, so you can click through the experience and give feedback before any code is written.',
   },
   {
     title: 'Technology Selection',
+    photo: technology,
     description:
       'I choose the stack that fits your project: framework, CMS, hosting and animation tools, balancing performance, security and how easily it can be maintained and grown.',
   },
   {
     title: 'Development',
+    photo: development,
     description:
       'I build it in clean, accessible, component-based code, responsive on every screen and tested across browsers and devices, with a live staging link so you can follow every step.',
   },
   {
     title: 'Launch',
+    photo: launch,
     description:
       'I run final checks on speed, accessibility and SEO, deploy, and set up analytics and structured data for search and AI visibility, then hand over documentation and ongoing support.',
   },

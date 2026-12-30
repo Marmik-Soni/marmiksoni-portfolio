@@ -90,6 +90,29 @@ export const REVEAL_PICTURE = {
   fade: { duration: 0.4, ease: 'power2.out' },
 } as const;
 
+/**
+ * The steps on the home page (components/Process/HeldSteps): the screen holds still and each
+ * step's text and photo come up from below into the same two places (the owner's idea,
+ * 2026-12-30). The scroll only says which step it is; the change then plays by itself, so
+ * nobody is left looking at half of one, and it is the same going back.
+ */
+export const STEPS = {
+  /** Where the screen holds. Process.module.css has the same condition. */
+  held: '(min-width: 1024px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)',
+  /** The opening stays this share of a step's scroll (`--step-scroll`) before the first step. */
+  opening: 0.6,
+  /** 1/s. The spring that carries one step to the next: lower is slower and heavier. It keeps
+   *  its speed when the visitor turns round halfway. Nine tenths of the way in 3.9 / pace s. */
+  pace: 4.6,
+  /** How far the text travels, as a share of the photo's height. */
+  travel: 0.4,
+  /** The photo being covered moves up this share of its height, so it gives way. */
+  giveWay: 0.22,
+  /** The photo drifts this share of its height while its step is held, so the page always
+   *  answers the wheel. Process.module.css leaves 4% spare above and below for it. */
+  drift: 0.03,
+} as const;
+
 /** Wait before above-the-fold text starts on first load. */
 export const LOAD_DELAY = 0.15;
 

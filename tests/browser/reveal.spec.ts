@@ -18,6 +18,8 @@ const pale = (page: Page) =>
       const box = el.getBoundingClientRect();
       if (!node.nodeValue?.trim() || !box.width || !el.closest('main')) continue;
       if (box.bottom < 0 || box.top > window.innerHeight * 0.8) continue;
+      // A step waiting its turn on the held screen: steps.spec.ts looks at those.
+      if (el.closest('[data-slide][data-waiting]')) continue;
       let opacity = 1;
       for (let at: Element | null = el; at; at = at.parentElement)
         opacity *= Number(getComputedStyle(at).opacity);
@@ -43,8 +45,9 @@ for (const [screen, use] of [
           () =>
             new Promise<{ seen: number; highest: number }>((resolve) => {
               const from = performance.now();
-              /** For each line: how long a visitor could see it on its way in, ms. */
+              /** For each block of text: how long a visitor could see a line of it on its way in, ms. */
               const faint = new Map<Element, number>();
+              const coming = new Map<Element, number>();
               let highest = 0;
               let before = from;
               const step = (now: number) => {
@@ -57,8 +60,14 @@ for (const [screen, use] of [
                   const up = window.innerHeight - el.getBoundingClientRect().bottom;
                   // Clear of the screen's edge, where nobody is reading yet.
                   if (up < window.innerHeight * 0.1 || up > window.innerHeight) continue;
-                  const coming = opacity > 0.05 && opacity < 0.9;
-                  faint.set(el, (faint.get(el) ?? 0) + (coming ? now - before : 0));
+                  // A step waiting its turn: steps.spec.ts.
+                  if (el.closest('[data-slide][data-waiting]')) continue;
+                  const pale = opacity > 0.05 && opacity < 0.9;
+                  const time = (coming.get(el) ?? 0) + (pale ? now - before : 0);
+                  coming.set(el, time);
+                  // By block, because the lines are gone once it is plain text again.
+                  const block = el.closest('[data-reveal]') ?? el;
+                  faint.set(block, Math.max(faint.get(block) ?? 0, time));
                   if (opacity < 0.7) highest = Math.max(highest, up / window.innerHeight);
                 }
                 before = now;
@@ -71,7 +80,7 @@ for (const [screen, use] of [
               requestAnimationFrame(step);
             })
         );
-        expect(seen.seen, 'ms a typical line is seen coming in').toBeGreaterThan(200);
+        expect(seen.seen, 'ms a typical text is seen coming in').toBeGreaterThan(200);
         expect(seen.highest, 'share of the screen').toBeLessThan(0.55);
 
         await page.waitForTimeout(2000);

@@ -1,4 +1,6 @@
-/* Process: the About intro paragraph (components/SetParagraph), then the steps. Space alone separates the parts
+/* Process: the About intro paragraph (components/SetParagraph), then the steps. From 1024px up
+   each has a photo beside it and they take turns on a screen that holds still (the end of this
+   file). Space alone separates the parts
    (--section-gap above, two --block-gap below the intro, --step-gap between rows):
    no lines. The intro is a big block of type, so it needs more room under it than
    the rows have between each other, or the first step feels stuck to it. Sizes
@@ -6,10 +8,13 @@
 .process {
   --step-gap: calc(var(--block-gap) * 1.25);
 
+  margin-top: var(--section-gap);
+}
+
+.stage {
   display: flex;
   flex-direction: column;
   gap: calc(var(--block-gap) * 2);
-  margin-top: var(--section-gap);
 }
 
 /* ── Steps ─────────────────────────────────────────────────── */
@@ -22,11 +27,16 @@
 
 /* Label, title and description share one top line: each is trimmed to its
    capitals, so they start on the same edge whatever their size. */
-.item {
+.list .text {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gap);
   align-items: start;
+}
+
+/* The photos: from 1024px up only (below). */
+.frame {
+  display: none;
 }
 
 .num {
@@ -38,7 +48,7 @@
 
 .title {
   --L: 1.05;
-  grid-column: 3 / 9;
+  grid-column: 3 / -1;
   /* On a phone the size of the paragraph above (26px), a step under the projects' titles;
      the desktop's curve from about 740px up. */
   font-size: min(calc(30px + (88px - 30px) * var(--p)), calc(26px + 100px * var(--p)));
@@ -51,32 +61,24 @@
 
 .desc {
   --L: 1.5;
-  grid-column: 9 / -1;
+  grid-column: 3 / 11;
   /* Never under 16px, the size for reading on a phone. */
   font-size: max(16px, calc(15px + (19px - 15px) * var(--p)));
   text-wrap: pretty;
 }
 
 /* ── Narrower screens ──────────────────────────────────────── */
-/* The description drops under the title, in the same column. Spaced with
+/* The description is under the title, in the same column. Spaced with
    row-gap, never margins (trimmed blocks, see .trim in globals.css). */
-@media (max-width: 1023px) {
-  .item {
+@media (max-width: 1023.98px) {
+  .list .text {
     row-gap: calc(14px + (24px - 14px) * var(--p));
-  }
-
-  .title {
-    grid-column: 3 / -1;
-  }
-
-  .desc {
-    grid-column: 3 / 11;
   }
 }
 
 /* Phones: label, title, description, one under the other, from the margin. */
 @media (max-width: 768px) {
-  .item {
+  .list .text {
     grid-template-columns: minmax(0, 1fr);
     row-gap: calc(12px + (20px - 12px) * var(--p));
   }
@@ -85,5 +87,113 @@
   .title,
   .desc {
     grid-column: 1 / -1;
+  }
+}
+
+/* ── Text and photo side by side ───────────────────────────── */
+/* The photo in the right half of the page, the text in the first five columns. The label is
+   on the photo's top edge, the title and description end on its bottom edge. On its own this
+   is a list of rows: what reduced motion and very low windows get. */
+@media (min-width: 1024px) {
+  .slide {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: center;
+  }
+
+  .text {
+    grid-column: 1 / 6;
+    align-self: stretch;
+  }
+
+  .list .text {
+    display: flex;
+    flex-direction: column;
+    gap: calc(16px + (32px - 16px) * var(--p));
+  }
+
+  .num {
+    margin-bottom: auto;
+  }
+
+  .title {
+    /* The five columns are narrower than the row it had to itself. */
+    font-size: calc(30px + (76px - 30px) * var(--p));
+    padding-bottom: 0;
+  }
+
+  .frame {
+    display: block;
+    position: relative;
+    grid-column: 7 / -1;
+    aspect-ratio: 16 / 9;
+    max-height: calc(100svh - 2 * var(--edge));
+    width: 100%;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+
+  /* 4% spare above and below for the drift (STEPS, lib/motion.ts). */
+  .photo {
+    position: absolute;
+    inset: -4% 0;
+  }
+
+  .photo img {
+    object-fit: cover;
+  }
+
+  .photo .portrait {
+    object-position: center 20%;
+  }
+}
+
+/* ── The screen holds ──────────────────────────────────────── */
+/* HeldSteps.tsx; the same condition is STEPS.held in lib/motion.ts. Every slide fills the
+   same screen, one over the other, and the track is as long as the scroll they share. */
+@media (min-width: 1024px) and (min-height: 520px) and (prefers-reduced-motion: no-preference) {
+  :global(html.js) .process {
+    /* How much scroll a step gets. */
+    --step-scroll: 75svh;
+    /* The space the held screen has over and under the photo already: it counts as the
+       space between sections (--section-gap), here and before Work. */
+    --spare: calc((100svh - (100% - var(--gap)) / 2 * 9 / 16) / 2);
+
+    margin-top: max(0px, var(--section-gap) - var(--spare));
+    margin-bottom: calc(-1 * min(var(--section-gap), max(0px, var(--spare))));
+  }
+
+  :global(html.js) .track {
+    height: calc(100svh + var(--steps) * var(--step-scroll));
+  }
+
+  :global(html.js) .stage {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  :global(html.js) .slide {
+    position: absolute;
+    inset: 0;
+    align-content: center;
+  }
+
+  /* They lie over the one that shows, whose text can be selected. */
+  .slide[data-waiting] {
+    pointer-events: none;
+  }
+
+  /* Until the script has them in place, only the opening shows. */
+  :global(html.js) .list .slide:not([data-placed]) {
+    opacity: 0;
+  }
+
+  /* Only while it is near the screen (AGENTS.md §4). */
+  .stage[data-live] .photo,
+  .stage[data-live] .text {
+    will-change: transform, opacity;
   }
 }

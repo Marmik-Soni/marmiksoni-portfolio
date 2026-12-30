@@ -8,8 +8,8 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 | # | Frame | Rule |
 |---|---|---|
 | 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede stands on the headline's left edge (right-aligned until 2026-12-29), and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
-| 2 | **About** | The portrait alone, 16:9, from the third column to the right edge: the edge the large paragraph and the step titles under it start at. |
-| 3 | **Process** | The About intro in large type (see "About and the set paragraph"), then five steps, text only (no photos). Each row is a small step label, a big title and the description, all starting on the same top line (each is trimmed to its capitals). See "Process" below. |
+| 2 | **About** | From 1024px up it is the opening of the held screen (frame 3). 900 to 1023px: the portrait alone, 16:9, from the third column to the right edge, the edge the step titles under it start at. |
+| 3 | **Process** | From 1024px up: one screen that holds still. Photo in the right half (16:9), text in the first five columns; the About intro with the portrait, then five steps, take turns in those two places. Below 1024px: the intro in large type, then the steps as text only. See "The held screen" below. |
 | 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
 
 Between frames the page flows normally.
@@ -243,7 +243,35 @@ Phrases can be set in the lighter grey by passing parts instead of a string to
 `SetParagraph` (the About intro does, for everything but "stand out", "creativity meets user-friendly
 interfaces" and "every angle"; owner, 2026-12-29).
 
+### The held screen (owner, 2026-12-30)
+
+"Keep the portrait photo right where it is, and the text with the photo inside the portrait
+position will change, coming from the bottom with smooth animation (go up just as smooth)."
+It gives the steps photos, which as plain text the owner found boring. From 1024px up:
+
+- `.track` is `100svh` plus `--step-scroll` (75svh) for each step; `.stage` in it is
+  `sticky` and one screen tall, with every slide lying over the others.
+- **The scroll chooses the step, a spring plays the change** (`HeldSteps.tsx`). Tied directly
+  to the scroll, a wheel that stops halfway leaves half of two photos and two pale texts.
+  The spring keeps its speed, so turning round halfway, or rolling past several steps, is one
+  smooth curve, and going back is exactly the same movement.
+- The new photo slides up over the old one, which gives way a little. The text travels a
+  shorter way and fades; the old is gone before the new shows, so they never mix. Between
+  changes the photo drifts by a few pixels with the scroll, so the wheel is always answered.
+- Capitals of the label (and of the intro) are on the photo's top edge, the description's
+  last baseline on its bottom edge.
+- The empty space over and under the photo counts as section space (`--spare`), so the gaps
+  to the hero and to Work are the usual `--section-gap`.
+- The intro is sized from its column (`beside`, `--ems`), left-aligned: too narrow to justify.
+- Reduced motion, or a window under 520px tall: the same slides as rows, in normal scroll.
+- The photos in `process.ts` are **placeholders** (the old `service-*.jpg` in black and white,
+  `public/images/placeholders/steps`).
+- Numbers: `STEPS` in `lib/motion.ts`. Tests: `tests/browser/steps.spec.ts`.
+
 ### Process (was Services)
+
+Below 1024px this is what shows. From 1024px up see "The held screen" above.
+
 
 Laid out as a steps page (the owner's reference, a "stages of process" layout):
 an intro line, then five steps, each a small "Step n" label, a big title and a
@@ -259,8 +287,7 @@ more room than the rows have between each other (`--step-gap`, 1.25 x
 - The intro is the set paragraph described above (`components/SetParagraph`),
   the same as About: the first line starts at the third column, where the step
   titles start (229px at 1440px wide).
-- 1024px and up: label in columns 1 to 2, title in 3 to 8, description in 9 to 12.
-  The title is `calc(30px + 58px * var(--p))` (about 59px at 1440px wide).
+- 1024px and up: the held screen.
 - 1023px and below: the description drops under the title, in columns 3 to 10.
 - 768px and below: label, title and description stack from the page margin.
 - All the text is in `src/content/process.ts`, and it is **draft copy**: the
@@ -270,7 +297,7 @@ more room than the rows have between each other (`--step-gap`, 1.25 x
   The form's "Where can I help?" is now a simple optional text field where people
   answer in their own words (all the form's wording is in
   `src/content/contactCopy.ts`).
-- The `service-*.jpg` pictures are not used here any more. They are still the
+- The `service-*.jpg` pictures are here in black and white, as placeholders. They are also the
   placeholder project pictures in `src/content/projects.ts`.
 
 ### Work (after Process, before the contact frame)
@@ -1208,7 +1235,7 @@ small and have no breathing space on top", the options "out of reach of the thum
 
 | Width | Layout |
 |---|---|
-| 1024px and up | Process: label, title and description in one row |
+| 1024px and up | Process: text and photo side by side on a screen that holds still |
 | 900px and up | Hero lede beside the headline, level with its last baseline, in two or three lines |
 | 899px and below | Hero lede drops under the headline, right-aligned |
 | 768px and below (hero) | The portrait fills the first screen under the lede (also up to 899px, not sideways phones) |

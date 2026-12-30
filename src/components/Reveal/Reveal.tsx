@@ -24,6 +24,8 @@ type RevealProps = ComponentPropsWithoutRef<'div'> & {
    */
   trigger?: () => Element | null;
   start?: string;
+  /** A media query. Where it matches as the page opens, something else brings the text in. */
+  skipWhen?: string;
 };
 
 /** A word with a hyphen inside it ("user-friendly"): letters, a hyphen, letters. */
@@ -86,6 +88,7 @@ export function Reveal({
   when = 'scroll',
   trigger,
   start,
+  skipWhen,
   children,
   ...props
 }: RevealProps) {
@@ -103,7 +106,7 @@ export function Reveal({
     const items = find('[data-reveal-item]');
 
     // Back to a page they have seen: everything is simply there.
-    if (wasRestored()) {
+    if (wasRestored() || (skipWhen && window.matchMedia(skipWhen).matches)) {
       textBlocks.forEach(keepHyphenatedWordsWhole);
       [...textBlocks, ...items].forEach((el) => el.setAttribute('data-revealed', ''));
       return;

@@ -86,3 +86,20 @@
     text-align-last: left;
   }
 }
+
+/* Beside a picture (the home page's opening) the column is too narrow to justify: large gaps.
+   Still sized from its own width, so the lines break after the same words at every width. */
+@media (min-width: 1024px) {
+  .paragraph.beside {
+    --indent: 0px;
+    --ems: 16.4;
+    /* The empty space over the capitals (.trim), so they meet the picture's top edge. */
+    margin-top: calc(-1em * (0.06 + var(--font-asc) - var(--font-cap)));
+    text-align: left;
+  }
+
+  .paragraph.beside :global(.reveal-line) {
+    text-align: left;
+    text-align-last: left;
+  }
+}

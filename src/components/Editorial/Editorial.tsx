@@ -5,7 +5,8 @@ import styles from './Editorial.module.css';
 
 /**
  * The portrait on the home page, between the hero and the large About paragraph that opens
- * the Process steps. On phones and small tablets it is in the hero instead (Hero.tsx). It had
+ * the Process steps. On phones and small tablets it is in the hero instead (Hero.tsx), and
+ * from 1024px up beside that paragraph (Process.tsx). It had
  * a short text beside it, which said the same as that paragraph; the About page still has it.
  */
 export function Editorial() {
