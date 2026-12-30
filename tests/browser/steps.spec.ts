@@ -50,6 +50,20 @@ const section = (page: Page) =>
 test.describe('laptop', () => {
   test.use({ viewport: { width: 1440, height: 810 } });
 
+  test('making the window narrow and wide again does not lose the place', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const { top } = await section(page);
+    await page.evaluate((to) => window.scrollTo({ top: to, behavior: 'instant' }), top + 1700);
+    await page.waitForTimeout(1500);
+    await page.setViewportSize({ width: 900, height: 700 });
+    await page.waitForTimeout(800);
+    await page.setViewportSize({ width: 1440, height: 810 });
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(top);
+    expect((await onScreen(page)).solid).toHaveLength(1);
+  });
+
   test('every step is shown alone, at full strength, on the way down and back up', async ({
     page,
   }) => {

@@ -38,7 +38,7 @@ export function HeldSteps({ children }: { children: ReactNode }) {
     }));
     const last = slides.length - 1;
 
-    gsap.matchMedia().add(STEPS.held, () => {
+    const hold = () => {
       let start = 0;
       let perStep = 1;
       let height = 0;
@@ -145,7 +145,22 @@ export function HeldSteps({ children }: { children: ReactNode }) {
           [text, photo].forEach((part) => part.removeAttribute('style'));
         });
       };
-    });
+    };
+
+    // Not gsap.matchMedia: when its answer changed (a window made wider), ScrollTrigger put
+    // the page back to the top.
+    const query = window.matchMedia(STEPS.held);
+    let release: (() => void) | undefined;
+    const follow = () => {
+      release?.();
+      release = query.matches ? hold() : undefined;
+    };
+    follow();
+    query.addEventListener('change', follow);
+    return () => {
+      query.removeEventListener('change', follow);
+      release?.();
+    };
   });
 
   return (
