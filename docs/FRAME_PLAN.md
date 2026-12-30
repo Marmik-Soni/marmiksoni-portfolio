@@ -264,10 +264,12 @@ It gives the steps photos, which as plain text the owner found boring. From 1024
   to the hero and to Work are the usual `--section-gap`.
 - The intro is sized from its column (`beside`, `--ems`), left-aligned: too narrow to justify.
 - Reduced motion, or a window under 520px tall: the same slides as rows, in normal scroll.
-- The pictures (`public/images/steps`) are one set of mockups (the owner, 2026-12-30: "super
-  clean", nothing that looks AI-generated): this website from brief to launch, drawn in HTML
-  from its own screens, code and tools, straight on, with one light, on the grey of the
-  portrait's wall. If the hero changes, the screens in them need taking again.
+- The pictures (`public/images/steps`) are one set in the style of the owner's references
+  (2026-12-30): real photos of hands in near-black silhouette holding a tablet, a laptop or a
+  phone, with our own screens on them. No generated images, no made-up clients: the screens show
+  this website, from brief to launch. The photos are Lorin Both's series on Unsplash (free for
+  commercial use, no credit needed), turned to neutral grey to match the portrait. If the hero
+  changes, the screens need taking again.
 - Numbers: `STEPS` in `lib/motion.ts`. Tests: `tests/browser/steps.spec.ts`.
 
 ### Process (was Services)

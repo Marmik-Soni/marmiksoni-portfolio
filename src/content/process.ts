@@ -34,9 +34,9 @@ export interface ProcessStep {
   title: string;
   description: string;
   /**
-   * Shown beside the text from 1024px up. One set: this website itself, from its brief to its
-   * launch, drawn from its own screens on the same grey as the portrait's wall. 2400 x 1458,
-   * the subject near the middle (cropped to 16:9). Nothing in them is a made-up client.
+   * Shown beside the text from 1024px up. One set: hands in silhouette holding a device, with
+   * this website's own brief, design, tools, code and finished page on its screen. 2400 x 1458
+   * (16:9 plus the spare the drift needs). Photos: Lorin Both, Unsplash License.
    */
   photo: StaticImageData;
 }
