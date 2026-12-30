@@ -11,11 +11,11 @@
  */
 
 import type { StaticImageData } from 'next/image';
-import consultation from '../../public/images/placeholders/steps/consultation.webp';
-import design from '../../public/images/placeholders/steps/design.webp';
-import development from '../../public/images/placeholders/steps/development.webp';
-import launch from '../../public/images/placeholders/steps/launch.webp';
-import technology from '../../public/images/placeholders/steps/technology.webp';
+import consultation from '../../public/images/steps/consultation.webp';
+import design from '../../public/images/steps/design.webp';
+import development from '../../public/images/steps/development.webp';
+import launch from '../../public/images/steps/launch.webp';
+import technology from '../../public/images/steps/technology.webp';
 import type { ParagraphPart } from '@/components/SetParagraph/SetParagraph';
 
 /**
@@ -34,8 +34,9 @@ export interface ProcessStep {
   title: string;
   description: string;
   /**
-   * Shown beside the text from 1024px up. ⚠️ PLACEHOLDERS, all of them: replace with real
-   * photos (landscape, 2000px wide or more, the subject near the middle: cropped to 16:9).
+   * Shown beside the text from 1024px up. One set: this website itself, from its brief to its
+   * launch, drawn from its own screens on the same grey as the portrait's wall. 2400 x 1458,
+   * the subject near the middle (cropped to 16:9). Nothing in them is a made-up client.
    */
   photo: StaticImageData;
 }

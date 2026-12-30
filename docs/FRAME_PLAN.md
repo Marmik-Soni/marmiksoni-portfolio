@@ -264,8 +264,10 @@ It gives the steps photos, which as plain text the owner found boring. From 1024
   to the hero and to Work are the usual `--section-gap`.
 - The intro is sized from its column (`beside`, `--ems`), left-aligned: too narrow to justify.
 - Reduced motion, or a window under 520px tall: the same slides as rows, in normal scroll.
-- The photos in `process.ts` are **placeholders** (the old `service-*.jpg` in black and white,
-  `public/images/placeholders/steps`).
+- The pictures (`public/images/steps`) are one set of mockups (the owner, 2026-12-30: "super
+  clean", nothing that looks AI-generated): this website from brief to launch, drawn in HTML
+  from its own screens, code and tools, straight on, with one light, on the grey of the
+  portrait's wall. If the hero changes, the screens in them need taking again.
 - Numbers: `STEPS` in `lib/motion.ts`. Tests: `tests/browser/steps.spec.ts`.
 
 ### Process (was Services)
@@ -297,7 +299,7 @@ more room than the rows have between each other (`--step-gap`, 1.25 x
   The form's "Where can I help?" is now a simple optional text field where people
   answer in their own words (all the form's wording is in
   `src/content/contactCopy.ts`).
-- The `service-*.jpg` pictures are here in black and white, as placeholders. They are also the
+- The `service-*.jpg` pictures are not used here any more. They are still the
   placeholder project pictures in `src/content/projects.ts`.
 
 ### Work (after Process, before the contact frame)
