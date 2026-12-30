@@ -54,23 +54,21 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
     animation: opening-glide 1s cubic-bezier(0.6, 0, 0.1, 1) 1.6s backwards;
   }
 
-  /* The initials open sideways, the way the rest of the name does after them, but each by itself
-     and in its own place (the owner, 2026-12-30: they do not share one reveal). They overlap:
-     one after the other they look like a single reveal passing across both. The screen is empty
-     for a moment first, because the first frames of a loading page are the ones a browser drops:
-     the initials would simply be there. */
+  /* Each initial comes in from the right and stops in its place, behind a mask of its own that
+     holds still (the owner, 2026-12-30: they do not share one reveal, and they come from the
+     right), first the M and a moment later the S. The two overlap: fully one after the other they look like a single reveal passing across
+     both. The screen is empty for a moment first, because the first frames of a loading page are
+     the ones a browser drops: the initials would simply be there. */
   .opening-initial {
-    --opening-initial: 0.6s cubic-bezier(0.4, 0, 0.3, 1) var(--opening-wait, 0.15s) backwards;
     display: inline-block;
     overflow: clip;
-    animation:
-      opening-window var(--opening-initial),
-      opening-hidden 0.15s linear var(--opening-wait, 0.15s) backwards;
   }
 
-  .opening-initial-still {
+  .opening-initial-letter {
     display: inline-block;
-    animation: opening-still var(--opening-initial);
+    animation:
+      opening-arrive 0.7s cubic-bezier(0.25, 0.5, 0.2, 1) var(--opening-wait, 0.15s) backwards,
+      opening-hidden 0.1s linear var(--opening-wait, 0.15s) backwards;
   }
 
   /* The initials alone are centred: 1.557em of the name's 5.769em. */
@@ -81,13 +79,14 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
 
   /* The second initial starts against the first: "armik " is 2.835em. */
   .opening-last {
-    --opening-wait: 0.22s;
+    --opening-wait: 0.27s;
     display: inline-block;
     animation: opening-last var(--opening-spread);
   }
 
-  /* The letters in between do not move: a window slides off them. It is see-through until it
-     sets off, or the edge of the first letter shows beside the initial. */
+  /* The letters in between come from the right too: the window opens behind the moving initial,
+     and they drift the last bit to their place. It is see-through until it sets off, or the edge
+     of the first letter shows beside the initial. */
   .opening-window {
     display: inline-block;
     overflow: clip;
@@ -96,9 +95,9 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
       opening-hidden 0.2s linear 0.85s backwards;
   }
 
-  .opening-still {
+  .opening-letters {
     display: inline-block;
-    animation: opening-still var(--opening-spread);
+    animation: opening-letters var(--opening-spread);
   }
 
   /* The menu, one after another. `translate`, because the magnet has `transform`. */
@@ -194,15 +193,21 @@ html[data-opening-away][data-opening='arrive'] .opening-away {
   }
 }
 
+@keyframes opening-arrive {
+  from {
+    transform: translateX(calc(100% + 2px));
+  }
+}
+
 @keyframes opening-hidden {
   from {
     opacity: 0;
   }
 }
 
-@keyframes opening-still {
+@keyframes opening-letters {
   from {
-    transform: translateX(calc(100% + 2px));
+    transform: translateX(calc(100% + 0.45em));
   }
 }
 

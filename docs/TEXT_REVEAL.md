@@ -61,9 +61,9 @@ colour all the way: on an inverted screen it vanished as the two swapped (the ow
 lost in between transition"). The owner's pick from two sketches (2026-12-30: "Name going
 to the header is perfect"). The name lands about 2.6s in. The
 owner found 1.9s "just too fast" and 3.3s "slower instead of calmer": the calm comes from moves that
-flow into each other, not from waiting. The initials open sideways from an empty
-screen, each by itself in its own place (at nearly the same time; one reveal across both was turned down),
-and the rest of the name follows the same way. The name is 1.7 times its size in the header until it glides.
+flow into each other, not from waiting. The initials come in from the right on an empty
+screen, each behind a mask of its own (first the M, 0.12s later the S; one reveal across both was turned down), and
+stop softly in place; the rest of the name follows from the right too. The name is 1.7 times its size in the header until it glides.
 
 - **It is the header's own name that moves**, in pieces (`OpeningName`), so it cannot land beside
   itself. The widths in `opening.css` are Trap's, in em: measure them again if the font or the

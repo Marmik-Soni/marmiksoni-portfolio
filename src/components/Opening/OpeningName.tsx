@@ -34,11 +34,11 @@ export function OpeningAway() {
   );
 }
 
-/** Each initial opens by itself, in its own place. */
+/** Each initial comes in by itself, in its own place. */
 function Initial({ children }: { children: string }) {
   return (
     <span className="opening-initial">
-      <span className="opening-initial-still">{children}</span>
+      <span className="opening-initial-letter">{children}</span>
     </span>
   );
 }
@@ -47,7 +47,7 @@ function Initial({ children }: { children: string }) {
 function Rest({ children }: { children: string }) {
   return (
     <span className="opening-window">
-      <span className="opening-still">{children}</span>
+      <span className="opening-letters">{children}</span>
     </span>
   );
 }
