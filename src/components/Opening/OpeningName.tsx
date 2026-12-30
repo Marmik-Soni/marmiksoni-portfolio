@@ -34,7 +34,7 @@ function Word({ children }: { children: string }) {
 
 /**
  * The opening away from the top of the page, where the header is not on screen: a screen of its
- * own over the page, and a name that leaves the way it came (lib/opening.ts).
+ * own over the page, and a name that fades out where it stands (lib/opening.ts).
  */
 export function OpeningAway() {
   return (
