@@ -5,11 +5,11 @@ import { afterFonts } from '@/lib/fonts';
 import { gsap, ScrollTrigger, SplitText, useGSAP } from '@/lib/gsap';
 import {
   arrivalDelay,
-  isPhoneWide,
-  phoneFade,
   prefersReducedMotion,
   REVEAL,
-  REVEAL_PHONE,
+  REVEAL_SCROLL,
+  revealAt,
+  scrollFade,
 } from '@/lib/motion';
 import { wasRestored } from '@/lib/restored';
 
@@ -111,9 +111,9 @@ export function Reveal({
 
     const delay = when === 'load' ? arrivalDelay() : 0;
 
-    // On a phone each line starts by itself (REVEAL_PHONE). Not for a block that waits for
+    // Scrolled to, each line starts by itself (REVEAL_SCROLL). Not in a block that waits for
     // something else: its lines sit still while that moves.
-    const lineByLine = when === 'scroll' && !trigger && !start && isPhoneWide();
+    const lineByLine = when === 'scroll' && !trigger;
 
     const inOrder = (lines: Element[]) =>
       [...lines, ...items].sort((a, b) =>
@@ -140,8 +140,8 @@ export function Reveal({
       const rest = (el: Element) => gsap.set(el, { clearProps: 'transform,opacity' });
       let all = inOrder(lines);
       if (splitBefore) {
-        // Split again (the phone was turned): what was on screen has been seen, so it stays.
-        const edge = window.innerHeight * 0.95;
+        // Split again (the width changed): what was on screen has been seen, so it stays.
+        const edge = window.innerHeight * REVEAL_SCROLL.startAt;
         const seen = all.filter((el) => el.getBoundingClientRect().top < edge);
         seen.forEach(rest);
         all = all.filter((el) => !seen.includes(el));
@@ -157,16 +157,16 @@ export function Reveal({
 
       // Measured where they rest, before they are moved down.
       waiting = ScrollTrigger.batch(all, {
-        start: REVEAL_PHONE.start,
+        start: (self: ScrollTrigger) => (self.trigger ? revealAt(self.trigger) : 0),
         once: true,
         onEnter: (batch, triggers) => {
-          const fade = phoneFade(triggers[0]?.getVelocity() ?? 0, REVEAL.fade.duration);
+          const fade = scrollFade(triggers[0]?.getVelocity() ?? 0);
           // Many lines at once (a flick) come in closer together, so the last is not late.
-          const stagger = Math.min(REVEAL.stagger, fade / 2 / batch.length);
+          const stagger = Math.min(REVEAL_SCROLL.stagger, fade / 2 / batch.length);
           playing.push(
             gsap.to(batch, {
-              yPercent: 0,
-              duration: REVEAL.duration,
+              y: 0,
+              duration: REVEAL_SCROLL.duration,
               ease: REVEAL.ease,
               stagger,
               onComplete: () => {
@@ -184,7 +184,9 @@ export function Reveal({
           );
         },
       });
-      gsap.set(all, { yPercent: REVEAL_PHONE.from, opacity: 0 });
+      const { share, most } = REVEAL_SCROLL.lift;
+      const lifts = all.map((el) => Math.min(most, el.getBoundingClientRect().height * share));
+      gsap.set(all, { y: (index: number) => lifts[index] ?? 0, opacity: 0 });
       showBlocks();
     };
 
@@ -199,9 +201,7 @@ export function Reveal({
       const tl = gsap.timeline({
         delay,
         scrollTrigger:
-          when === 'scroll'
-            ? { trigger: trigger?.() ?? root, start: start ?? REVEAL.start, once: true }
-            : undefined,
+          when === 'scroll' ? { trigger: trigger?.() ?? root, start, once: true } : undefined,
         onComplete: () => {
           // AGENTS.md §2: no transforms left at rest (Windows ClearType).
           items.forEach((el) => {
@@ -212,18 +212,22 @@ export function Reveal({
         },
       });
 
+      // Uncovered by a scroll (the footer), it takes the same time as what is scrolled to.
+      const { duration, stagger } = when === 'scroll' ? REVEAL_SCROLL : REVEAL;
+      const fade = when === 'scroll' ? REVEAL_SCROLL.fade : REVEAL.fade.duration;
+
       tl.from(all, {
         yPercent: REVEAL.from,
-        duration: REVEAL.duration,
+        duration,
         ease: REVEAL.ease,
-        stagger: REVEAL.stagger,
+        stagger,
       }).from(
         all,
         {
           opacity: 0,
-          duration: REVEAL.fade.duration,
+          duration: fade,
           ease: REVEAL.fade.ease,
-          stagger: REVEAL.stagger,
+          stagger,
         },
         0
       );

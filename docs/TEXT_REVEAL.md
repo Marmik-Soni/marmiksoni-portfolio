@@ -17,7 +17,7 @@ How heavy a motion feels is mostly how fast it starts and how far it travels.
 | Fade | none, so a hard mask edge was visible the whole way | own clock: 0.4s, `power1.out` (see "The pale ghost" below) |
 | Position | 1.5s `power3.out` | 0.9s `butter` (1.7s `power3.out` until 2026-12-29) |
 | Gap between lines | 0.1s | 0.05s |
-| Starts when | the block's top is at 90% of the screen | at 98%, as it comes on screen (phones: line by line, see "On a phone") |
+| Starts when | the block's top is at 90% of the screen | each line by itself, at 86% (see "What is scrolled to") |
 
 **Clean, not dramatic** (the owner, 2026-12-29: "clean and to the point yet minimalistic and super
 smooth"). Two versions were tried on the way and turned down: a snappy 0.8s on `power3.out` ("much
@@ -51,22 +51,34 @@ title is far bigger.)
 - The lines are given in the code (`lines`); one that does not fit wraps and moves as one piece.
 - Its typeface, Trap, is inside the stylesheet (`styles/fonts.css`), there from the first frame.
 
-### On a phone
+## What is scrolled to (`REVEAL_SCROLL`, `lib/motion.ts`)
 
-At 768px and below (`REVEAL_PHONE`, `lib/motion.ts`) every line has its own start: when its top
-is at 95% of the screen. On the desktop a block starts as one, but on a phone a block is one tall
-column: started together, its last lines played below the screen. Two versions failed the same day
-(2026-12-29): the desktop's clock left text pale halfway up the screen on a flick ("unpolished"),
-and starting at 110% with a 0.25s fade was over before the text came on screen ("There is no text
-reveal animation on phone"; at a calm swipe 0 of 98 lines were seen fading).
+The table above is the clock of the first screen and of the form's roll. What a visitor scrolls to
+is slower and starts later, because it has to be caught on the way (the owner, 2026-12-30: "it's
+too quick for anyone to catch up like the text is already revealed there in my laptop even before I
+reach"). Measured before, with real wheel events at 1440px: a line started at the very bottom edge
+and was solid 0.27s later, still in the bottom sixth of the screen.
 
-- The fade is the desktop's 0.4s, shorter the faster the page moves (`phoneFade`), so a line is
-  solid within about 200px of travel. Lines that enter together share a shorter stagger.
-- The lift is 60% of a line, not 35%: the lines are small.
-- Text on the first screen, and a block with its own `trigger` or `start`, plays as on the desktop.
-- If the phone is turned mid-reveal the text is split again, and what was on screen stays.
+- **Every line has its own start**, when its top is at 86% of the screen's height. A block that
+  started as one played its last lines below the screen.
+- **1.3s for the lift, up to 0.8s for the fade**, 0.09s between lines that come in together.
+- **The fade keeps up with the scroll** (`scrollFade`): solid within about 45% of a screen of
+  travel, never under 0.4s. At a normal scroll a line is solid at about 60% of the screen. Without
+  this, a flick on a phone carries pale text to the top ("unpolished", 2026-12-29).
+- **The lift is 60% of the line, at most 26px**, so small text visibly moves and a big title does
+  not travel.
+- Text on screen before any scrolling does not wait, nor does the end of the page (`revealAt`).
+- A block with its own `trigger` (the footer) starts as one, on this slower clock.
+- If the width changes mid-reveal the text is split again, and what was on screen stays.
+- Pictures follow the same clock (`riseIn`).
+
+Turned down on the way: a phone version that started below the screen ("There is no text reveal
+animation on phone") and one at 95% with a 0.4s fade.
 
 ## The pale ghost (why the fade is short)
+
+This is about large, still things fading for a second and more. What is scrolled to now fades for
+up to 0.8s, on the owner's word (above); do not go past that.
 
 An element that is half faded in is a washed-out copy of itself. On the light
 theme that is the worst case: dark text and dark photos fading up from an almost

@@ -1,12 +1,12 @@
 import { gsap } from '@/lib/gsap';
-import { isPhoneWide, phoneFade, REVEAL, REVEAL_PHONE, REVEAL_PICTURE } from '@/lib/motion';
+import { REVEAL, REVEAL_PICTURE, REVEAL_SCROLL, revealAt, scrollFade } from '@/lib/motion';
 
 interface RiseIn {
   /** How far below its place it starts, in px. */
   drift: number;
   /** Seconds before it starts (see `arrivalDelay`). */
   delay?: number;
-  /** Starts when this reaches `REVEAL.start` instead of at once. */
+  /** Starts when this is properly in view (`REVEAL_SCROLL`) instead of at once. */
   trigger?: Element;
 }
 
@@ -20,18 +20,16 @@ interface RiseIn {
  * the element at rest (AGENTS.md §2).
  */
 export function riseIn(el: HTMLElement, { drift, delay = 0, trigger }: RiseIn) {
-  const phone = isPhoneWide();
-  const start = phone ? REVEAL_PHONE.start : REVEAL.start;
   const tl = gsap.timeline({
     delay,
     scrollTrigger: trigger
       ? {
           trigger,
-          start,
+          start: () => revealAt(trigger),
           once: true,
-          // As fast as the page moves, like the lines of text (REVEAL_PHONE).
+          // It keeps up with the page, like the lines of text.
           onEnter: (self) => {
-            if (phone) fade.duration(phoneFade(self.getVelocity(), REVEAL_PICTURE.fade.duration));
+            fade.duration(scrollFade(self.getVelocity()));
           },
         }
       : undefined,
@@ -42,7 +40,8 @@ export function riseIn(el: HTMLElement, { drift, delay = 0, trigger }: RiseIn) {
   });
 
   const fade = gsap.from(el, { opacity: 0, ...REVEAL_PICTURE.fade });
-  tl.from(el, { y: drift, duration: REVEAL.duration, ease: REVEAL.ease }).add(fade, 0);
+  const duration = trigger ? REVEAL_SCROLL.duration : REVEAL.duration;
+  tl.from(el, { y: drift, duration, ease: REVEAL.ease }).add(fade, 0);
 
   el.setAttribute('data-open', '');
   return tl;

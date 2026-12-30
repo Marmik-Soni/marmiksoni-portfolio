@@ -36,37 +36,46 @@ export const REVEAL = {
   fade: { duration: 0.4, ease: 'power1.out' },
   /** Delay between consecutive lines. */
   stagger: 0.05,
-  /** ScrollTrigger start for reveals further down the page: as it comes on screen, so a
-   *  quick scroll never meets an empty space. */
-  start: 'top 98%',
 } as const;
 
 /**
- * The same reveal on a phone (768px and below), where the text is one tall column and a flick
- * moves the page a screen in half a second. A block whose lines all start together plays its
- * last lines below the screen, and one started early is over before it is seen ("there is no
- * text reveal animation on phone", the owner, 2026-12-29). So here each line has its own start:
- * once it is on screen. A slightly longer lift, because the lines are small.
+ * The same reveal for what is scrolled to, slower and later. On REVEAL's own clock, started as a
+ * block came on screen, it was over before the eye got there: "too quick for anyone to catch up,
+ * like the text is already revealed there even before I reach" (the owner, 2026-12-30). So each
+ * line has its own start, once it is properly in view, and takes its time.
  */
-export const REVEAL_PHONE = {
-  start: 'top 95%',
-  from: 60,
-  /** The fade's length follows the scroll: a line is solid again within about this many px of
-   *  travel, so a flick never carries pale text up the screen (the owner's recording of the
-   *  same day: "unpolished"). Never shorter than `fadeLeast`, in seconds. */
-  solidWithin: 200,
-  fadeLeast: 0.15,
+export const REVEAL_SCROLL = {
+  /** A line starts when its top has climbed to this share of the screen's height. */
+  startAt: 0.86,
+  /** The lift: a share of the line's height, never more than `most` px (big titles). */
+  lift: { share: 0.6, most: 26 },
+  duration: 1.3,
+  fade: 0.8,
+  stagger: 0.09,
+  /** The fade keeps up with the scroll: a line is solid within about this share of the screen
+   *  of travel, so a flick does not carry pale text to the top (the owner's phone recording,
+   *  2026-12-29: "unpolished"). Never shorter than `fadeLeast`, or it cannot be seen. */
+  solidWithin: 0.45,
+  fadeLeast: 0.4,
 } as const;
 
-/** On a screen that uses `REVEAL_PHONE`. */
-export function isPhoneWide(): boolean {
-  return window.matchMedia('(max-width: 768px)').matches;
+/** How long a fade takes when the page moves at this speed (px/s). */
+export function scrollFade(velocity: number): number {
+  const { fade, fadeLeast, solidWithin } = REVEAL_SCROLL;
+  const keepingUp = (solidWithin * window.innerHeight) / Math.max(1, Math.abs(velocity));
+  return Math.min(fade, Math.max(fadeLeast, keepingUp));
 }
 
-/** How long a fade takes on a phone when the page moves at this speed (px/s). */
-export function phoneFade(velocity: number, longest: number): number {
-  const { solidWithin, fadeLeast } = REVEAL_PHONE;
-  return Math.min(longest, Math.max(fadeLeast, solidWithin / Math.max(1, Math.abs(velocity))));
+/**
+ * The scroll position at which something starts: when it reaches `startAt`. What is on screen
+ * before the visitor has scrolled does not wait, and neither does the end of the page, which
+ * may never climb that far.
+ */
+export function revealAt(el: Element): number {
+  const top = el.getBoundingClientRect().top;
+  if (window.scrollY < 2 && top < window.innerHeight) return -1;
+  const end = document.documentElement.scrollHeight - window.innerHeight;
+  return Math.min(top + window.scrollY - REVEAL_SCROLL.startAt * window.innerHeight, end - 2);
 }
 
 /**
