@@ -15,8 +15,6 @@ interface SetParagraphProps {
   className?: string;
   /** "load" when the paragraph is on screen as the page opens; "scroll" otherwise. */
   when?: 'load' | 'scroll';
-  /** Beside a picture from 1024px up: left-aligned, no indent, its capitals on the top edge. */
-  beside?: boolean;
 }
 
 /** A word with a hyphen inside it ("user-friendly"): letters, a hyphen, letters. */
@@ -68,12 +66,12 @@ function softWords(text: string) {
  * the finished paragraph, and docs/TEXT_REVEAL.md, "Justified or indented
  * paragraphs".
  */
-export function SetParagraph({ text, className, when, beside }: SetParagraphProps) {
+export function SetParagraph({ text, className, when }: SetParagraphProps) {
   const parts = typeof text === 'string' ? [{ text }] : text;
 
   return (
     <Reveal className={`${styles.measure} ${className ?? ''}`} when={when}>
-      <p className={`${styles.paragraph} ${beside ? styles.beside : ''}`} data-reveal="">
+      <p className={styles.paragraph} data-reveal="">
         {parts.map((part, index) =>
           part.soft ? (
             <Fragment key={index}>{softWords(part.text)}</Fragment>

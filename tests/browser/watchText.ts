@@ -76,20 +76,12 @@ function watch() {
     return { x, y };
   };
 
-  /** The footer, or a part of the page that holds still while it scrolls. */
-  const pinnedPartOf = (block: Element) => {
-    for (let el: Element | null = block; el; el = el.parentElement) {
-      if (el.matches('footer') || getComputedStyle(el).position === 'sticky') return el;
-    }
-    return null;
-  };
-
   const wordsOf = (block: Element) => {
-    // What is pinned does not scroll with the page, so its text is measured from the pinned
-    // part's own corner. Everything else is measured from the top of the document.
-    const pinned = pinnedPartOf(block);
-    const corner = pinned?.getBoundingClientRect();
-    const away = shiftOf(pinned);
+    // The footer is pinned under the page, so its text is measured from the footer's own
+    // corner. Everything else is measured from the top of the document.
+    const footer = block.closest('footer');
+    const corner = footer?.getBoundingClientRect();
+    const away = shiftOf(footer);
     const origin = corner
       ? { x: corner.left - away.x, y: corner.top - away.y }
       : { x: -window.scrollX, y: -window.scrollY };

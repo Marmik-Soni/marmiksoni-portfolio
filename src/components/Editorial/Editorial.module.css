@@ -18,9 +18,8 @@
   object-position: center 20%;
 }
 
-/* The portrait is in the hero here (the same condition as in Hero.module.css), and from
-   1024px up it opens the steps (Process.module.css). */
-@media (max-width: 899px) and (min-height: 480.02px), (max-width: 559.98px), (min-width: 1024px) {
+/* The portrait is in the hero here (the same condition as in Hero.module.css). */
+@media (max-width: 899px) and (min-height: 480.02px), (max-width: 559.98px) {
   .editorial {
     display: none;
   }

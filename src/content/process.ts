@@ -11,11 +11,11 @@
  */
 
 import type { StaticImageData } from 'next/image';
-import consultation from '../../public/images/steps/consultation.webp';
-import design from '../../public/images/steps/design.webp';
-import development from '../../public/images/steps/development.webp';
-import launch from '../../public/images/steps/launch.webp';
-import technology from '../../public/images/steps/technology.webp';
+import consultation from '../../public/images/services/consultation.webp';
+import design from '../../public/images/services/design.webp';
+import development from '../../public/images/services/development.webp';
+import launch from '../../public/images/services/launch.webp';
+import technology from '../../public/images/services/technology.webp';
 import type { ParagraphPart } from '@/components/SetParagraph/SetParagraph';
 
 /**
@@ -34,41 +34,52 @@ export interface ProcessStep {
   title: string;
   description: string;
   /**
-   * Shown beside the text from 1024px up. One set: hands in silhouette holding a device, with
-   * this website's own brief, design, tools, code and finished page on its screen. 2400 x 1458
-   * (16:9 plus the spare the drift needs). Photos: Lorin Both, Unsplash License.
+   * Shown when the row opens (16:9). One set: hands in silhouette holding a device, with this
+   * website's own brief, design, tools and pages on it. Photos: Lorin Both, Unsplash License.
    */
-  photo: StaticImageData;
+  picture: { src: StaticImageData; alt: string };
 }
 
 export const processSteps: ProcessStep[] = [
   {
     title: 'Consultation',
-    photo: consultation,
+    picture: {
+      src: consultation,
+      alt: 'Two hands holding a tablet with a project brief and a plan of the pages',
+    },
     description:
       'I start by learning about your vision, goals and audience, then turn them into a clear brief covering requirements, user flows, content and technical constraints.',
   },
   {
     title: 'Design & Concept',
-    photo: design,
+    picture: {
+      src: design,
+      alt: 'A hand holding a tablet with the structure, type and finished screen of a home page',
+    },
     description:
       'I design the interface in Figma, from wireframes to high-fidelity prototypes with real content, so you can click through the experience and give feedback before any code is written.',
   },
   {
     title: 'Technology Selection',
-    photo: technology,
+    picture: {
+      src: technology,
+      alt: 'A hand holding a tablet with the tools a website is built with',
+    },
     description:
       'I choose the stack that fits your project: framework, CMS, hosting and animation tools, balancing performance, security and how easily it can be maintained and grown.',
   },
   {
     title: 'Development',
-    photo: development,
+    picture: {
+      src: development,
+      alt: 'Two hands holding a laptop with one page on a laptop, a tablet and a phone',
+    },
     description:
       'I build it in clean, accessible, component-based code, responsive on every screen and tested across browsers and devices, with a live staging link so you can follow every step.',
   },
   {
     title: 'Launch',
-    photo: launch,
+    picture: { src: launch, alt: 'A hand holding a phone with the finished website' },
     description:
       'I run final checks on speed, accessibility and SEO, deploy, and set up analytics and structured data for search and AI visibility, then hand over documentation and ongoing support.',
   },
