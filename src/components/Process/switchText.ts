@@ -46,7 +46,7 @@ export function switchText(texts: HTMLElement[]) {
     const { duration, ease, stagger } = SERVICES.arrive;
     playing = gsap.fromTo(
       lines(shown),
-      { yPercent: 110 },
+      { yPercent: 100 },
       { yPercent: 0, duration, ease, stagger: spread(stagger), onComplete: clear }
     );
   };
@@ -56,7 +56,7 @@ export function switchText(texts: HTMLElement[]) {
     leaving = true;
     const { duration, ease, stagger } = SERVICES.leave;
     playing = gsap.to(lines(shown), {
-      yPercent: -110,
+      yPercent: -100,
       duration,
       ease,
       stagger: spread(stagger),

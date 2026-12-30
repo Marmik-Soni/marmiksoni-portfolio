@@ -6,8 +6,8 @@ import { Picture } from '@/components/Picture/Picture';
 import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import type { ProcessStep } from '@/content/process';
 import { SERVICES } from '@/lib/motion';
-import { blendPhotos } from './blendPhotos';
 import styles from './Process.module.css';
+import { slidePhotos } from './slidePhotos';
 import { switchText } from './switchText';
 
 /**
@@ -23,7 +23,7 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const photos = blendPhotos([...el.querySelectorAll<HTMLElement>('[data-service-photo]')]);
+    const photos = slidePhotos([...el.querySelectorAll<HTMLElement>('[data-service-photo]')]);
     const text = switchText([...el.querySelectorAll<HTMLElement>('[data-service-text]')]);
     moves.current = {
       choose: (index) => {
@@ -54,9 +54,13 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
     };
   }, []);
 
-  const choose = (index: number) => {
+  const resting = useRef(0);
+  useEffect(() => () => window.clearTimeout(resting.current), []);
+  const choose = (index: number, wait = 0) => {
     setChosen(index);
-    moves.current?.choose(index);
+    window.clearTimeout(resting.current);
+    if (wait) resting.current = window.setTimeout(() => moves.current?.choose(index), wait);
+    else moves.current?.choose(index);
   };
 
   // Only a hand moving the mouse counts: when the page scrolls under a still one, the browser
@@ -76,7 +80,7 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
     last.x = event.clientX;
     last.y = event.clientY;
     if (event.timeStamp - last.scrolledAt < SERVICES.afterScroll) return;
-    if (index !== chosen) choose(index);
+    if (index !== chosen) choose(index, SERVICES.rest);
   };
 
   return (

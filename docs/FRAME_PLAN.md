@@ -254,8 +254,11 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
   screen together.
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
   the longest text decides the room.
-- **The photo** (`blendPhotos.ts`): every photo has a share of the picture, all on one spring,
-  so a new choice halfway only changes where they are heading. No flash, however fast.
+- **The photo** (`slidePhotos.ts`): the new one slides up over the old one, like the text's
+  lines. Never see-through: they melted into each other at first, which showed two devices at
+  once, and four on a quick run over the names (the owner's recording, 2026-12-30).
+- The name lights up at once; the photo and the text follow when the mouse has stayed on it for
+  a moment (`SERVICES.rest`), so a run over the names changes them once.
 - **The text** (`switchText.ts`): each line in its own mask; the old lines leave through the
   top one after another, then the new ones rise from below. Never two texts at once: a mouse
   running over all the names ends on the last one's text.

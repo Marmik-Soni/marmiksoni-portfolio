@@ -23,14 +23,16 @@
 .layer {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 
+/* Out of sight until chosen (slidePhotos.ts). */
 .layer:not(:first-child) {
-  opacity: 0;
+  visibility: hidden;
 }
 
-.picker[data-live] .layer {
-  will-change: opacity;
+.picker[data-live] :is(.layer, .layer img) {
+  will-change: transform;
 }
 
 .photo img {

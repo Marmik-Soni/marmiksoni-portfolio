@@ -95,10 +95,12 @@ export const REVEAL_PICTURE = {
  * and the text (the owner's reference and recording, 2026-12-30).
  */
 export const SERVICES = {
-  /** 1/s. The spring that melts one photo into the next: lower is slower. */
-  pace: 11,
-  /** A photo settles from this much larger as it comes in. */
-  zoom: 0.04,
+  /** ms the mouse stays on a name before the photo and the text follow (the name itself lights up
+   *  at once), so running over the names changes them once and not at every name. */
+  rest: 100,
+  /** The new photo slides up over the old one. Shares of the frame's height: how far the picture
+   *  itself moves, and how far the old one gives way. */
+  photo: { duration: 0.95, ease: 'butter', travel: 0.35, giveWay: 0.1 },
   /** ms without scrolling before the mouse counts again: names passing under it stay as they are. */
   afterScroll: 140,
   /** The text's lines, measured on the recording: out through the top, then in from below.
