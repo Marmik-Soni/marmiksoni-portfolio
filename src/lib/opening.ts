@@ -1,6 +1,6 @@
 /**
- * The opening (styles/opening.css, docs/TEXT_REVEAL.md "The opening"): "MS" opens into the
- * name, and the name glides to its place in the header while the screen fades to the page.
+ * The opening (styles/opening.css, docs/TEXT_REVEAL.md "The opening"): the name comes
+ * in, then glides to its place in the header while the screen fades to the page.
  *
  * It is CSS from start to finish, so the site's scripts starting up cannot make it stutter and
  * a script that fails cannot leave the page covered. <html data-opening> says where it is:
@@ -57,7 +57,7 @@ export function startOpening() {
     if (scrollY > 0 && root.getAttribute('data-opening') === 'cover') away();
   };
   const onStart = (event: AnimationEvent) => {
-    if (event.animationName === 'opening-window') doneIn(6000);
+    if (event.animationName === 'opening-arrive') doneIn(6000);
     if (event.animationName !== 'opening-item' || root.dataset.opening !== 'cover') return;
     arrive();
     doneIn(1800); // the last of the first screen has come to rest
