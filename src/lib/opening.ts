@@ -8,6 +8,11 @@
  *   arrive   the page is coming in, and is the visitor's
  *   done     over
  * Without the attribute it does not play.
+ *
+ * It plays each time the site is loaded, a reload included (the owner, 2026-12-30), and a reload
+ * puts the visitor back where they were. Anywhere but at the top the header is not on screen, so
+ * there is no place for the name to go: `data-opening-away` is on <html> too, and the name fades
+ * with the screen, over the place they were at (`OpeningAway`).
  */
 const ARRIVED = 'opening-arrived';
 
@@ -17,29 +22,26 @@ const ARRIVED = 'opening-arrived';
  */
 export function startOpening() {
   const root = document.documentElement;
-  const seen = 'opening-seen';
-  try {
-    // Once per visit (a tab's session), on the first page, from its top.
-    const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-    if (
-      sessionStorage.getItem(seen) ||
-      location.hash ||
-      entry?.type === 'back_forward' ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      sessionStorage.setItem(seen, '1');
-      return;
-    }
-    sessionStorage.setItem(seen, '1');
-  } catch {
-    return; // Storage is blocked: it would play on every page load.
-  }
+  const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  // Back from another site is the way back to a page they have seen.
+  if (entry?.type === 'back_forward') return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const away = () => root.setAttribute('data-opening-away', '');
+  if (entry?.type === 'reload') {
+    // Where they were, noted as the page was left (lib/scrollMemory.ts).
+    try {
+      const places = JSON.parse(sessionStorage.getItem('scroll-memory') ?? '[]');
+      if (new Map<string, number>(places).get(history.state?.marmikScroll)) away();
+    } catch {}
+  } else if (location.hash && location.hash !== '#top') away();
 
   let timer = 0;
   const done = () => {
     arrive();
     root.setAttribute('data-opening', 'done');
     document.removeEventListener('animationstart', onStart);
+    document.removeEventListener('scroll', onScroll);
   };
   const arrive = () => {
     if (root.getAttribute('data-opening') !== 'cover') return;
@@ -50,8 +52,12 @@ export function startOpening() {
     clearTimeout(timer);
     timer = window.setTimeout(done, ms);
   };
+  // The browser put them further down after all.
+  const onScroll = () => {
+    if (scrollY > 0 && root.getAttribute('data-opening') === 'cover') away();
+  };
   const onStart = (event: AnimationEvent) => {
-    if (event.animationName === 'opening-name-in') doneIn(4000);
+    if (event.animationName === 'opening-name-in') doneIn(6000);
     if (event.animationName !== 'opening-item' || root.dataset.opening !== 'cover') return;
     arrive();
     doneIn(1800); // the last of the first screen has come to rest
@@ -59,6 +65,7 @@ export function startOpening() {
 
   root.setAttribute('data-opening', 'cover');
   document.addEventListener('animationstart', onStart);
+  document.addEventListener('scroll', onScroll);
 
   // A page that takes this long to draw is shown as it is. A tab opened in the background
   // draws nothing until it is looked at, so there it is counted from then.

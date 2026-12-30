@@ -53,11 +53,12 @@ title is far bigger.)
 
 ## The opening (`styles/opening.css`, `lib/opening.ts`)
 
-The first page of a visit opens with a plain screen in the inverse of the page's colours and
+Each time the site is loaded, a reload included, it opens with a plain screen in the inverse of the page's colours and
 "MS" small in the middle. The initials open into the name, the name glides to its place in the
 header while the screen fades, and the menu (one item after another), the headline and the rest
 of the first screen arrive under it. The owner's pick from two sketches (2026-12-30: "Name going
-to the header is perfect"). About 1.9s until the name has landed.
+to the header is perfect"). The name lands about 3.3s in, and is still in the middle
+for about 0.6s first, to be read (at 1.9s in all the owner found it "just too fast").
 
 - **It is the header's own name that moves**, in pieces (`OpeningName`), so it cannot land beside
   itself. The widths in `opening.css` are Trap's, in em: measure them again if the font or the
@@ -68,8 +69,11 @@ to the header is perfect"). About 1.9s until the name has landed.
 - **`--opening` is when the page comes in.** The headline and the first pictures count from it;
   text revealed by script waits for the same moment (`opened`, in `afterFonts`), and so does the
   scroll. On a phone it is late enough for the name to have passed the headline's place.
-- **Once per visit** (a tab's session), on the first page only. Not with reduced motion, on a
-  link to a section, or coming back with the back button. To see it again, open a new tab.
+- **A reload puts the visitor back where they were** (the browser does, under the cover). Further
+  down the page the header is not on screen, so there the name fades in the middle and the page
+  comes up behind it (`OpeningAway`, `data-opening-away`). So does a link to a section.
+- Not between pages (that is the page transition), with reduced motion, or coming back from
+  another site with the back button.
 
 ## What is scrolled to (`REVEAL_SCROLL`, `lib/motion.ts`)
 

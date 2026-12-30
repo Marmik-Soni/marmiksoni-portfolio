@@ -3,6 +3,7 @@ import './globals.css';
 import { FluidScaleProvider } from '@/components/providers/FluidScaleProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
+import { OpeningAway } from '@/components/Opening/OpeningName';
 import { Navbar } from '@/components/Navbar/Navbar';
 import { PageTransitionProvider } from '@/components/PageTransition/PageTransition';
 import { fluidScale } from '@/lib/fluidScale';
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </FluidScaleProvider>
           </ThemeProvider>
         </SmoothScrollProvider>
+        <OpeningAway />
         <Analytics />
       </body>
     </html>

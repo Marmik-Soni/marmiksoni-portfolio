@@ -1,5 +1,5 @@
 /* ── The opening (lib/opening.ts) ───────────────────────────
-   The first page of a visit: a plain screen in the inverse of the page's colours with "MS"
+   Each time the site is loaded: a plain screen in the inverse of the page's colours with "MS"
    small in the middle. The initials open into the name, then the name glides to its place in
    the header while the screen fades, and the menu, the headline and the rest of the first
    screen arrive under it.
@@ -9,8 +9,8 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
   /* When the page starts to come in: once the name is on its way out of the middle, because on
      a phone it passes where the headline comes up. The headline and the pictures count from it
      (Headline.module.css, Picture.module.css); text waits for the same moment (`opened`). */
-  --opening: 1.4s;
-  --opening-spread: 0.6s cubic-bezier(0.65, 0, 0.15, 1) 0.35s backwards;
+  --opening: 2.75s;
+  --opening-spread: 0.85s cubic-bezier(0.65, 0, 0.15, 1) 0.75s backwards;
 }
 
 /* The page cannot be scrolled away from under the cover. */
@@ -28,7 +28,7 @@ html:is([data-opening='cover'], [data-opening='arrive']) .opening-cover::before 
   height: 100vh;
   height: 100lvh;
   background: var(--ink);
-  animation: opening-cover 0.65s cubic-bezier(0.4, 0, 0.4, 1) 1s both;
+  animation: opening-cover 0.9s cubic-bezier(0.4, 0, 0.4, 1) 2.2s both;
 }
 
 html[data-opening='arrive'] .opening-cover::before {
@@ -50,9 +50,9 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
     display: inline-block;
     white-space: pre;
     animation:
-      opening-name-in 0.3s ease-out 0.05s backwards,
-      opening-glide 0.85s cubic-bezier(0.6, 0, 0.1, 1) 1s backwards,
-      opening-colour 0.18s linear 1.24s backwards;
+      opening-name-in 0.4s ease-out 0.05s backwards,
+      opening-glide 1.15s cubic-bezier(0.6, 0, 0.1, 1) 2.2s backwards,
+      opening-colour 0.22s linear 2.54s backwards;
   }
 
   /* The initials alone are centred: 1.557em of the name's 5.769em. */
@@ -94,8 +94,57 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
   }
 }
 
+/* ── Away from the top (OpeningAway) ────────────────────────
+   After a reload further down the page the header is not on screen. The same screen and name,
+   but outside `.page`, so they hold still over the place the visitor was at, and the name fades
+   where it stands. */
+.opening-away {
+  display: none;
+}
+
+html[data-opening-away]:is([data-opening='cover'], [data-opening='arrive']) {
+  .opening-cover::before {
+    display: none;
+  }
+
+  .opening-away {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    height: 100vh;
+    height: 100svh;
+    /* The rest of the screen, when the browser's bars are hidden. */
+    box-shadow: 0 var(--bars) 0 var(--ink);
+    background: var(--ink);
+    color: var(--canvas);
+    font-size: var(--bar-font);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    animation: opening-cover 0.9s cubic-bezier(0.4, 0, 0.4, 1) 2.2s both;
+  }
+
+  /* Gone before the page can be read through it. */
+  .opening-away .opening-glide {
+    animation:
+      opening-name-in 0.4s ease-out 0.05s backwards,
+      opening-name-out 0.4s ease-in 2.1s forwards;
+  }
+}
+
+html[data-opening-away][data-opening='arrive'] .opening-away {
+  pointer-events: none;
+}
+
 @keyframes opening-name-in {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes opening-name-out {
+  to {
     opacity: 0;
   }
 }

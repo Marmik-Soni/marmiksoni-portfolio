@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { site } from '@/content/site';
 import { phoneWithBars } from './phoneBars';
-import { scrollThrough } from './scroll';
+import { scrollThrough, open } from './scroll';
 
 // The site on a phone: the browser's bars hide and return, and the phone is turned on its
 // side. Numbered as in the review of 2026-12-29, and like known-bugs.spec.ts these say what
@@ -11,11 +11,6 @@ const UPRIGHT = { width: 393, small: 659, large: 759 };
 const NARROW = { width: 320, small: 454, large: 568 };
 
 test.use({ hasTouch: true });
-
-async function open(page: Page, path: string) {
-  await page.goto(path);
-  await page.waitForLoadState('networkidle');
-}
 
 async function box(locator: Locator) {
   const found = await locator.boundingBox();

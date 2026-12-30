@@ -22,6 +22,18 @@ export function OpeningName() {
   );
 }
 
+/**
+ * The opening away from the top of the page, where the header is not on screen: a screen of its
+ * own over the page, and a name that fades with it (lib/opening.ts).
+ */
+export function OpeningAway() {
+  return (
+    <div className="opening-away" aria-hidden="true">
+      <OpeningName />
+    </div>
+  );
+}
+
 /** What an initial opens into. */
 function Rest({ children }: { children: string }) {
   return (
