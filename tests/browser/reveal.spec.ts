@@ -56,24 +56,22 @@ for (const [screen, use] of [
                   const opacity = Number(getComputedStyle(el).opacity);
                   const up = window.innerHeight - el.getBoundingClientRect().bottom;
                   // Clear of the screen's edge, where nobody is reading yet.
-                  if (up < window.innerHeight * 0.05 || up > window.innerHeight) continue;
-                  if (opacity < 0.1) continue;
-                  if (opacity < 0.9) {
-                    faint.set(el, (faint.get(el) ?? 0) + now - before);
-                  }
+                  if (up < window.innerHeight * 0.1 || up > window.innerHeight) continue;
+                  const coming = opacity > 0.05 && opacity < 0.9;
+                  faint.set(el, (faint.get(el) ?? 0) + (coming ? now - before : 0));
                   if (opacity < 0.7) highest = Math.max(highest, up / window.innerHeight);
                 }
                 before = now;
                 if (y < 1800) requestAnimationFrame(step);
                 else {
-                  const long = [...faint.values()].filter((ms) => ms > 200).length;
-                  resolve({ seen: long, highest });
+                  const times = [...faint.values()].sort((a, b) => a - b);
+                  resolve({ seen: times[times.length >> 1] ?? 0, highest });
                 }
               };
               requestAnimationFrame(step);
             })
         );
-        expect(seen.seen, 'lines seen coming in for a fifth of a second').toBeGreaterThan(4);
+        expect(seen.seen, 'ms a typical line is seen coming in').toBeGreaterThan(200);
         expect(seen.highest, 'share of the screen').toBeLessThan(0.55);
 
         await page.waitForTimeout(2000);
