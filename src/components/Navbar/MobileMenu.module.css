@@ -45,10 +45,6 @@
   background: var(--canvas);
   /* And below it, for the moment the browser's bars slide away (--bars, tokens.css). */
   box-shadow: 0 var(--bars) 0 var(--canvas);
-  /* No `color` here on purpose: the text takes the page's own (body's), which fades
-     once over 0.4s when the theme switches. A `color` of its own, with a transition,
-     restarted itself on every frame and took about twice as long as the background:
-     the slow, awkward switch. Only the background needs a fade of its own. */
   /* Grayscale text like the page's (AGENTS.md section 7): this sits outside
      .page, which is what gives the page its smoothing. */
   will-change: transform;
@@ -56,19 +52,15 @@
   overflow-y: auto;
   visibility: hidden;
   opacity: 0;
-  /* The background follows the theme switch inside it, as the page's does (body). */
   transition:
     opacity 0.35s ease,
-    background-color 0.4s ease,
     visibility 0s linear 0.35s;
 }
 
 .menu[data-state='open'] {
   visibility: visible;
   opacity: 1;
-  transition:
-    opacity 0.35s ease,
-    background-color 0.4s ease;
+  transition: opacity 0.35s ease;
 }
 
 /* The menu fills whatever screen there is, but what is on it is laid out in the screen
@@ -158,11 +150,8 @@
   overflow: visible;
 }
 
-/* The movement is the rise. The colour is never transitioned here: the links take it
-   from the menu, which fades once, as the page does (a child with a `color`
-   transition of its own, inside a parent whose `color` is also moving, restarts that
-   transition on every frame and lags behind: that was the slow, awkward switch). The
-   opacity is for the hover below: the others step back. */
+/* The movement is the rise. The theme's colours are never transitioned here: they
+   fade over by themselves (styles/theme-switch.css). The opacity is for the hover below: the others step back. */
 .rise {
   display: inline-block;
   transform: translateY(110%);
@@ -226,8 +215,7 @@
 
 /* The page you are on is the lighter one: you are already there. (A dot after the
    word read as a stray mark, a bug, not as a sign of where you are.) It is the text's
-   own colour, thinned, and not `--soft`: `--soft` is a fixed value that flips the
-   moment the theme does, while this follows the menu's fade like the other links. */
+   own colour, thinned. */
 .link[aria-current='page'] {
   color: color-mix(in srgb, currentColor 55%, transparent);
 }

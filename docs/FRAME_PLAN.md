@@ -1088,22 +1088,20 @@ small and have no breathing space on top", the options "out of reach of the thum
 - **No dot.** The page you are on is the **lighter** link, set with `aria-current`: you
   are already there; the others are what a tap does. A dot after the word read as a stray
   mark. (The desktop bar still has its dot under the current page.) The lighter colour is
-  `color-mix(in srgb, currentColor 55%, transparent)`, the text's own colour thinned, and
-  not `--soft`: `--soft` flips the instant the theme does, while this follows the fade.
+  `color-mix(in srgb, currentColor 55%, transparent)`, the text's own colour thinned.
 - **The theme is in the menu**, not the bar: the same sun and moon icon (`ThemeToggle`,
   the owner asked for the icon, not words, 2026-12-06), under the pages at the same right
   edge, sized with the bar's text, with a 12px touch area. It is outside the text mask (it
   leans toward the pointer and a mask would clip that). The menu stays open and follows the
   new colours.
-- **The theme fades once, like the page.** The menu sets no `color` of its own: it is a
-  portal on `<body>`, so its text takes the body's, which fades over 0.4s with the body's
-  background; the menu fades only its own `background-color`, the same 0.4s. Nothing inside
-  it (`.rise`, the links, the icon) has a `color` transition. A `color` of its own on the
-  menu, with a transition, restarted on every frame in Chrome and took about twice as long as
-  the background (text still half-faded when the background had finished): the slow,
-  awkward switch the owner noticed. Check with `menu.getAnimations()` after a click: only
-  `background-color` on the menu, and the body's `background-color` and `color`.
-
+- **The theme fades once, with the page.** Nothing in the menu, or anywhere else, fades its
+  own colours when the theme changes: the colour tokens themselves fade on
+  `<html>` and everything follows in the same frame, the sun and moon included
+  (`styles/theme-switch.css`, `lib/switchTheme.ts`; 0.4s, at once with reduced motion). A new
+  colour token that differs per theme has to be added there.
+  Colours that each faded by themselves drifted apart: a button's words arrived about half a
+  second after the button, and on the owner's laptop the page's background followed almost a
+  second after the rest (2026-12-30).
 - The overlay is a portal on `<body>`, not inside `.page`: `.page` has
   `will-change: transform`, so a fixed element inside it would be sized to the page,
   not to the screen. It carries its own `will-change: transform` for the same
