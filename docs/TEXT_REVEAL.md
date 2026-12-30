@@ -54,23 +54,31 @@ title is far bigger.)
 ## The opening (`styles/opening.css`, `lib/opening.ts`)
 
 Each time the site is loaded, a reload included, it opens with a plain screen in the page's own
-colour, and there are two moves, no more: the name comes in from the right in one piece, with a
-fade and a soft stop, then it glides to its place in the header. The menu (one item after another),
-the headline and the rest of the first screen arrive around it.
+colour, and there are two moves, no more: the name opens out of its initials, then it glides to its
+place in the header. The menu (one item after another), the headline and the rest of the first
+screen arrive around it.
+
+The first move is the reveal of the owner's reference, without its pause: "M" and "S" fade in
+standing together and are already moving apart, and the other letters, which stand still beside
+their initial, come out from behind it and fade in. It is all on one clock (`--opening-name`).
 
 What the owner said on the way here (2026-12-30), so it is not tried again:
 
 - "Name going to the header is perfect."
-- "MS" first, opening into the name, was a step too many: "lots of steps now, MS reveal then full
-  name reveal then transition"; "the reveal should be super simple". Letters behind masks that
-  stop, turn and set off again were "not at all smooth".
-- 1.9s was "just too fast" and 3.3s "slower instead of calmer". The name lands about 2.35s in.
+- "MS" standing first, then opening, then gliding was a step too many: "lots of steps now", "the
+  reveal should be super simple". Letters behind masks that stop, turn and set off again were "not
+  at all smooth".
+- The name drifting in as one piece was turned down too ("Nahhh"): "I really love the text reveal
+  from inspiration. Reveal the whole name that way at once. Fade in the initial letters."
+- 1.9s was "just too fast" and 3.3s "slower instead of calmer". The name lands about 2.45s in.
 - On an inverted screen the name was "almost lost in between transition": it keeps one colour.
 - The name is 1.7 times its size in the header until it glides ("it should be visible").
 
 How it works:
 
-- **It is the header's own name that moves** (`OpeningName`), so it cannot land beside itself.
+- **It is the header's own name that moves**, in pieces (`OpeningName`), so it cannot land beside
+  itself. The widths in `opening.css` are Trap's, in em: measure them again if the font or the
+  name changes.
 - **CSS from start to finish**, and only what the compositor can move, so the scripts starting
   up do not make it stutter and a script that fails cannot leave the page covered. Do not add
   another property to its keyframes.
