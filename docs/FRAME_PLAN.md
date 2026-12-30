@@ -1065,7 +1065,8 @@ small and have no breathing space on top", the options "out of reach of the thum
   `--bar-font` (globals.css) are each a `max()` of the desktop line and a phone line,
   so a 320px phone gets 26px above a 46px row (a thumb-sized target) set in 21px, and
   they ease down to the desktop's values with no jump. 375px: 72px bar (was 41px), 25.9px
-  above, 20.6px type. `--bar-h` is the sum, so the hero, the page titles' tops
+  above, 20.6px type (the name is 1.2 times that, `--bar-name`, since 2026-12-30).
+  `--bar-h` is the sum, so the hero, the page titles' tops
   (`--page-title-top - --bar-h`), the 404 page and the menu's own row all follow.
 - **Tablets get the same room** (owner, 2026-12-06: a tablet was tighter than a phone,
   because the margin above the bar, `--m`, is 15px at 768px). The space above is now

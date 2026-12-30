@@ -72,7 +72,9 @@ What the owner said on the way here (2026-12-30), so it is not tried again:
   from inspiration. Reveal the whole name that way at once. Fade in the initial letters."
 - 1.9s was "just too fast" and 3.3s "slower instead of calmer". The name lands about 2.55s in.
 - On an inverted screen the name was "almost lost in between transition": it keeps one colour.
-- The name is 1.7 times its size in the header until it glides ("it should be visible").
+- The name is one size all the way: the header's own was made a little larger (`--bar-name`,
+  1.2 times the bar's text) and the opening uses it as it is. (It was 1.7 times larger in the
+  middle for an afternoon.)
 
 How it works:
 

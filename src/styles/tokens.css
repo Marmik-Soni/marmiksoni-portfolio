@@ -67,6 +67,9 @@
   --nav-row: max(calc(36px + (44px - 36px) * var(--p)), calc(46px - 12px * var(--p)));
   --bar-h: calc(var(--bar-top) + var(--nav-row));
   --bar-font: max(calc(17px + (20px - 17px) * var(--p)), calc(21px - 30px * var(--p)));
+  /* The name is a little larger than the rest of the bar, and the same size in the opening
+     (the owner, 2026-12-30). */
+  --bar-name: calc(var(--bar-font) * 1.2);
 
   /* Trap's measurements, in em, used by .trim below. */
   --font-asc: 0.75;

@@ -10,8 +10,6 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
      a phone it passes where the headline comes up. The headline and the pictures count from it
      (Headline.module.css, Picture.module.css); text waits for the same moment (`opened`). */
   --opening: 2.1s;
-  /* How much bigger the name is in the middle of the screen than in the header. */
-  --opening-size: 1.7;
   /* One clock for everything that opens: the pieces only stay together if they share it. */
   --opening-name: 1.1s cubic-bezier(0.55, 0, 0.15, 1) 0.3s backwards;
 }
@@ -130,7 +128,7 @@ html[data-opening-away]:is([data-opening='cover'], [data-opening='arrive']) {
     /* The rest of the screen, when the browser's bars are hidden. */
     box-shadow: 0 var(--bars) 0 var(--canvas);
     background: var(--canvas);
-    font-size: calc(var(--bar-font) * var(--opening-size));
+    font-size: var(--bar-name);
     font-weight: 500;
     letter-spacing: -0.02em;
     animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) 1.6s both;
@@ -155,15 +153,13 @@ html[data-opening-away][data-opening='arrive'] .opening-away {
 @keyframes opening-glide {
   from {
     transform: translate(
-        calc(50vw - var(--px) - 50%),
-        calc(50vh - var(--bar-top) - var(--nav-row) / 2)
-      )
-      scale(var(--opening-size));
+      calc(50vw - var(--px) - 50%),
+      calc(50vh - var(--bar-top) - var(--nav-row) / 2)
+    );
     transform: translate(
-        calc(50vw - var(--px) - 50%),
-        calc(50svh - var(--bar-top) - var(--nav-row) / 2)
-      )
-      scale(var(--opening-size));
+      calc(50vw - var(--px) - 50%),
+      calc(50svh - var(--bar-top) - var(--nav-row) / 2)
+    );
   }
 }
 
