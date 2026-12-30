@@ -70,7 +70,7 @@ What the owner said on the way here (2026-12-30), so it is not tried again:
   at all smooth".
 - The name drifting in as one piece was turned down too ("Nahhh"): "I really love the text reveal
   from inspiration. Reveal the whole name that way at once. Fade in the initial letters."
-- 1.9s was "just too fast" and 3.3s "slower instead of calmer". The name lands about 2.45s in.
+- 1.9s was "just too fast" and 3.3s "slower instead of calmer". The name lands about 2.55s in.
 - On an inverted screen the name was "almost lost in between transition": it keeps one colour.
 - The name is 1.7 times its size in the header until it glides ("it should be visible").
 
