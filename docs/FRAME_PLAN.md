@@ -258,7 +258,7 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
 - Otherwise: names, photo, text, one under the other. **What a choice changes is under it**, so
   the eye only goes down (the owner, 2026-12-31, after the reference on a phone; with the photo on
   top "my eyes look up and then travel all the way to bottom"). On a phone all three fit on the
-  screen with the browser's bars shown (610px of about 695 at 390px wide).
+  screen with the browser's bars shown (610px of about 695 at 390px wide), and on an upright tablet the text is high enough to have arrived by the time a name is tapped (hence 46px names and a photo of 42svh at most).
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
   the longest text decides the room.
 - **The photo** (`fadePhotos.ts`): a plain fade of 0.2s, most of it in the first tenth, so it is

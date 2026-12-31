@@ -18,7 +18,7 @@
   aspect-ratio: 4 / 3;
   /* On a tablet the names have to be on the screen with it. */
   width: 100%;
-  max-height: 48svh;
+  max-height: 42svh;
   /* The wall of the photos themselves, seen while one gives way to another (fadePhotos.ts). */
   background: linear-gradient(#ece7df, #f0ebe3 20%, #f3eee5 40%, #f4efe6 60%);
 }
@@ -56,7 +56,7 @@
 .names {
   list-style: none;
   /* The longest name and its dot fill the column, and never wrap. */
-  --size: min(calc(100cqi / 10.9), 54px);
+  --size: min(calc(100cqi / 10.9), 46px);
   --pitch: 1.34;
   font-size: var(--size);
   /* The rows touch, so there is no gap between them to lose the mouse in. What they have above
