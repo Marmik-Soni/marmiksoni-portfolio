@@ -46,7 +46,7 @@
 
 /* Trimmed the same way as the headline, so the last baseline of both sits on
    the same line at every size. It is the right-hand column's width at most, and
-   no wider than two comfortable lines (15em), so on a wide screen it is the two
+   no wider than two comfortable lines (15.5em), so on a wide screen it is the two
    lines it always was and on a narrower one it wraps into three or four, balanced,
    instead of dropping away from the headline. */
 .lede {
@@ -54,7 +54,7 @@
   grid-area: 1 / 2;
   align-self: end;
   justify-self: end;
-  max-width: 15em;
+  max-width: 15.5em;
   color: var(--soft);
   font-size: var(--lede);
   font-weight: 400;
@@ -81,7 +81,7 @@
   }
 
   /* On the headline's own left edge, like everything under it, and still no wider than two
-     comfortable lines (15em). */
+     comfortable lines (15.5em). */
   .lede {
     grid-area: auto;
     justify-self: start;
