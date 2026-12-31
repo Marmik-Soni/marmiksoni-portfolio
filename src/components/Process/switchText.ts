@@ -1,20 +1,31 @@
 import { gsap, SplitText } from '@/lib/gsap';
 import { prefersReducedMotion, SERVICES } from '@/lib/motion';
-import { ROLL_LINES, rollLines } from '@/lib/rollLines';
+import { ROLL_LINES } from '@/lib/rollLines';
+
+/** One line of the text: where it is on the reel (0 is the first service), its speed, and the
+ *  service it is being pulled to. `next` are the pulls still on their way to it. */
+interface Line {
+  at: number;
+  speed: number;
+  to: number;
+  next: { time: number; to: number }[];
+}
 
 /**
- * One text rolls into another, line by line, each line behind a mask: the inspiration's switch
- * (the owner's recording) with the site's own soft landing, the same roll as the contact form's.
+ * The five texts on one reel, in the order of the names, and the chosen name pulls the reel to
+ * its text. There is no animation per choice: a new one only moves the pull, so the reel turns
+ * from wherever it is, at the speed it has. Nothing has to finish first and nothing races, however
+ * fast the mouse goes (the owner, 2026-12-31: "This is perfect").
  *
- * A roll has a moment to itself (`SERVICES.text.turn`) so the lines never race; whatever was
- * wanted meanwhile comes after it, and only the last of it.
+ * Every line is on its own reel behind its own mask, each a moment after the one above.
  */
 export function switchText(texts: HTMLElement[]) {
-  let shown = 0;
-  let wanted = 0;
-  let turn = 0;
-  let playing: gsap.core.Timeline | null = null;
-  let split: SplitText | null = null;
+  const { pull, trail, gap, fade, blur } = SERVICES.reel;
+  let chosen = 0;
+  let splits: SplitText[] = [];
+  let lines: Line[] = [];
+  /** Seconds the reel has been turning. */
+  let clock = 0;
 
   const only = (index: number) =>
     texts.forEach((el, i) => {
@@ -23,50 +34,65 @@ export function switchText(texts: HTMLElement[]) {
 
   /** Whole again: plain text, which wraps by itself when the window changes. */
   const rest = () => {
-    playing?.kill();
-    playing = null;
-    split?.revert();
-    split = null;
-    only(shown);
+    gsap.ticker.remove(turn);
+    splits.forEach((split) => split.revert());
+    splits = [];
+    lines = [];
+    only(chosen);
   };
 
-  const next = () => {
-    if (turn || wanted === shown) return;
-    const old = shown;
-    shown = wanted;
-    if (prefersReducedMotion()) return rest();
+  const draw = () =>
+    splits.forEach((split, service) => {
+      let seen = false;
+      split.lines.forEach((el, row) => {
+        const { at, speed } = lines[row];
+        const away = service - at;
+        // Clear on its place, gone before the edge of the mask, faint while it only passes by.
+        const opacity = Math.max(0, 1 - Math.abs(away) * fade) / (1 + (speed / blur) ** 2);
+        const style = (el as HTMLElement).style;
+        style.opacity = String(opacity);
+        style.transform = `translateY(${away * gap}%)`;
+        seen ||= opacity > 0;
+      });
+      texts[service].style.visibility = seen ? 'visible' : 'hidden';
+    });
 
-    // The lines on show leave from where they are, landed or not.
-    playing?.kill();
-    const leaving = split ?? SplitText.create(texts[old], ROLL_LINES);
-    const arriving = SplitText.create(texts[shown], ROLL_LINES);
-    split = arriving;
-    only(shown);
-    texts[old].style.visibility = 'visible';
-
-    const gone = () => {
-      leaving.revert();
-      if (old !== shown) texts[old].style.visibility = 'hidden';
-    };
-    playing = gsap.timeline({ onComplete: rest });
-    rollLines(playing, leaving.lines, arriving.lines, SERVICES.text);
-
-    turn = window.setTimeout(() => {
-      turn = 0;
-      gone();
-      next();
-    }, SERVICES.text.turn);
-  };
+  function turn(_time: number, delta: number) {
+    const seconds = Math.min(delta / 1000, 0.05);
+    clock += seconds;
+    for (const line of lines) {
+      while (line.next.length && line.next[0].time <= clock) line.to = line.next.shift()!.to;
+      // A critically damped spring, solved exactly: it lands softly, never past its place, and
+      // the same at any frame rate.
+      const away = line.at - line.to;
+      const push = line.speed + pull * away;
+      const left = Math.exp(-pull * seconds);
+      line.at = line.to + (away + push * seconds) * left;
+      line.speed = (line.speed - pull * push * seconds) * left;
+    }
+    const landed = lines.every(
+      ({ at, speed, to, next }) =>
+        !next.length && to === chosen && Math.abs(at - to) < 0.002 && Math.abs(speed) < 0.02
+    );
+    if (landed) rest();
+    else draw();
+  }
 
   return {
     show(index: number) {
-      wanted = index;
-      next();
+      if (index === chosen) return;
+      const from = chosen;
+      chosen = index;
+      if (prefersReducedMotion()) return rest();
+      if (!splits.length) {
+        splits = texts.map((el) => SplitText.create(el, ROLL_LINES));
+        const rows = Math.max(...splits.map((split) => split.lines.length));
+        lines = Array.from({ length: rows }, () => ({ at: from, speed: 0, to: from, next: [] }));
+        draw();
+        gsap.ticker.add(turn);
+      }
+      lines.forEach((line, row) => line.next.push({ time: clock + row * trail, to: index }));
     },
-    stop() {
-      window.clearTimeout(turn);
-      turn = 0;
-      rest();
-    },
+    stop: rest,
   };
 }

@@ -18,15 +18,13 @@ export interface RollMotion {
   outFade: number;
   in: number;
   overlap: number;
-  /** Between lines. Left out: the reveal's own. */
-  stagger?: number;
 }
 
 /**
  * One piece of text rolling into another, the way the site reveals text: the old lines drift
  * up out of their mask while they fade, from wherever they are, and the new ones rise into the
  * same place from below, a little after, with a long soft landing (same hand as `REVEAL`).
- * The contact form (`SEND.roll`) and the services (`SERVICES.text`) share it.
+ * The contact form's (`SEND.roll`).
  */
 export function rollLines(
   timeline: gsap.core.Timeline,
@@ -35,7 +33,7 @@ export function rollLines(
   motion: RollMotion,
   at = 0
 ) {
-  const stagger = motion.stagger ?? REVEAL.stagger;
+  const { stagger } = REVEAL;
   timeline
     .to(
       leaving,

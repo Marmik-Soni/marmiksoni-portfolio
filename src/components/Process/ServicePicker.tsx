@@ -18,7 +18,7 @@ import { switchText } from './switchText';
 export function ServicePicker({ services }: { services: ProcessStep[] }) {
   const root = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState(0);
-  /** Changes the photo and the text, once the choice has stood for `wait` ms. */
+  /** Turns the text to the choice at once, and changes the photo once it has stood for `wait` ms. */
   const change = useRef<(index: number, wait?: number) => void>(null);
 
   useEffect(() => {
@@ -29,12 +29,12 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
     let waiting = 0;
     let shown = 0;
     change.current = (index, wait = 0) => {
+      text.show(index);
       window.clearTimeout(waiting);
       waiting = window.setTimeout(() => {
         if (index === shown) return;
         shown = index;
         photos.show(index);
-        text.show(index);
       }, wait);
     };
 

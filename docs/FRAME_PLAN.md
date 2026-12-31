@@ -272,13 +272,18 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
   2026-12-31, about the reference, whose own is 0.3s). **Do not slow it down**: 0.75s, 0.5s and
   0.3s through a bare wall were all turned down. All five photos have the same wall, which is
   also the frame's background, so only the hand and the device change. No movement, no zoom.
-- **The text** (`switchText.ts`): a roll, line by line in masks, the reference's switch with
-  the site's own landing (`rollLines`, shared with the contact form; `SERVICES.text`). The plain
-  reveal alone was "boring and plain"; this one is approved (the owner, 2026-12-31).
-- **Skipping**: the name lights up at once, but the photo and the text follow only when the mouse
-  stays on it for a moment (`SERVICES.rest`), so going from the first to the last skips the ones
-  between. The photo changes course at any moment. A roll of the text finishes its way out before
-  the next (`SERVICES.text.turn`), so the lines never race; then comes the last one wanted.
+- **The text** (`switchText.ts`, `SERVICES.reel`): all five on one reel, in the order of the
+  names, line by line behind masks. **There is no animation per choice**: the chosen name pulls the
+  reel to its text, and a new choice only moves the pull, so the reel turns from wherever it is.
+  Down the list it rolls up, back up the list it rolls down, and on a long jump the texts between
+  pass by faintly. The owner approved it in a sketch ("This is perfect", 2026-12-31), with the text
+  readable 0.3s after the last hover. Before it every choice had a roll of its own that had to finish
+  its way out (0.52s), and on quick hovers the text fell behind the names. Cutting a roll short,
+  waiting for the mouse to rest and quicker rolls were turned down ("easy way out"), and so was the
+  plain reveal ("boring and plain").
+- **Skipping**: the name lights up and the text sets off at once, but the photo follows only when
+  the mouse stays on a name for a moment (`SERVICES.rest`), so going from the first to the last
+  skips the photos between. The photo changes course at any moment.
 - **The names**: the chosen one in full colour with a dot, the others at 48% (3 to 1 on the
   page, large text). Their rows touch, so the mouse is never between two.
 - Hover works while the page scrolls too, the mouse still or not (the owner, 2026-12-31): the

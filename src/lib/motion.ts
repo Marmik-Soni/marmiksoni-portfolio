@@ -99,20 +99,21 @@ export const SERVICES = {
    *  in 0.13s. The reference's is the same curve over 0.3s. Everything slower was turned down,
    *  0.3s through a bare wall included ("make it super quick", the owner, 2026-12-31). */
   photo: { duration: 0.25, ease: 'power2.out' },
-  /** ms the mouse or the keyboard stays on a name before the photo and the text follow (the name
-   *  itself lights up at once): the names on the way to another are skipped. */
+  /** ms the mouse or the keyboard stays on a name before the photo follows (the name lights up
+   *  and the text sets off at once): the photos on the way to another are skipped. */
   rest: 60,
-  /** The text's roll (lib/rollLines.ts), quicker than the contact form's: the visitor is waiting
-   *  to read. Approved by the owner, 2026-12-31: leave it. `turn` is the ms a roll has to itself,
-   *  at least as long as the old lines take. */
-  text: {
-    from: 100,
-    out: 0.34,
-    outFade: 0.26,
-    in: 0.85,
-    overlap: 0.1,
-    stagger: 0.06,
-    turn: 520,
+  /** The text's reel (Process/switchText.ts), approved by the owner in a sketch, 2026-12-31. */
+  reel: {
+    /** 1/s, how hard the chosen name pulls: its text can be read 0.3s after the last hover. */
+    pull: 12.5,
+    /** s, each line after the one above it. */
+    trail: 0.04,
+    /** From one service's line to the next one's, % of a line's height. */
+    gap: 125,
+    /** A line is gone 1 / `fade` of the way to the next one. */
+    fade: 1.45,
+    /** Services per second at which a line passing by is half as strong. */
+    blur: 9,
   },
 } as const;
 

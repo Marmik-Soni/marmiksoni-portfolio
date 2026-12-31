@@ -61,23 +61,61 @@ test.describe('with a mouse', () => {
       const box = (await name(page, index).boundingBox())!;
       await page.mouse.move(box.x + 80, box.y + box.height / 2);
       await page.waitForTimeout(45);
-      // Never more than one text coming and one going.
-      expect((await shown(page)).text.length).toBeLessThanOrEqual(2);
     }
     await page.waitForTimeout(SETTLED);
     expect(await shown(page)).toEqual(only(3));
   });
 
+  // The owner, 2026-12-31: "when we are spamming the hover, the text cannot keep up".
+  test('the text keeps up with quick hovers', async ({ page }) => {
+    await toServices(page);
+    const late = await page.evaluate(async () => {
+      const names = [...document.querySelectorAll<HTMLElement>('#process button')];
+      const texts = [...document.querySelectorAll<HTMLElement>('#process p')];
+      const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      /** How clearly the first line of a text can be read, 0 to 1. */
+      const clear = (text: HTMLElement) => {
+        if (getComputedStyle(text).visibility !== 'visible') return 0;
+        const line = [...text.querySelectorAll('*')].find((el) => !el.children.length);
+        let opacity = 1;
+        for (let el = line; el && el !== text; el = el.parentElement!)
+          opacity *= Number(getComputedStyle(el).opacity);
+        return opacity;
+      };
+      const waits: number[] = [];
+      // Four bursts of hovers, each ending somewhere else.
+      for (const burst of [
+        [1, 2, 3, 4, 3, 2],
+        [3, 4],
+        [3, 2, 1, 2, 1, 0],
+        [1, 2, 3, 2, 3, 4],
+      ]) {
+        for (const index of burst) {
+          names[index].click();
+          await pause(130);
+        }
+        const last = texts[burst.at(-1)!];
+        const start = performance.now() - 130;
+        while (clear(last) < 0.5 && performance.now() - start < 3000)
+          await new Promise(requestAnimationFrame);
+        waits.push(performance.now() - start);
+        await pause(1200);
+      }
+      return Math.max(...waits);
+    });
+    expect(late, 'ms until the last text can be read').toBeLessThan(480);
+  });
+
   // The owner, 2026-12-31: "when someone jumps first to last, it should simply skip the rest".
-  test('going from the first name to the last skips the ones between', async ({ page }) => {
+  test('going from the first name to the last skips the photos between', async ({ page }) => {
     await toServices(page);
     await page.evaluate(() => {
       const seen = new Set<string>();
       Object.assign(window, { seen });
       const look = () => {
-        document.querySelectorAll('#process :is(img, p)').forEach((el) => {
+        document.querySelectorAll('#process img').forEach((el) => {
           if (el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
-            seen.add(el.getAttribute('alt') ?? el.id);
+            seen.add(el.getAttribute('alt')!);
         });
         requestAnimationFrame(look);
       };
@@ -90,9 +128,9 @@ test.describe('with a mouse', () => {
     }
     await page.waitForTimeout(SETTLED);
     expect(await shown(page)).toEqual(only(4));
-    // Two photos and two texts: the first and the last.
+    // The first and the last.
     const seen = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
-    expect(seen).toHaveLength(4);
+    expect(seen).toHaveLength(2);
   });
 
   // The owner, 2026-12-31: "the hover doesn't work unless the scroll finishes".
