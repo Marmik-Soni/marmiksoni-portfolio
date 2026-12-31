@@ -10,7 +10,7 @@ import {
   ReactNode,
 } from 'react';
 
-type Theme = 'light' | 'dark';
+import { switchTheme, type Theme } from '@/lib/switchTheme';
 
 interface ThemeContextType {
   theme: Theme;
@@ -64,19 +64,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     const dark = window.matchMedia(DARK_SYSTEM);
     const follow = () => {
-      if (!chosen.current) root.setAttribute('data-theme', preferredTheme());
+      if (!chosen.current && preferredTheme() !== readTheme()) switchTheme(preferredTheme());
     };
     // A page that breaks while it loads is drawn again from scratch, and <html> loses what
     // the init script set.
-    if (!root.hasAttribute('data-theme')) follow();
+    if (!root.hasAttribute('data-theme')) root.setAttribute('data-theme', preferredTheme());
     dark.addEventListener('change', follow);
     return () => dark.removeEventListener('change', follow);
   }, []);
 
   const toggleTheme = useCallback(() => {
     const next: Theme = readTheme() === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
     chosen.current = true;
+    switchTheme(next);
     try {
       window.localStorage.setItem('theme', next);
     } catch {

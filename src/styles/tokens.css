@@ -24,6 +24,8 @@
   /* The band of the About page the achievements sit on: a step off the canvas. */
   --band: #e8e8e6;
   --error: #b3261e;
+  /* These colours fade over when the theme changes: styles/theme-switch.css. */
+  --dark: 0;
   color-scheme: light;
 
   /* --p : 0→1 over 320→2560px (one unified engine for ALL screens)
@@ -138,5 +140,6 @@
   /* A step lighter than the footer (#1c1c1c), which it touches. */
   --band: #262626;
   --error: #ff8a80;
+  --dark: 1;
   color-scheme: dark;
 }

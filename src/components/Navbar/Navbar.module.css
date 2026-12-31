@@ -17,7 +17,6 @@
   margin-bottom: -1px;
   padding-bottom: 1px;
   background: var(--canvas);
-  transition: background-color 0.4s ease;
 }
 
 /* The name is on the left; the links and the theme switch are together on the

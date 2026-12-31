@@ -1,0 +1,17 @@
+/* The sun and the moon lie on each other and fade on the theme's own clock (`--dark`,
+   styles/theme-switch.css), so the icon changes with the page. */
+.icons {
+  display: grid;
+}
+
+.icons > * {
+  grid-area: 1 / 1;
+}
+
+.moon {
+  opacity: calc(1 - var(--dark));
+}
+
+.sun {
+  opacity: var(--dark);
+}
