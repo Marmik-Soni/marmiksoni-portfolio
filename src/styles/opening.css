@@ -12,6 +12,10 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
   --opening: 2.1s;
   /* One clock for everything that opens: the pieces only stay together if they share it. */
   --opening-name: 1.1s cubic-bezier(0.55, 0, 0.15, 1) 0.3s backwards;
+  /* A reload puts the visitor back where they were, and nothing may move them from there. The
+     browser's own scroll anchoring did, while the text was being split into lines: up to 280px
+     up the page (2026-12-31). */
+  overflow-anchor: none;
 }
 
 /* The page cannot be scrolled away from under the cover. */

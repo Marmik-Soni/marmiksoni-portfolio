@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { open } from './scroll';
 
 // The services on the home page: one photo, five names, and a text that change together (the
 // owner's reference, 2026-12-30). What a visitor sees, not how it is done.
@@ -31,8 +32,7 @@ const size = (page: Page) =>
   });
 
 async function toServices(page: Page, above = 60) {
-  await page.goto('/');
-  await page.waitForLoadState('networkidle');
+  await open(page, '/');
   await page.evaluate((space) => {
     const top = document.querySelector('#process')!.getBoundingClientRect().top;
     window.scrollTo({ top: top + window.scrollY - space, behavior: 'instant' });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { open } from './scroll';
 
 // Pressing the theme switch changes the page in one piece (the owner's recording, 2026-12-30:
 // a button's words arrived after the button, and the page's background after both). Whether it
@@ -43,7 +44,10 @@ const watchSwitch = (page: Page) =>
     const first = frames[0];
     const last = frames[frames.length - 1];
     const far = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]));
-    const moving = first.map((_, i) => i).filter((i) => far(first[i], last[i]) > 60);
+    // A text reveal that ends meanwhile takes its lines off the page again: they have no colour.
+    const moving = first
+      .map((_, i) => i)
+      .filter((i) => parts[Math.floor(i / 2)].isConnected && far(first[i], last[i]) > 60);
     let gap = 0;
     let behind = '';
     for (const frame of frames) {
@@ -66,8 +70,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
     test(`the theme changes in one piece: ${path}, ${size}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme: 'dark' });
-      await page.goto(path);
-      await page.waitForLoadState('networkidle');
+      await open(page, path);
       if (size === 'phone') await page.getByRole('button', { name: 'Menu' }).click();
       await page.waitForTimeout(1500);
 

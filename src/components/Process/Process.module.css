@@ -40,9 +40,10 @@
   object-fit: cover;
 }
 
-/* The photos are light: a step down, so they do not glare on the dark page. */
-:global([data-theme='dark']) .photo {
-  filter: brightness(0.86);
+/* The photos are light: a step down on the dark page, so they do not glare. It follows the
+   theme's own clock (`--dark`, theme-switch.css). */
+.photo {
+  filter: brightness(calc(1 - 0.14 * var(--dark)));
 }
 
 /* ── The names ─────────────────────────────────────────────── */
