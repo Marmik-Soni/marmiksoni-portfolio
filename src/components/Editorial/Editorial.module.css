@@ -1,10 +1,13 @@
 /* Frame 2 (docs/FRAME_PLAN.md): the large About paragraph and the portrait. From 1024px up they
    stand side by side on one screen (owner, 2026-12-30). The portrait starts on the same line as
-   the services' names under it (--shared-edge; owner, 2026-12-31). Under that the portrait is over the paragraph, from the third column. */
+   the services' names under it (--shared-edge; owner, 2026-12-31). So they do on a tablet held
+   upright and on a phone on its side. A phone held upright has the portrait in the hero, and
+   what is left (a low, wide window) has it over the paragraph, from the third column. */
 .editorial {
   display: grid;
   gap: var(--section-gap);
-  margin-top: var(--section-gap);
+  /* The hero ends one page edge above the screen's bottom: that is part of the space. */
+  margin-top: calc(var(--section-gap) - var(--edge));
 }
 
 .portrait {
@@ -51,5 +54,53 @@
 @media (max-width: 899px) and (min-height: 480.02px), (max-width: 559.98px) {
   .portrait {
     display: none;
+  }
+}
+
+/* A tablet held upright: one screen with the headline (Hero.module.css, which leaves the space
+   above and below). */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  .editorial {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--columns);
+    align-items: start;
+    margin-top: 0;
+  }
+
+  /* The first line's capitals are 10px under the photo's top edge. */
+  .text > p {
+    margin-top: calc(10px - 0.07em);
+  }
+
+  .portrait {
+    display: block;
+    order: 0;
+    aspect-ratio: 5 / 4;
+    margin: 0;
+  }
+
+  .image {
+    object-position: center top;
+  }
+}
+
+/* A phone on its side: the two beside each other, on one screen with the browser's bar. */
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 1023px) {
+  .editorial {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--gap) * 2);
+    align-items: center;
+  }
+
+  .portrait {
+    display: block;
+    order: 0;
+    aspect-ratio: auto;
+    height: calc(100svh - 48px);
+    margin: 0;
+  }
+
+  .image {
+    object-position: center top;
   }
 }

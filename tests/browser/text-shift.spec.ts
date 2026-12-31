@@ -69,3 +69,20 @@ for (const width of WIDTHS) {
     }
   });
 }
+
+// The home page's other layouts: a tablet held upright, and a phone on its side.
+for (const [width, height] of [
+  [820, 1106],
+  [776, 280],
+]) {
+  test.describe(`${width} by ${height}`, () => {
+    test.use({ viewport: { width, height } });
+
+    test('/: text stays where it appeared', async ({ page }) => {
+      await watchText(page);
+      await page.goto('/');
+      await scrollThrough(page);
+      await expectStillText(page);
+    });
+  });
+}

@@ -14,7 +14,8 @@
     max(calc(32px + (288px - 32px) * var(--p)), min(15vw, 100px)),
     max(56px, calc((100svh - var(--bar-h) - var(--edge) - 32px - var(--hero-extra)) / 3.1))
   );
-  --lede: calc(20px + (28px - 20px) * var(--p));
+  /* The second line takes over from about 1400px: on a big screen it was lost. */
+  --lede: max(calc(20px + (28px - 20px) * var(--p)), calc(14px + (35px - 14px) * var(--p)));
   /* The space over the lede once it goes under the headline (see below). Sized
      here, so the media query below only switches it on (AGENTS.md §5). */
   --lede-drop: calc(24px + var(--m) * 3);
@@ -80,13 +81,11 @@
     grid-area: auto;
   }
 
-  /* On the headline's own left edge, like everything under it, and still no wider than two
+  /* At the right, as on a laptop (the owner, 2026-12-31), and still no wider than two
      comfortable lines (15.5em). */
   .lede {
     grid-area: auto;
-    justify-self: start;
     margin-top: var(--lede-drop);
-    text-align: left;
   }
 }
 
@@ -94,7 +93,8 @@
 /* Where the headline and the lede are stacked they leave most of the screen empty, so
    the portrait fills the rest of it (owner, 2026-12-29). It ends one margin above the
    screen edge, and a short screen grows the frame instead of squeezing it. Not on a
-   phone on its side: there is no height for it, and the next section shows it. That
+   phone on its side (there is no height for it) nor on a tablet held upright (the end of this
+   file): there the next section shows it. That
    section hides its own copy with the same condition (Editorial.module.css). */
 .portrait {
   display: none;
@@ -119,5 +119,56 @@
     overflow: hidden;
     border-radius: 4px;
     margin-top: var(--lede-drop);
+  }
+}
+
+/* ── A phone held upright ──────────────────────────────────── */
+@media (max-width: 559.98px), (max-width: 599px) and (min-height: 480.02px) {
+  .hero {
+    --lede: clamp(17px, 5.3vw, 22px);
+  }
+}
+
+/* ── A tablet held upright ─────────────────────────────────── */
+/* The headline, the lede and the next section, "I help brands" beside the portrait, are one
+   screen together (the owner, 2026-12-31). So the hero is as tall as what those two leave, and
+   what is left over is shared out as three even spaces: over the headline, over the portrait
+   and under it. It holds on every tablet. */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  .hero {
+    /* One of the two columns of the sections below, and the portrait's height in it (5:4). */
+    --col: calc((100vw - 2 * var(--px) - var(--columns)) / 2);
+    --below: calc(var(--col) * 0.8);
+    --title: min(15.6vw, 11.6svh);
+    /* As large as "I help brands", and as wide as the photo under it. */
+    --lede: calc(var(--col) / 14.72);
+    /* The headline from its first capitals to its last baseline, the space under it, the lede. */
+    --words: calc(
+      var(--title) * (2 * (var(--lh) + 0.08) + var(--font-cap)) + var(--lede) * 1.9 + 5svh
+    );
+    /* The space under the portrait. */
+    --low: max(var(--edge), calc((100svh - var(--bar-h) - var(--words) - var(--below)) / 3));
+
+    min-height: calc(100svh - var(--bar-h) - var(--below) - var(--low));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(24px, 1fr) auto 5svh auto minmax(24px, 1.1fr);
+    align-content: stretch;
+    padding-block: 0;
+  }
+
+  .title {
+    grid-area: 2 / 1;
+  }
+
+  .lede {
+    --L: 1.12;
+    grid-area: 4 / 1;
+    width: var(--col);
+    max-width: none;
+    margin: 0;
+  }
+
+  .portrait {
+    display: none;
   }
 }

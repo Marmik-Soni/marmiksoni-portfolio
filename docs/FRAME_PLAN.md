@@ -23,8 +23,7 @@ labels looked heavy).
 - `--section-gap` (globals.css): the space above each section. It runs from about
   100px on phones to about 175px at 1280px wide (13.6% of the width) and 288px at
   2560px, so the gap stays generous at every size.
-- `--block-gap`: the smaller space between parts inside one section. Below 1024px two of them
-  stand between the big About paragraph and the services.
+- `--block-gap`: the smaller space between parts inside one section.
 - Sections have no bottom margin, so gaps never add up: the space between two
   sections is exactly one `--section-gap`. Space between projects inside Work is
   smaller on purpose, so a project break reads smaller than a section break.
@@ -136,7 +135,10 @@ over a value, in groups (`Footer.module.css`, `.bottom`):
   a link goes `--soft` on hover (it used to be the other way round: the whole row
   was grey). The links keep their soft magnetic lean. The gap from label to value is
   `10px + 14px * --p`.
-- **Phone and small tablet (768px and below)**: the socials come first, full width,
+- **Phone, both ways** (up to 599px, or up to 480px tall; the owner, 2026-12-31): no socials, the
+  message in the middle of the screen, copyright and local time at the bottom, on every page with
+  the full footer. The contact page keeps its own (below): there the links are its details.
+- **Small tablet (600 to 768px)**: the socials come first, full width,
   then a hairline (`--rule`, as in the reference), then Copyright at the left edge
   and Local time at the right edge, each text left-aligned inside its group. Done
   with `flex-direction: column-reverse`, so the markup stays in the desktop order.
@@ -255,10 +257,14 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
   space under the longest text's last line. They do not reach the photo's edges (owner,
   2026-12-31: "leave some space on both top and bottom"). The names' size is the column's
   width / 12, which is what leaves that space: a larger size takes it away on small laptops.
+- A tablet held upright (600 to 1023px): the photo and the names in the page's two columns, the
+  text, larger, under both and across the page; all on one screen.
+- A phone on its side: the photo beside the names and the text, as tall as the screen with the
+  browser's bar less 48px.
 - Otherwise: names, photo, text, one under the other. **What a choice changes is under it**, so
   the eye only goes down (the owner, 2026-12-31, after the reference on a phone; with the photo on
   top "my eyes look up and then travel all the way to bottom"). On a phone all three fit on the
-  screen with the browser's bars shown (610px of about 695 at 390px wide), and on an upright tablet the text is high enough to have arrived by the time a name is tapped (hence 46px names and a photo of 42svh at most).
+  screen with the browser's bars shown.
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
   the longest text decides the room.
 - **The photo** (`fadePhotos.ts`): a plain fade of 0.2s, most of it in the first tenth, so it is
@@ -336,27 +342,11 @@ with the subject near the middle.
   bottom-aligned) as in the Korr reference. That only works when the title is two
   lines tall; with a one-line title the description sat 40px or more above the
   title's capitals, and title, description and buttons read as unrelated.
-- The buttons are grey pills: "Case study" is the shared pill in its small size
-  (`pill.pill` + `pill.small`, with the dot-to-fill hover, see "The shared pill") and
-  "Live site" is `components/Chip` (its own hover, see "The shared pill", "Live site"). Both
-  were the same plain tinted chip until the owner (2026-12-06) liked that grey fill more
-  than the bordered pill and had every button made like it. Made bigger at the
-  owner's request (2026-12-04): text `14.5px + 5.5px * --p` (17px and 43px tall at
-  1440px, was 14.5px and 35px), padding .65em 1.2em (the small pill keeps that height
-  and is about 0.5em wider for its dot). In the narrow band just above the
-  stacking point (about 770px) the two pills no longer fit on one line in the 222px
-  column and sit one under the other; the column still ends at the photo's bottom. They
-  are links inside the revealed description block (`RevealItem`, not split), and their holder
-  sits above the cover link (`z-index`) so they stay clickable.
 - The whole frame is also a link for the mouse (`/work/<slug>`): clicking the
   photo or the title opens the case study. That cover link repeats the "Case
-  study" button, so it has `tabindex="-1"` and `aria-hidden`: the button is the one
+  study" link, so it has `tabindex="-1"` and `aria-hidden`: that one is the one
   real link for keyboard and screen readers. The cover is not inside the revealed
   text, because the text is rewritten while it animates.
-- **Areas of expertise** (`expertise` in projects.ts): small highlighted tags under the
-  description, in the project's own pastel with fixed dark ink (the owner, 2026-12-29, after
-  a reference). They must not read as buttons: smaller, square-cornered (4px), no hover, and
-  away from the buttons.
 - Hover (mouse only): "See more" appears at the pointer anywhere on the project, the text
   column included, follows it, and fades out as the pointer leaves the project or the
   project scrolls away from under it, so there is never more than one (the owner,
@@ -372,14 +362,19 @@ with the subject near the middle.
   (the owner: not balanced, twice). The two other sketches they saw and did not
   pick: all text in one block at the left with the photo at the right (B), and the
   photo first with the title and description underneath (C).
-- **Cards: phones (768px and below) and upright tablets (up to 1023px)** (the owner,
-  2026-12-31: the phone page was "so cramped up"; after two references). Read straight down: the
-  picture (4:3), the title, the description in grey, then one row with the tags at the left and
-  "Case study" at the right, where a reference has the year, both the same height and the same
-  letters (a bigger button "breaks the evenness"; its touch area reaches 9px further, `.reach`). **One button**: "Live site" is in
-  the case study. Below 700px one card under another, with a hairline halfway in the wide space
-  between two projects (inside Work only; sections still have none). From 700px up two cards
-  side by side, their last rows level, no line. A tablet on its side keeps the laptop's layout.
+- **The last line** (the owner, 2026-12-31, from an approved sketch; it replaced the "Case study"
+  pill, the pastel tags and "Live site", which is in the case study): what was done, in grey, from
+  the `expertise` list ("Design & development"), and at the right "Case study" with the
+  up-right arrow, weight 500, no fill, no underline (`CaseStudyLink`). On laptops it sits at the
+  photo's bottom edge. Its arrow leaves in 0.16s and a new one follows from the opposite corner in
+  0.36s with a hair of overshoot, **not** on the times of "Live site": without that button's fill
+  they were "too slow lifeless". It leans gently to the mouse, and a tap plays it (`settle`). The
+  pastel panels say no role or year here (`bare`): the line does.
+- **Cards: phones (768px and below) and upright tablets (up to 1023px)**. Read straight down: the
+  picture (4:3), then, 10px in from its edges, the title, the description in grey and the last
+  line. Below 700px one card under another, with a hairline halfway in the wide space between two
+  projects (inside Work only; sections still have none). From 700px up two cards side by side,
+  `--columns` apart, their last lines level, no line. A tablet on its side keeps the laptop's layout.
 - Under the last project, an "All work" pill (centred) opens the Work page. It is
   a `PillLink`: it leans toward the pointer like the footer's "Let's talk" and has
   no reveal of its own (a masked reveal clipped the pill's top edge as it rose, and
@@ -1035,12 +1030,6 @@ back with none running; "Case study" is filled in the photograph; a mouse click 
 with the Work frame's text (`RevealItem`), and the contact links are never cut, neither as they
 arrive nor as they lean.
 
-**The small pill: "Case study".** `.small` (pill.module.css) is the pill in the chip's size
-(`14.5px + 5.5px * --p`, `--pad-y` `0.65em - 1px`, `--pad-x` 1.45em, `--dot` 0.4em, `--slot`
-1.3em, all in ems so the dot, the arrow and the slide scale with the type). Same hover,
-same 0.5s, same `settle` on click (it opens a page). 122 x 38px at 779px, the old chip's
-height.
-
 **"Live site": the pill's family, with its own twist** (`components/Chip/chip.module.css`,
 `LiveSiteLink.tsx`; the owner, 2026-12-06: first "give live site some other quirky yet super
 minimalistic animation"; then, of the version that rose from the bottom edge in a straight
@@ -1228,6 +1217,20 @@ small and have no breathing space on top", the options "out of reach of the thum
 
 ## Breakpoints (layout only; sizes come from `--p`)
 
+**The home page on every screen** (2026-12-31): the owner approved it in a sketch, kept in the
+project's files (`previews/every-screen-sketch/approved`), and the build was compared with it at
+13 sizes from 320 to 2560px. Four layouts, by the shape of the screen and not only its width:
+
+| Screen | Media query | Layout |
+|---|---|---|
+| Phone upright | up to 599px | One column. The portrait is in the hero, the lede at the right, "I help brands" justified in the laptop's seven lines |
+| Tablet upright | 600 to 1023px, portrait | Two columns, `--columns` (5vw) apart in every row. The headline, the lede and "I help brands" beside the portrait are one screen with three even spaces (`Hero.module.css`) |
+| Phone on its side | up to 480px tall, 560 to 1023px wide | Two columns; each part fits the screen with the browser's bar (280px) |
+| Laptop and up | 1024px and up | As described in this file. From about 1400px the small text grows faster, so it is not lost at 2560px |
+
+What is left, a low, wide window under 1024px, follows the table below. Every section is one
+`--section-gap` under the one above it; the hero's own bottom edge counts as part of it.
+
 | Width | Layout |
 |---|---|
 | 1024px and up | The About paragraph and the portrait side by side; the services' photo and names side by side |
@@ -1235,7 +1238,7 @@ small and have no breathing space on top", the options "out of reach of the thum
 | 899px and below | Hero lede drops under the headline, right-aligned |
 | 768px and below (hero) | The portrait fills the first screen under the lede (also up to 899px, not sideways phones) |
 | 769 to 1023px | Both go one over the other, the services' names first |
-| 768px and below | Everything stacks (services: names first; projects: cards, two side by side from 700px, and on upright tablets). Navbar links are replaced by a "Menu" button (the phone menu, above). |
+| 768px and below | Everything stacks (services: names first; projects: cards, two side by side from 700px). Navbar links are replaced by a "Menu" button (the phone menu, above). |
 
 Why the hero breaks at 900px (it was 1023px): the headline is 100px from about
 670px up to 1024px and takes 566px of the width, while the room beside it shrinks

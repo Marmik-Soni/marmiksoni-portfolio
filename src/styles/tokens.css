@@ -63,12 +63,18 @@
      margin above, a 36px row + 8px * --p) at about 1020px and 1440px. So the bar is
      72px at 375px, 69px at 768px, 67px at 1024px and 76px at 1280px (it was 52, 62
      and 74px on a tablet). The type eases down from 21px to the desktop's
-     17px + 3px * --p by about 650px. Each is a max() of --p lines, so there is no jump
-     anywhere. */
+     17px + 3px * --p by about 650px. From about 1440px up it grows faster, to 25px at
+     2560px, so the bar is not lost on a big screen (the owner, 2026-12-31). Each is a max()
+     of --p lines, so there is no jump anywhere. A phone held upright has the desktop's 17px
+     (the end of this block). */
   --bar-top: max(var(--m), calc(26px - 12px * var(--p)));
   --nav-row: max(calc(36px + (44px - 36px) * var(--p)), calc(46px - 12px * var(--p)));
   --bar-h: calc(var(--bar-top) + var(--nav-row));
-  --bar-font: max(calc(17px + (20px - 17px) * var(--p)), calc(21px - 30px * var(--p)));
+  --bar-font: max(
+    calc(17px + (20px - 17px) * var(--p)),
+    calc(12px + (25px - 12px) * var(--p)),
+    calc(21px - 30px * var(--p))
+  );
   /* The name is a little larger than the rest of the bar, and the same size in the opening
      (the owner, 2026-12-30). */
   --bar-name: calc(var(--bar-font) * 1.2);
@@ -99,6 +105,10 @@
   /* The home page's portrait and the services' names start on one line, half a column
      into columns 7 to 12 (owner, 2026-12-31). A margin on something placed in those six columns. */
   --shared-edge: calc((100% + var(--gap)) / 12);
+
+  /* The home page on a tablet held upright: the one space between its two columns, the same in
+     every row (the owner, 2026-12-31). */
+  --columns: 5vw;
 
   /* The two edges every page is set on, measured on the reference's pages at
      1064, 1440 and 1920px wide (docs/FRAME_PLAN.md, "Titles"): --e is the
@@ -131,6 +141,13 @@
   :root {
     --e: var(--px);
     --c: var(--px);
+  }
+}
+
+/* A phone held upright: a quieter header, the same size on every phone (the owner, 2026-12-31). */
+@media (max-width: 599px) and (orientation: portrait) {
+  :root {
+    --bar-font: 17px;
   }
 }
 

@@ -1,8 +1,7 @@
 /* A set paragraph, like the reference: the first line is
    indented (two columns on a tablet), the lines after it start at the left edge,
-   with tight line spacing. On wide screens every line runs to both edges (justified);
-   below 1024px it is left-aligned, because a line of a few words cannot be stretched
-   without holes. Phrases can be set in the lighter grey, to give it a rhythm.
+   with tight line spacing. Every line runs to both edges (justified), except in a low, wide
+   window under 1024px, where it is left-aligned. Phrases can be set in the lighter grey, to give it a rhythm.
    On a tablet the indent is two columns and two gaps of the 12-column grid. A percentage in
    text-indent and padding is the width of the paragraph's container, which is
    the full row for both the paragraph and its lines. */
@@ -53,21 +52,13 @@
   white-space: nowrap;
 }
 
-/* Phones: no indent, every line on the page's one left edge. In a narrow column the step
-   read as a mistake and not as a paragraph's first line. */
-@media (max-width: 768px) {
-  .paragraph {
-    --indent: 0px;
-  }
-}
-
-/* Wide screens: justified, without holes (owner, 2026-12-29), in the six columns beside the
-   portrait. How wide the gaps get depends only on how many ems fit in a line (--ems), so the
+/* Justified, without holes (owner, 2026-12-29), beside the portrait and, since 2026-12-31, alone
+   on a phone held upright: the same seven lines on every screen. How wide the gaps get depends only on how many ems fit in a line (--ems), so the
    type is sized from the paragraph's own width and the lines break after the same words at
    every width. --ems and --indent fit the About intro in lines of this length: if the copy or
    the column changes, look for the values that fill its lines again (docs/FRAME_PLAN.md,
    "About and the set paragraph"). */
-@media (min-width: 1024px) {
+@media (min-width: 1024px), (max-width: 599px), (orientation: portrait), (max-height: 480px) {
   .paragraph {
     --ems: 14.72;
     --indent: 7%;
@@ -83,5 +74,12 @@
 
   .paragraph :global(.reveal-line:last-child) {
     text-align-last: left;
+  }
+}
+
+/* The values above fill the lines by themselves: nothing to even out on a narrow screen. */
+@media (max-width: 1023px) {
+  .paragraph {
+    text-wrap: wrap;
   }
 }

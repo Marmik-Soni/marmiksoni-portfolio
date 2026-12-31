@@ -58,7 +58,7 @@ function softWords(text: string) {
 
 /**
  * A "set" paragraph in large type, beside the portrait on the home page: the
- * first line is indented, the lines after it run to both edges on wide screens (left-aligned below 1024px). Lines
+ * first line is indented, the lines after it run to both edges. Lines
  * rise out of a mask one after another (components/Reveal).
  *
  * See SetParagraph.module.css for how the reveal keeps the lines identical to

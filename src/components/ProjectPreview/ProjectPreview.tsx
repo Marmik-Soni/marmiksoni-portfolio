@@ -8,6 +8,8 @@ interface ProjectPreviewProps {
   /** next/image `sizes`, for the photo (the pastel panel needs none). */
   sizes: string;
   priority?: boolean;
+  /** Leaves out the role and the year, where the text beside it says them (the home page). */
+  bare?: boolean;
 }
 
 /**
@@ -16,7 +18,7 @@ interface ProjectPreviewProps {
  * does not.
  * Put it inside a `Picture`, which supplies the clipped, positioned box.
  */
-export function ProjectPreview({ project, sizes, priority }: ProjectPreviewProps) {
+export function ProjectPreview({ project, sizes, priority, bare }: ProjectPreviewProps) {
   const { preview } = project;
 
   if (preview) {
@@ -29,10 +31,12 @@ export function ProjectPreview({ project, sizes, priority }: ProjectPreviewProps
         aria-hidden="true"
       >
         <div className={styles.inner}>
-          <p className={styles.meta}>
-            <span>{project.role}</span>
-            <span>{project.year}</span>
-          </p>
+          {!bare && (
+            <p className={styles.meta}>
+              <span>{project.role}</span>
+              <span>{project.year}</span>
+            </p>
+          )}
           <p className={styles.name}>{preview.brand}</p>
         </div>
       </div>

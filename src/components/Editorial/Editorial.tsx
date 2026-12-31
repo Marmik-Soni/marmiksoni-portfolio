@@ -6,9 +6,8 @@ import { aboutIntro } from '@/content/about';
 import styles from './Editorial.module.css';
 
 /**
- * The large About paragraph and the portrait, side by side on wide screens so both are seen at
- * once. On phones and small tablets the portrait is in the hero instead (Hero.tsx) and the
- * paragraph is alone here.
+ * The large About paragraph and the portrait, side by side so both are seen at once. On a phone
+ * held upright the portrait is in the hero instead (Hero.tsx) and the paragraph is alone here.
  */
 export function Editorial() {
   return (
@@ -21,7 +20,7 @@ export function Editorial() {
           className={styles.image}
           fill
           placeholder="blur"
-          sizes="(max-width: 1023px) 85vw, 60vw"
+          sizes="(max-width: 1023px) and (min-aspect-ratio: 1/1) 85vw, 60vw"
         />
       </Picture>
     </div>
