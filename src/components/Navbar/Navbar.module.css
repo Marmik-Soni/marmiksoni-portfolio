@@ -38,6 +38,11 @@
   .bar {
     animation: bar-fade 0.45s ease-out 0.1s backwards;
   }
+
+  /* In the opening its parts arrive one by one instead (styles/opening.css). */
+  :global(html[data-opening]) .bar {
+    animation: none;
+  }
 }
 
 @keyframes bar-fade {
@@ -52,6 +57,7 @@
 .name {
   padding: 8px;
   margin: -8px;
+  font-size: var(--bar-name);
   font-weight: 500;
   letter-spacing: -0.02em;
   transition: opacity 0.25s ease;

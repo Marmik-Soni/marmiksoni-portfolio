@@ -9,9 +9,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* `backwards`, so nothing is left on the text at rest (AGENTS.md section 2). The short wait
-     is for the browser to unpack the typeface (styles/fonts.css). */
+     is for the browser to unpack the typeface (styles/fonts.css), or for the opening
+     (styles/opening.css). */
   .line {
-    --wait: 0.1s;
+    --wait: var(--opening, 0.1s);
     animation:
       headline-lift 1s cubic-bezier(0.25, 0.25, 0.1, 1) backwards,
       headline-fade 0.45s ease-out backwards;

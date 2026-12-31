@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { open } from './scroll';
 
 // The text reveal as a visitor scrolls, on a phone and a laptop. The owner, 2026-12-29 and 30:
 // "There is no text reveal animation on phone", "too quick for anyone to catch up like the text
@@ -37,8 +38,7 @@ for (const [screen, use] of [
     test.use(use);
     for (const path of ['/', '/about', '/work/project-one']) {
       test(`text can be seen coming in, and is solid soon after: ${path}`, async ({ page }) => {
-        await page.goto(path);
-        await page.waitForLoadState('networkidle');
+        await open(page, path);
         await page.waitForTimeout(1500);
         // A calm scroll, at 600px a second.
         const seen = await page.evaluate(
@@ -88,8 +88,7 @@ test.describe('phone', () => {
   test('text stays when the phone is turned, and is there after a jump down the page', async ({
     page,
   }) => {
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await open(page, '/');
     await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
     await page.waitForTimeout(300); // some lines are in, some on their way
     await page.setViewportSize({ width: 720, height: 390 });

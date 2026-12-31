@@ -15,3 +15,28 @@ export async function scrollThrough(page: Page) {
     )
     .toBe(true);
 }
+
+/**
+ * Opens a page and waits until it is in the visitor's hands: loaded, its scripts have taken
+ * over, and nothing lies over it any more (the opening, lib/opening.ts).
+ */
+export async function open(page: Page, path: string) {
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  await uncovered(page);
+}
+
+/** The screen shows the page. */
+export async function uncovered(page: Page) {
+  await expect.poll(() => covered(page), { timeout: 8000, intervals: [100] }).toBe(false);
+}
+
+/** Nothing of the page can be reached in the middle of the screen. */
+export function covered(page: Page) {
+  return page.evaluate(
+    () =>
+      !document
+        .elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)
+        ?.closest('main, footer')
+  );
+}

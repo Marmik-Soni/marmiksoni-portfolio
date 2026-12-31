@@ -51,6 +51,51 @@ title is far bigger.)
 - The lines are given in the code (`lines`); one that does not fit wraps and moves as one piece.
 - Its typeface, Trap, is inside the stylesheet (`styles/fonts.css`), there from the first frame.
 
+## The opening (`styles/opening.css`, `lib/opening.ts`)
+
+Each time the site is loaded, a reload included, it opens with a plain screen in the page's own
+colour, and there are two moves, no more: the name opens out of its initials, then it glides to its
+place in the header. The menu (one item after another), the headline and the rest of the first
+screen arrive around it.
+
+The first move is the reveal of the owner's reference, without its pause: "M" and "S" fade in
+standing together and are already moving apart, and the other letters, which stand still beside
+their initial, come out from behind it and fade in. It is all on one clock (`--opening-name`).
+
+What the owner said on the way here (2026-12-30), so it is not tried again:
+
+- "Name going to the header is perfect."
+- "MS" standing first, then opening, then gliding was a step too many: "lots of steps now", "the
+  reveal should be super simple". Letters behind masks that stop, turn and set off again were "not
+  at all smooth".
+- The name drifting in as one piece was turned down too ("Nahhh"): "I really love the text reveal
+  from inspiration. Reveal the whole name that way at once. Fade in the initial letters."
+- 1.9s was "just too fast" and 3.3s "slower instead of calmer". The name lands about 2.55s in.
+- On an inverted screen the name was "almost lost in between transition": it keeps one colour.
+- The name is one size all the way: the header's own was made a little larger (`--bar-name`,
+  1.2 times the bar's text) and the opening uses it as it is. (It was 1.7 times larger in the
+  middle for an afternoon.)
+
+How it works:
+
+- **It is the header's own name that moves**, in pieces (`OpeningName`), so it cannot land beside
+  itself. The widths in `opening.css` are Trap's, in em: measure them again if the font or the
+  name changes.
+- **CSS from start to finish**, and only what the compositor can move, so the scripts starting
+  up do not make it stutter and a script that fails cannot leave the page covered. Do not add
+  another property to its keyframes.
+- **`--opening` is when the page comes in.** The headline and the first pictures count from it;
+  text revealed by script waits for the same moment (`opened`, in `afterFonts`), and so does the
+  scroll. On a phone it is late enough for the name to have passed the headline's place.
+- **A reload puts the visitor back where they were** (the browser does, under the cover). Further
+  down the page the header is not on screen, so there the whole name fades out where it
+  stands and the page comes up behind it (`OpeningAway`, `data-opening-away`). It closed back into
+  its initials for a moment, and the owner turned that down (2026-12-30: "once the name is loaded
+  it is not shrinking back again. It did what it had to perform, now get it gone"). A link to a
+  section opens the same way.
+- Not between pages (that is the page transition), with reduced motion, or coming back from
+  another site with the back button.
+
 ## What is scrolled to (`REVEAL_SCROLL`, `lib/motion.ts`)
 
 The table above is the clock of the first screen and of the form's roll. What a visitor scrolls to
