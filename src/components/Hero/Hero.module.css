@@ -141,7 +141,7 @@
     --below: calc(var(--col) * 0.8);
     --title: min(15.6vw, 11.6svh);
     /* As large as "I help brands", and as wide as the photo under it. */
-    --lede: calc(var(--col) / 14.72);
+    --lede: calc(var(--col) / var(--set-ems));
     /* The headline from its first capitals to its last baseline, the space under it, the lede. */
     --words: calc(
       var(--title) * (2 * (var(--lh) + 0.08) + var(--font-cap)) + var(--lede) * 1.9 + 5svh

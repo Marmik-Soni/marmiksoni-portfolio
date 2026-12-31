@@ -53,16 +53,15 @@
 }
 
 /* Justified, without holes (owner, 2026-12-29), beside the portrait and, since 2026-12-31, alone
-   on a phone held upright: the same seven lines on every screen. How wide the gaps get depends only on how many ems fit in a line (--ems), so the
+   on a phone held upright: the same seven lines on every screen. How wide the gaps get depends only on how many ems fit in a line (--set-ems, tokens.css), so the
    type is sized from the paragraph's own width and the lines break after the same words at
-   every width. --ems and --indent fit the About intro in lines of this length: if the copy or
+   every width. --set-ems and --indent fit the About intro in lines of this length: if the copy or
    the column changes, look for the values that fill its lines again (docs/FRAME_PLAN.md,
    "About and the set paragraph"). */
 @media (min-width: 1024px), (max-width: 599px), (orientation: portrait), (max-height: 480px) {
   .paragraph {
-    --ems: 14.72;
     --indent: 7%;
-    font-size: calc(100cqi / var(--ems));
+    font-size: calc(100cqi / var(--set-ems));
     text-align: justify;
   }
 

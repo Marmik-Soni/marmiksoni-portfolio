@@ -222,7 +222,7 @@ in three parts:
    and the size is `calc(26px + 34px * var(--p))`. From 1024px up it stands in six columns
    beside the portrait (owner, 2026-12-30: "move the text right next to the portrait image,
    just keep the paragraph effect"), on the left, because the person in the photo looks that
-   way. There it is justified and sized from its own width: `100cqi / 14.72` with an indent of
+   way. There it is justified and sized from its own width: `100cqi / --set-ems` (14.72 on laptops, 15.15 under 1024px so that Safari has room too) with an indent of
    7%, so it breaks into the same seven lines at every width. One line ("creativity meets
    user-friendly") has gaps of 0.6em, the others about a normal space; every other size left
    more holes. Those two numbers belong to this text and this column: if either changes, try

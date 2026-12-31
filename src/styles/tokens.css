@@ -110,6 +110,10 @@
      every row (the owner, 2026-12-31). */
   --columns: 5vw;
 
+  /* How many ems fit in a line of "I help brands" (SetParagraph.module.css): its size is its
+     column's width over this. Small text gets a little more room (the end of this file). */
+  --set-ems: 14.72;
+
   /* The two edges every page is set on, measured on the reference's pages at
      1064, 1440 and 1920px wide (docs/FRAME_PLAN.md, "Titles"): --e is the
      distance from the screen edge to the text (the title of every page, the
@@ -141,6 +145,15 @@
   :root {
     --e: var(--px);
     --c: var(--px);
+  }
+}
+
+/* 14.72 fits the longest line with 0.3% to spare. Safari's engine on Linux sets small text up to 2.5%
+   wider, and then the paragraph broke into eight lines with holes in them (2026-12-31). The
+   lines break after the same words anywhere from 14.72 to about 15.7. */
+@media (max-width: 1023px) {
+  :root {
+    --set-ems: 15.15;
   }
 }
 

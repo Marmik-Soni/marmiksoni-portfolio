@@ -36,6 +36,26 @@ test.describe('a tablet held upright', () => {
   }
 });
 
+// Seven lines, so that no word gap is wide. Asked of a paragraph 2.5% wider than Chrome's: that is
+// how wide another browser sets it.
+for (const [width, height] of [
+  [360, 643],
+  [820, 1106],
+]) {
+  test(`"I help brands" has its seven lines with room to spare: ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/');
+    const lines = await page.locator('#top + * p').evaluate((el) => {
+      el.style.letterSpacing = `calc(${getComputedStyle(el).letterSpacing} + 0.0115em)`;
+      return Math.round(
+        el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)
+      );
+    });
+    expect(lines).toBe(7);
+  });
+}
+
 test('a phone on its side shows each part whole, with the browser’s bar', async ({ page }) => {
   await page.setViewportSize({ width: 776, height: 280 });
   await open(page, '/');
