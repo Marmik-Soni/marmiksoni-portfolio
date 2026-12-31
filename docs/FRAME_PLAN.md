@@ -267,7 +267,7 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
   screen with the browser's bars shown.
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
   the longest text decides the room.
-- **The photo** (`fadePhotos.ts`): a plain fade of 0.2s, most of it in the first tenth, so it is
+- **The photo** (`fadePhotos.ts`): a plain fade of 0.25s, most of it in the first tenth, so it is
   over before it is noticed ("he just does it quick enough to make it seamless", the owner,
   2026-12-31, about the reference, whose own is 0.3s). **Do not slow it down**: 0.75s, 0.5s and
   0.3s through a bare wall were all turned down. All five photos have the same wall, which is

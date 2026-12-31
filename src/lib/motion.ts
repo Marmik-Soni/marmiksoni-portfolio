@@ -95,10 +95,10 @@ export const REVEAL_PICTURE = {
  * and the text (the owner's reference, 2026-12-30).
  */
 export const SERVICES = {
-  /** One photo for another, quick enough that the eye does not see how: half done in 0.04s, 90%
-   *  in 0.11s. The reference's is the same curve over 0.3s. Everything slower was turned down,
+  /** One photo for another, quick enough that the eye does not see how: half done in 0.05s, 90%
+   *  in 0.13s. The reference's is the same curve over 0.3s. Everything slower was turned down,
    *  0.3s through a bare wall included ("make it super quick", the owner, 2026-12-31). */
-  photo: { duration: 0.2, ease: 'power2.out' },
+  photo: { duration: 0.25, ease: 'power2.out' },
   /** ms the mouse or the keyboard stays on a name before the photo and the text follow (the name
    *  itself lights up at once): the names on the way to another are skipped. */
   rest: 60,
