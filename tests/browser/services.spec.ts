@@ -61,8 +61,8 @@ test.describe('with a mouse', () => {
       const box = (await name(page, index).boundingBox())!;
       await page.mouse.move(box.x + 80, box.y + box.height / 2);
       await page.waitForTimeout(45);
-      // Never two texts over each other.
-      expect((await shown(page)).text.length).toBeLessThanOrEqual(1);
+      // Never more than one text coming and one going.
+      expect((await shown(page)).text.length).toBeLessThanOrEqual(2);
     }
     await page.waitForTimeout(SETTLED);
     expect(await shown(page)).toEqual(only(3));

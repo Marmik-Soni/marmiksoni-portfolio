@@ -1,55 +1,72 @@
 import { gsap, SplitText } from '@/lib/gsap';
-import { prefersReducedMotion, REVEAL, SERVICES } from '@/lib/motion';
+import { prefersReducedMotion, SERVICES } from '@/lib/motion';
+import { ROLL_LINES, rollLines } from '@/lib/rollLines';
 
 /**
- * One text changes into another: the old one fades out, then the new one arrives with the
- * site's own reveal (`REVEAL`), line by line. Another text wanted meanwhile takes over: the old
- * one goes out only once, however many names were passed.
+ * One text rolls into another, line by line, each line behind a mask: the inspiration's switch
+ * (the owner's recording) with the site's own soft landing, the same roll as the contact form's.
+ *
+ * A roll has a moment to itself (`SERVICES.text.turn`) so the lines never race; whatever was
+ * wanted meanwhile comes after it, and only the last of it.
  */
 export function switchText(texts: HTMLElement[]) {
   let shown = 0;
   let wanted = 0;
-  let leaving = false;
+  let turn = 0;
+  let playing: gsap.core.Timeline | null = null;
   let split: SplitText | null = null;
-  let playing: gsap.core.Animation | null = null;
+
+  const only = (index: number) =>
+    texts.forEach((el, i) => {
+      el.style.visibility = i === index ? 'visible' : 'hidden';
+    });
 
   /** Whole again: plain text, which wraps by itself when the window changes. */
-  const clear = () => {
+  const rest = () => {
     playing?.kill();
     playing = null;
     split?.revert();
     split = null;
+    only(shown);
   };
 
-  const arrive = () => {
-    clear();
-    leaving = false;
+  const next = () => {
+    if (turn || wanted === shown) return;
+    const old = shown;
     shown = wanted;
-    texts.forEach((el, i) => {
-      el.style.visibility = i === shown ? 'visible' : 'hidden';
-      el.style.opacity = '';
-    });
-    if (prefersReducedMotion()) return;
-    split = SplitText.create(texts[shown], { type: 'lines', aria: 'none' });
-    const { from, duration, ease, fade, stagger } = REVEAL;
-    playing = gsap
-      .timeline({ onComplete: clear })
-      .from(split.lines, { yPercent: from, duration, ease, stagger }, 0)
-      .from(split.lines, { opacity: 0, ...fade, stagger }, 0);
+    if (prefersReducedMotion()) return rest();
+
+    // The lines on show leave from where they are, landed or not.
+    playing?.kill();
+    const leaving = split ?? SplitText.create(texts[old], ROLL_LINES);
+    const arriving = SplitText.create(texts[shown], ROLL_LINES);
+    split = arriving;
+    only(shown);
+    texts[old].style.visibility = 'visible';
+
+    const gone = () => {
+      leaving.revert();
+      if (old !== shown) texts[old].style.visibility = 'hidden';
+    };
+    playing = gsap.timeline({ onComplete: rest });
+    rollLines(playing, leaving.lines, arriving.lines, SERVICES.text);
+
+    turn = window.setTimeout(() => {
+      turn = 0;
+      gone();
+      next();
+    }, SERVICES.text.turn);
   };
 
   return {
     show(index: number) {
       wanted = index;
-      if (prefersReducedMotion()) return arrive();
-      if (leaving) return;
-      if (index === shown) return;
-      leaving = true;
-      // Whatever has arrived of it so far goes, from where it is.
-      playing?.pause();
-      const old = texts[shown];
-      playing = gsap.to(old, { opacity: 0, ...SERVICES.leave, onComplete: arrive });
+      next();
     },
-    stop: clear,
+    stop() {
+      window.clearTimeout(turn);
+      turn = 0;
+      rest();
+    },
   };
 }

@@ -123,6 +123,9 @@ transform or opacity left inline.
 
 ## The form's roll (`ContactForm/rollAnswers.ts`, `SEND.roll`)
 
+The services' text on the home page changes with the same roll (`lib/rollLines.ts`), quicker
+(`SERVICES.text`).
+
 After a message is delivered the contact form says so with the same hand as a reveal,
 not a new screen (the owner's request, 2026-12-06: "the text reveal style transition,
 like a roll where text changes from message to placeholder", and the same between

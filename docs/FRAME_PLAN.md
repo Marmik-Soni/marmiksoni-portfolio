@@ -259,15 +259,18 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
   screen together.
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
   the longest text decides the room.
-- **The photo** (`fadePhotos.ts`): a plain fade over the old one, which stays solid under it.
-  No movement, no zoom (a slow melt with a zoom and a slide from below were turned down). Half a
-  second, setting off at once: 0.75s was "super super slow" (the owner, 2026-12-31).
-- **The text** (`switchText.ts`): the old one fades out quickly, then the new one arrives with the
-  site's own reveal (`REVEAL`), line by line. The masks of the reference were tried first.
+- **The photo** (`fadePhotos.ts`): through the wall. All five photos have the same off-white wall,
+  which is also the frame's background: the old hand and device melt into it and the next come out
+  of it, about 0.3s in all, and the wall never changes. The two only touch while both are faint. A
+  plain cross-fade mixed two devices like a double exposure, and a gap of bare wall between them
+  could be noticed (the owner, 2026-12-31: "unnoticeably seamless"). No movement, no zoom.
+- **The text** (`switchText.ts`): a roll, line by line in masks, the reference's switch with the
+  site's own landing (`rollLines`, shared with the contact form; `SERVICES.text`). The plain reveal
+  alone was "boring and plain" (the owner, 2026-12-31).
 - **Skipping**: the name lights up at once, but the photo and the text follow only when the mouse
-  stays on it (`SERVICES.rest`), so going from the first to the last skips the ones between. A
-  choice made during a change takes over from what is on show; nothing queues. There is never
-  more than one text on show.
+  stays on it (`SERVICES.rest`), so going from the first to the last skips the ones between. The
+  photo changes course at any moment. A roll of the text has half a second to itself
+  (`SERVICES.text.turn`), so the lines never race; then comes the last one wanted.
 - **The names**: the chosen one in full colour with a dot, the others at 48% (3 to 1 on the
   page, large text). Their rows touch, so the mouse is never between two.
 - Hover works while the page scrolls too, the mouse still or not (the owner, 2026-12-31): the
@@ -275,8 +278,8 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
   Touch: a tap. Keyboard: focus. Reduced motion: it changes at once.
 - The pictures (`public/images/services`) are photos of hands (Lorin Both, Unsplash License:
   commercial use, no credit needed). They were taken as silhouettes; the skin is the photos' own,
-  brought up from the shadows. **An off-white wall, light screens and natural hands, all equally
-  bright**: with white screens beside black hands every change flashed ("I am being
+  brought up from the shadows. **The same off-white wall in all five (the change depends on it), light screens and natural
+  hands, all equally bright**: with white screens beside black hands every change flashed ("I am being
   flashbanged"), and an all-dark set was "too dark on bright mode" (the owner, 2026-12-31). The
   devices differ on purpose: one scene for all five felt like an "easy way out". On the dark page
   they are dimmed a little. No generated images and no made-up clients. The owner turned down one

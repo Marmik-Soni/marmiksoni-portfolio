@@ -1,22 +1,13 @@
 import { CONTACT_FIELDS, type ContactField } from '@/lib/contact';
 import { gsap, SplitText } from '@/lib/gsap';
-import { prefersReducedMotion, REVEAL, SEND } from '@/lib/motion';
+import { prefersReducedMotion, SEND } from '@/lib/motion';
+import { ROLL_LINES, rollLines } from '@/lib/rollLines';
 import styles from './ContactForm.module.css';
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
 const isField = (element: unknown): element is Field =>
   element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
-
-/** The site's own line masks, as in `Reveal`: lines split, each behind a mask. */
-const LINES = {
-  type: 'lines',
-  mask: 'lines',
-  linesClass: 'reveal-line',
-  aria: 'none',
-  // Keep the visitor's own line breaks and spaces: the lines must break where they did.
-  reduceWhiteSpace: false,
-} as const;
 
 /** The type a field's text is set in, for the copies laid over it. */
 function fieldLook(field: Field) {
@@ -63,54 +54,15 @@ function textLayer(text: string, look: Partial<CSSStyleDeclaration>, color: stri
   return element;
 }
 
-/**
- * One piece of text rolling into another, the way the site reveals text: the old lines drift
- * up out of their mask while they fade (`SEND.roll`), and the new ones rise into the same
- * place from below, a little after, with a long soft landing (same hand as `REVEAL`).
- */
-function rollLines(
+/** One piece of text rolling into another (`rollLines`), on the form's clock. */
+function roll(
   timeline: gsap.core.Timeline,
   leaving: HTMLElement,
   arriving: HTMLElement,
   at: number
 ) {
-  const motion = SEND.roll;
-  const out = SplitText.create(leaving, LINES).lines;
-  const arrive = SplitText.create(arriving, LINES).lines;
-
-  timeline
-    .to(
-      out,
-      {
-        yPercent: -motion.from,
-        duration: motion.out,
-        ease: 'power2.inOut',
-        stagger: REVEAL.stagger,
-      },
-      at
-    )
-    .to(
-      out,
-      { opacity: 0, duration: motion.outFade, ease: 'power1.in', stagger: REVEAL.stagger },
-      at
-    )
-    .fromTo(
-      arrive,
-      { yPercent: motion.from },
-      { yPercent: 0, duration: motion.in, ease: REVEAL.ease, stagger: REVEAL.stagger },
-      at + motion.overlap
-    )
-    .fromTo(
-      arrive,
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: REVEAL.fade.duration,
-        ease: REVEAL.fade.ease,
-        stagger: REVEAL.stagger,
-      },
-      at + motion.overlap
-    );
+  const [out, arrive] = [leaving, arriving].map((el) => SplitText.create(el, ROLL_LINES).lines);
+  rollLines(timeline, out, arrive, SEND.roll, at);
 }
 
 /**
@@ -180,7 +132,7 @@ export function rollAnswersOut(form: HTMLFormElement): () => void {
 
     // Rows follow one another, top to bottom, like lines in a reveal.
     const at = rolling.indexOf(field) * motion.row;
-    rollLines(timeline, leaving, arriving, at);
+    roll(timeline, leaving, arriving, at);
   });
 
   // Over: the copies go, and the real placeholders (the same words in the same
@@ -236,7 +188,7 @@ export function rollPlaceholdersTo(
     overlays.push(overlayOver(field, field.offsetHeight, leaving, arriving));
     field.setAttribute('data-rolling', '');
 
-    rollLines(timeline, leaving, arriving, index * SEND.roll.row);
+    roll(timeline, leaving, arriving, index * SEND.roll.row);
   });
 
   // Over (or interrupted, by typing): the copies go and the real placeholders show.

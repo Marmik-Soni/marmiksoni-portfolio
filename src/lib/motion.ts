@@ -92,17 +92,30 @@ export const REVEAL_PICTURE = {
 
 /**
  * The services on the home page (components/Process): choosing another name changes the photo
- * and the text (the owner's reference, 2026-12-30). The new text arrives on REVEAL's clock.
+ * and the text (the owner's reference, 2026-12-30).
  */
 export const SERVICES = {
-  /** The photo's fade: it answers at once and lands softly. 0.75s was "super super slow", 0.3s
-   *  "flashbanged" with white screens beside black hands (the owner, 2026-12-31). */
-  photo: { duration: 0.5, ease: 'sine.out' },
+  /** The old photo melts into the wall and the next comes out of it, 0.35s in all. The two only
+   *  touch while both are faint: longer apart it blinks, longer together it is a double
+   *  exposure (the owner, 2026-12-31: "unnoticeably seamless"). */
+  photo: {
+    leave: { duration: 0.18, ease: 'power1.inOut' },
+    arrive: { duration: 0.26, ease: 'sine.out', delay: 0.09 },
+  },
   /** ms the mouse or the keyboard stays on a name before the photo and the text follow (the name
    *  itself lights up at once): the names on the way to another are skipped. */
   rest: 100,
-  /** The old text's way out. */
-  leave: { duration: 0.16, ease: 'power1.in' },
+  /** The text's roll (lib/rollLines.ts), quicker than the contact form's: the visitor is waiting
+   *  to read. `turn` is the ms a roll has to itself, at least as long as the old lines take. */
+  text: {
+    from: 100,
+    out: 0.34,
+    outFade: 0.26,
+    in: 0.85,
+    overlap: 0.1,
+    stagger: 0.06,
+    turn: 520,
+  },
 } as const;
 
 /** Wait before above-the-fold text starts on first load. */

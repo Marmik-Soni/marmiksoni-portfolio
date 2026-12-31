@@ -2,39 +2,27 @@ import { gsap } from '@/lib/gsap';
 import { prefersReducedMotion, SERVICES } from '@/lib/motion';
 
 /**
- * One photo fades in over another: a plain fade, no movement and no zoom (the owner, 2026-12-31:
- * "so simple", "almost seamless"). What is under it stays solid, so the page never shows
- * through. Another photo wanted meanwhile fades in from there, over whatever is on show: it
- * neither waits nor jumps.
+ * One photo gives way to another through the wall they all share (it is the frame's own
+ * background, Process.module.css): the hand and its device melt away and the next ones are
+ * there, so the frame never changes and two photos never lie over each other like a double
+ * exposure (the owner, 2026-12-31). The next comes in as the last bit of the old one goes: a
+ * bare wall in between reads as a blink.
+ *
+ * Every photo heads for where it should be from wherever it is, so another choice can take
+ * over at any moment.
  */
 export function fadePhotos(layers: HTMLElement[]) {
-  /** On show, the lowest first. */
-  let stack = [layers[0]];
-
   return {
     show(index: number) {
-      const next = layers[index];
       gsap.killTweensOf(layers);
-      // Still under the ones that came after it: those fade away again.
-      const place = stack.indexOf(next);
-      const above = place < 0 ? [] : stack.slice(place + 1);
-      if (place < 0) {
-        gsap.set(next, { opacity: 0 });
-        stack.push(next);
+      const others = layers.filter((_, i) => i !== index);
+      if (prefersReducedMotion()) {
+        gsap.set(others, { opacity: 0 });
+        gsap.set(layers[index], { opacity: 1 });
+        return;
       }
-      stack.forEach((el, i) => {
-        el.style.zIndex = String(i);
-      });
-      const done = () => {
-        stack = [next];
-        layers.forEach((el) => {
-          el.style.opacity = el === next ? '1' : '0';
-          el.style.zIndex = '';
-        });
-      };
-      if (prefersReducedMotion()) return done();
-      gsap.to(next, { opacity: 1, ...SERVICES.photo, onComplete: done });
-      if (above.length) gsap.to(above, { opacity: 0, ...SERVICES.photo });
+      gsap.to(others, { opacity: 0, ...SERVICES.photo.leave });
+      gsap.to(layers[index], { opacity: 1, ...SERVICES.photo.arrive });
     },
     stop: () => gsap.killTweensOf(layers),
   };
