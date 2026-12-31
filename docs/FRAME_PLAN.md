@@ -8,7 +8,7 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 | # | Frame | Rule |
 |---|---|---|
 | 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede stands on the headline's left edge (right-aligned until 2026-12-29), and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
-| 2 | **About** | The About intro in large type (see "About and the set paragraph") beside the portrait (5:4, the shape of the services' photo), on one screen (1024px and up). The portrait's left edge and the services' names are on one line, half a column into columns 7 to 12 (`--shared-edge`; owner, 2026-12-31). Below that the portrait, 16:9, is over the paragraph; on phones it is in the hero. |
+| 2 | **About** | The About intro in large type (see "About and the set paragraph") beside the portrait (5:4, which makes it as tall as the services' photo), on one screen (1024px and up). The portrait's left edge and the services' names are on one line, half a column into columns 7 to 12 (`--shared-edge`; owner, 2026-12-31). Below that the portrait, 16:9, is over the paragraph; on phones it is in the hero. |
 | 3 | **Process** | The services: one photo beside five big names and a text, all changing together. See "The services" below. |
 | 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
 
@@ -246,11 +246,13 @@ recording, 2026-12-30: "The photo switches when we hover over other option and t
 changes like this in the video"). Tried before it and dropped by the owner: a version that
 held the screen (it interrupted the flow of the page), and rows that opened on hover.
 
-- 1024px and up, and on a phone held sideways: the photo (5:4) in columns 1 to 5, the names
-  and the text in 7 to 12, from 1024px up starting on the portrait's left edge
-  (`--shared-edge`). The first name's capitals are at the photo's top edge, the text's last line
-  at its bottom edge. The names' size is the column's width / 10.6, so the longest and its dot
-  fill it.
+- 1024px and up, and on a phone held sideways: the photo in columns 1 to 5, the names and the
+  text in 7 to 12. From 1024px up the photo is 17:15, as tall as the portrait, and the names
+  start on the portrait's left edge (`--shared-edge`); on the phone it is 16:15. The names and
+  the text are centred on the photo's height, so the space above the first capitals equals the
+  space under the longest text's last line. They do not reach the photo's edges (owner,
+  2026-12-31: "leave some space on both top and bottom"). The names' size is the column's
+  width / 12, which is what leaves that space: a larger size takes it away on small laptops.
 - Otherwise: photo, names, text, one under the other, so that on a phone all three are on the
   screen together.
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so

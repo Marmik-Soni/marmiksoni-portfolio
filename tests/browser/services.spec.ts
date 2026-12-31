@@ -132,6 +132,25 @@ test.describe('with a mouse', () => {
     expect(await shown(page)).toEqual(only(2));
   });
 
+  // The owner, 2026-12-31: "leave some space on both top and bottom".
+  for (const width of [1024, 1440, 1920])
+    test(`the words sit inside the photo's height at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 810 });
+      await toServices(page);
+      const { above, below } = await page.evaluate(() => {
+        const box = (el: Element) => el.getBoundingClientRect();
+        const section = document.querySelector('#process')!;
+        const photo = box(section.querySelector('img')!);
+        const texts = [...section.querySelectorAll('p')].map((el) => box(el).bottom);
+        return {
+          above: box(section.querySelector('button')!).top - photo.top,
+          below: photo.bottom - Math.max(...texts),
+        };
+      });
+      expect(above).toBeGreaterThan(8);
+      expect(below).toBeGreaterThan(8);
+    });
+
   test('the large paragraph and the portrait are on the screen together', async ({ page }) => {
     await toServices(page);
     const [text, portrait] = await page.evaluate(() =>

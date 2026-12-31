@@ -140,20 +140,21 @@
 
   .photo {
     grid-column: 1 / 6;
-    align-self: start;
-    aspect-ratio: 5 / 4;
+    align-self: center;
+    aspect-ratio: 16 / 15;
     max-height: none;
   }
 
-  /* As tall as the photo: the first capitals at its top edge, the text's last line at its
-     bottom edge. */
+  /* Inside the photo's height, with the same space above the first capitals and under the
+     text's last line (the owner, 2026-12-31: not edge to edge). */
   .words {
     grid-column: 7 / 13;
-    gap: calc(22px + 12px * var(--p));
+    align-self: center;
+    gap: calc(22px + 34px * var(--p));
   }
 
   .names {
-    --size: calc(100cqi / 10.6);
+    --size: calc(100cqi / 12.6);
     --pitch: 1.2;
   }
 }
@@ -161,6 +162,15 @@
 @media (min-width: 1024px) {
   .process {
     margin-top: var(--section-gap);
+  }
+
+  /* As tall as the portrait above it. */
+  .photo {
+    aspect-ratio: 17 / 15;
+  }
+
+  .names {
+    --size: calc(100cqi / 12);
   }
 
   /* On the line the portrait above starts on. */
