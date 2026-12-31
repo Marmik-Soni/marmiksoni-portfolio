@@ -186,3 +186,54 @@ test.describe('on a phone', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
 });
+
+// The owner, 2026-12-31, about a phone: select the title, and the photo and the text change
+// below it, in order. The heights are those with Chrome's bars shown.
+for (const [width, height] of [
+  [412, 735],
+  [390, 695],
+  [360, 640],
+]) {
+  test.describe(`on a ${width}px phone`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test('names, photo and text read downwards on one screen', async ({ page }) => {
+      await toServices(page, 20);
+      await name(page, 3).tap();
+      await page.waitForTimeout(SETTLED);
+      expect(await shown(page)).toEqual(only(3));
+      const at = await page.evaluate(() => {
+        const box = (el: Element) => el.getBoundingClientRect();
+        const section = document.querySelector('#process')!;
+        const names = [...section.querySelectorAll('button')].map(box);
+        const photo = box(section.querySelector('img')!);
+        const texts = [...section.querySelectorAll('p')].map(box);
+        return [
+          names[0].top,
+          names[4].bottom,
+          photo.top,
+          photo.bottom,
+          Math.min(...texts.map((b) => b.top)),
+          Math.max(...texts.map((b) => b.bottom)),
+          window.innerHeight,
+        ];
+      });
+      // Five edges, each under the last, from the first name to the end of the screen. A row's
+      // own padding may reach a few pixels under the photo's edge.
+      at.slice(1).forEach((edge, i) => expect(edge, `edge ${i + 1}`).toBeGreaterThan(at[i] - 8));
+    });
+  });
+}
+
+test.describe('projects on a phone', () => {
+  test.use({ viewport: { width: 390, height: 695 }, hasTouch: true, isMobile: true });
+
+  test('a card has one button, and the live site is in the case study', async ({ page }) => {
+    await open(page, '/');
+    const card = page.locator('#work li').filter({ hasText: 'Project One' }).first();
+    await expect(card.getByRole('link', { name: /Live site/ })).toHaveCount(0);
+    await card.getByRole('link', { name: 'Case study: Project One' }).tap();
+    await expect(page).toHaveURL(/project-one$/);
+    await expect(page.getByRole('link', { name: /Live site/ })).toBeVisible();
+  });
+});

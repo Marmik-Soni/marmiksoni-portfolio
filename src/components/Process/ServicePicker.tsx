@@ -107,48 +107,53 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
     };
   }, []);
 
+  // The order of a phone, top to bottom: choose a name, and what changes is under it.
   return (
-    <div ref={root} className={styles.picker}>
-      <Picture className={styles.photo}>
-        {services.map(({ title, picture }, index) => (
-          <div
-            key={title}
-            className={styles.layer}
-            data-service-photo=""
-            aria-hidden={index !== chosen}
-          >
-            <Image
-              src={picture.src}
-              alt={picture.alt}
-              fill
-              placeholder="blur"
-              sizes="(max-width: 1023px) 100vw, 60vw"
-            />
-          </div>
-        ))}
-      </Picture>
+    <div ref={root} className={styles.root}>
+      <Reveal className={styles.picker}>
+        <div className={styles.list}>
+          <ul className={styles.names}>
+            {services.map(({ title }, index) => (
+              <li key={title}>
+                <RevealItem>
+                  <button
+                    type="button"
+                    className={styles.name}
+                    aria-pressed={index === chosen}
+                    aria-describedby={`service-${index + 1}`}
+                    onClick={() => choose(index)}
+                    onFocus={(event) => {
+                      if (event.currentTarget.matches(':focus-visible'))
+                        choose(index, SERVICES.rest);
+                    }}
+                  >
+                    <span className={styles.label}>{title}</span>
+                  </button>
+                </RevealItem>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      <Reveal className={styles.words}>
-        <ul className={styles.names}>
-          {services.map(({ title }, index) => (
-            <li key={title}>
-              <RevealItem>
-                <button
-                  type="button"
-                  className={styles.name}
-                  aria-pressed={index === chosen}
-                  aria-describedby={`service-${index + 1}`}
-                  onClick={() => choose(index)}
-                  onFocus={(event) => {
-                    if (event.currentTarget.matches(':focus-visible')) choose(index, SERVICES.rest);
-                  }}
-                >
-                  <span className={styles.label}>{title}</span>
-                </button>
-              </RevealItem>
-            </li>
+        <Picture className={styles.photo}>
+          {services.map(({ title, picture }, index) => (
+            <div
+              key={title}
+              className={styles.layer}
+              data-service-photo=""
+              aria-hidden={index !== chosen}
+            >
+              <Image
+                src={picture.src}
+                alt={picture.alt}
+                fill
+                placeholder="blur"
+                sizes="(max-width: 1023px) 100vw, 60vw"
+              />
+            </div>
           ))}
-        </ul>
+        </Picture>
+
         <RevealItem className={styles.about}>
           <div className={styles.texts}>
             {services.map(({ title, description }, index) => (

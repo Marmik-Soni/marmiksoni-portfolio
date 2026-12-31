@@ -255,8 +255,10 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
   space under the longest text's last line. They do not reach the photo's edges (owner,
   2026-12-31: "leave some space on both top and bottom"). The names' size is the column's
   width / 12, which is what leaves that space: a larger size takes it away on small laptops.
-- Otherwise: photo, names, text, one under the other, so that on a phone all three are on the
-  screen together.
+- Otherwise: names, photo, text, one under the other. **What a choice changes is under it**, so
+  the eye only goes down (the owner, 2026-12-31, after the reference on a phone; with the photo on
+  top "my eyes look up and then travel all the way to bottom"). On a phone all three fit on the
+  screen with the browser's bars shown (610px of about 695 at 390px wide).
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
   the longest text decides the room.
 - **The photo** (`fadePhotos.ts`): a plain fade of 0.2s, most of it in the first tenth, so it is
@@ -302,7 +304,7 @@ edge**. Before it was a header (title at the left, description and buttons at th
 right) over a photo as wide as the page (5:2), then the title over a photo at the
 right with the text at its left. The photo is **16:10** (the reference's pair
 measures 518 by 325, 1.59:1) on screens, and 3:2 (the shape of the pictures
-themselves) on phones. The gap between projects follows the `--p` curve, and the
+themselves) on phones (4:3 on the cards since 2026-12-31, see "Cards" below). The gap between projects follows the `--p` curve, and the
 section keeps a `--m * 2` margin before the contact frame. Use landscape images
 with the subject near the middle.
 
@@ -370,12 +372,13 @@ with the subject near the middle.
   (the owner: not balanced, twice). The two other sketches they saw and did not
   pick: all text in one block at the left with the photo at the right (B), and the
   photo first with the title and description underneath (C).
-- Phones (768px and below): title, description, tags and buttons (left-aligned), then the
-  photo across the page, each one `--stack` apart (the title's baseline to the
-  description's capitals is one `--stack`, the same as the desktop minimum). The body
-  is a column there and must have `align-items: stretch`: the photo has no width of
-  its own, and with the desktop `start` it collapsed to nothing (caught at 700px).
-  `.aside` also drops its left padding there.
+- **Cards: phones (768px and below) and upright tablets (up to 1023px)** (the owner,
+  2026-12-31: the phone page was "so cramped up"; after two references). Read straight down: the
+  picture (4:3), the title, the description in grey, then one row with the tags at the left and
+  "Case study" at the right, where a reference has the year. **One button**: "Live site" is in
+  the case study. Below 700px one card under another, with a hairline halfway in the wide space
+  between two projects (inside Work only; sections still have none). From 700px up two cards
+  side by side, their last rows level, no line. A tablet on its side keeps the laptop's layout.
 - Under the last project, an "All work" pill (centred) opens the Work page. It is
   a `PillLink`: it leans toward the pointer like the footer's "Let's talk" and has
   no reveal of its own (a masked reveal clipped the pill's top edge as it rose, and
@@ -1224,8 +1227,8 @@ small and have no breathing space on top", the options "out of reach of the thum
 | 900px and up | Hero lede beside the headline, level with its last baseline, in two or three lines |
 | 899px and below | Hero lede drops under the headline, right-aligned |
 | 768px and below (hero) | The portrait fills the first screen under the lede (also up to 899px, not sideways phones) |
-| 769 to 1023px | Both go one over the other |
-| 768px and below | Everything stacks, photo first. Navbar links are replaced by a "Menu" button (the phone menu, above). |
+| 769 to 1023px | Both go one over the other, the services' names first |
+| 768px and below | Everything stacks (services: names first; projects: cards, two side by side from 700px, and on upright tablets). Navbar links are replaced by a "Menu" button (the phone menu, above). |
 
 Why the hero breaks at 900px (it was 1023px): the headline is 100px from about
 670px up to 1024px and takes 566px of the width, while the room beside it shrinks

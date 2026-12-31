@@ -104,48 +104,55 @@ function ProjectFrame({ project }: { project: Project }) {
           a little inside the photo's edges. The text comes first in the markup, and the grid
           puts the photo first. */}
       <div className={styles.body}>
-        <div className={styles.aside}>
-          <Reveal className={styles.header}>
+        <Reveal className={styles.aside}>
+          <div className={styles.header}>
             <h3 className={`${styles.title} trim`} data-reveal="">
               {project.title}
             </h3>
             <p className={`${styles.tagline} trim sans`} data-reveal="">
               {project.tagline}
             </p>
-            {/* Tags in the project's own colour. They move as one: a tag is not split. */}
-            <ul
-              className={styles.expertise}
-              style={project.preview && ({ '--tag': project.preview.tone } as CSSProperties)}
-              aria-label="Areas of expertise"
-              data-reveal-item=""
-            >
-              {project.expertise.map((area) => (
-                <li key={area}>{area}</li>
-              ))}
-            </ul>
-          </Reveal>
+          </div>
 
-          <Reveal>
-            {/* Not split: they are links, and splitting rewrites the text. The holder
-                sits above the cover link so the buttons stay clickable. */}
-            <RevealItem className={styles.actions}>
-              <div className={styles.buttons} data-buttons="">
-                <TransitionLink
-                  href={`/work/${project.slug}`}
-                  className={`${pill.pill} ${pill.small}`}
-                  aria-label={`Case study: ${project.title}`}
-                  settle
-                >
-                  Case study
-                </TransitionLink>
-                {project.liveUrl && <LiveSiteLink href={project.liveUrl} name={project.title} />}
-              </div>
-            </RevealItem>
-          </Reveal>
-        </div>
+          {/* Tags in the project's own colour. They move as one: a tag is not split. */}
+          <ul
+            className={styles.expertise}
+            style={project.preview && ({ '--tag': project.preview.tone } as CSSProperties)}
+            aria-label="Areas of expertise"
+            data-reveal-item=""
+          >
+            {project.expertise.map((area) => (
+              <li key={area}>{area}</li>
+            ))}
+          </ul>
+
+          {/* Not split: they are links, and splitting rewrites the text. The holder
+              sits above the cover link so the buttons stay clickable. */}
+          <RevealItem className={styles.actions}>
+            <div className={styles.buttons} data-buttons="">
+              <TransitionLink
+                href={`/work/${project.slug}`}
+                className={`${pill.pill} ${pill.small}`}
+                aria-label={`Case study: ${project.title}`}
+                settle
+              >
+                Case study
+              </TransitionLink>
+              {/* Not on a card (phones, upright tablets): there it is in the case study. */}
+              {project.liveUrl && (
+                <span className={styles.live}>
+                  <LiveSiteLink href={project.liveUrl} name={project.title} />
+                </span>
+              )}
+            </div>
+          </RevealItem>
+        </Reveal>
 
         <Picture className={styles.photo} data-photo="">
-          <ProjectPreview project={project} sizes="(max-width: 768px) 100vw, 67vw" />
+          <ProjectPreview
+            project={project}
+            sizes="(max-width: 699px) 100vw, (max-width: 768px) 50vw, 67vw"
+          />
         </Picture>
       </div>
 

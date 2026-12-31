@@ -1,6 +1,7 @@
-/* The services: one photo, the names, and a text that changes with them. From 1024px up (and
-   on a phone held sideways) the photo is on the left in five columns, the names on the right in
-   six: the About block above it the other way round. Otherwise they are one over the other.
+/* The services: the names, one photo, and a text that changes with them. One under the other,
+   in that order: a name is chosen, and what it changes is below it, so the eye only goes down
+   (the owner, 2026-12-31). From 1024px up (and on a phone held sideways) the photo is on the left,
+   the names and the text on the right: the About block above it the other way round.
    Nothing here changes size or place when another service is chosen. */
 .process {
   margin-top: calc(var(--block-gap) * 2);
@@ -32,7 +33,7 @@
   opacity: 0;
 }
 
-.picker[data-live] .layer {
+.root[data-live] .layer {
   will-change: opacity;
 }
 
@@ -48,12 +49,8 @@
 
 /* ── The names ─────────────────────────────────────────────── */
 /* What their size is worked out from (cqi). */
-.words {
+.list {
   container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: calc(24px + 24px * var(--p));
 }
 
 .names {
@@ -143,11 +140,14 @@
 @media (min-width: 1024px), (max-height: 480px) and (min-width: 560px) {
   .picker {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--gap);
+    /* The names and the text in the middle of the photo's height. */
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: 0 var(--gap);
   }
 
   .photo {
     grid-column: 1 / 6;
+    grid-row: 1 / -1;
     align-self: center;
     aspect-ratio: 16 / 15;
     max-height: none;
@@ -155,10 +155,15 @@
 
   /* Inside the photo's height, with the same space above the first capitals and under the
      text's last line (the owner, 2026-12-31: not edge to edge). */
-  .words {
+  .list {
     grid-column: 7 / 13;
-    align-self: center;
-    gap: calc(22px + 34px * var(--p));
+    grid-row: 2;
+  }
+
+  .about {
+    grid-column: 7 / 13;
+    grid-row: 3;
+    margin-top: calc(22px + 34px * var(--p));
   }
 
   .names {
@@ -184,7 +189,8 @@
   }
 
   /* On the line the portrait above starts on. */
-  .words {
+  .list,
+  .about {
     margin-left: var(--shared-edge);
   }
 }

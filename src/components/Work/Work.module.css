@@ -29,6 +29,8 @@
   /* The least space between the text column's two ends (title, description and
      expertise, then the buttons), and between the text and the photo when they stack on a phone. */
   --stack: calc(20px + (40px - 20px) * var(--p));
+  /* Between the title, the description and the expertise. */
+  --text-gap: calc(16px + (28px - 16px) * var(--p));
 
   /* The link below covers the whole project. */
   position: relative;
@@ -82,8 +84,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--stack);
+  gap: var(--text-gap);
   padding: 10px 0 10px var(--gap);
 }
 
@@ -91,7 +92,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: calc(16px + (28px - 16px) * var(--p));
+  gap: var(--text-gap);
 }
 
 .tagline {
@@ -132,6 +133,13 @@
 .actions {
   position: relative;
   z-index: 3;
+  /* At the bottom of the column, never closer than `--stack` to the text. */
+  margin-top: auto;
+  padding-top: calc(var(--stack) - var(--text-gap));
+}
+
+.live {
+  display: contents;
 }
 
 /* They come in with the text of the frame (RevealItem), which has no mask to cut them. */
@@ -146,8 +154,7 @@
 
 /* ── Photo ─────────────────────────────────────────────────── */
 /* One wide photo, the two pictures of the reference taken as one: 16:10 (the
-   reference's pair measures 518 by 325), the first eight columns. 3:2 on phones, the
-   shape of the pictures themselves (below). */
+   reference's pair measures 518 by 325), the first eight columns. 4:3 on the cards (below). */
 .photo {
   grid-column: 1 / 9;
   grid-row: 1;
@@ -225,40 +232,92 @@
   z-index: 2;
 }
 
-/* ── Phones ────────────────────────────────────────────────── */
-/* The photo across the page, then title, description, expertise and buttons, in the order of
-   the desktop's columns. The picture is what tells the projects from the steps above. */
-@media (max-width: 768px) {
+/* ── Cards: phones and upright tablets ─────────────────────── */
+/* A calm card, read straight down (the owner, 2026-12-31, after two references; the page was
+   "so cramped up"): the picture, the title, the description, then one row with the expertise
+   at the left and "Case study" at the right. One button: "Live site" is in the case study. */
+@media (max-width: 768px), (max-width: 1023px) and (orientation: portrait) {
+  .work {
+    /* A hairline stands in the middle of it, between two projects. */
+    --row-gap: calc(92px + 40px * var(--p));
+  }
+
+  .frame {
+    --stack: calc(28px + 16px * var(--p));
+    --text-gap: calc(22px + 10px * var(--p));
+  }
+
   .title {
     padding-bottom: 0;
   }
 
+  .tagline {
+    color: var(--soft);
+  }
+
   .body {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    /* The photo has no width of its own: it must stretch across the page. */
+    /* The photo has no width of its own: it must stretch across the card. */
     align-items: stretch;
     justify-content: flex-start;
     gap: var(--stack);
   }
 
   .aside {
-    justify-content: flex-start;
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    gap: var(--stack) 16px;
     padding: 0;
+  }
+
+  .header {
+    grid-column: 1 / -1;
+    align-self: start;
+  }
+
+  .actions {
+    margin: 0;
+    padding: 0;
+  }
+
+  .live {
+    display: none;
+  }
+
+  /* The still "See more" (reduced motion with a mouse) has no corner to rest in here. */
+  @media (prefers-reduced-motion: reduce) {
+    .label {
+      display: none;
+    }
   }
 
   .photo {
     order: -1;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 4 / 3;
   }
 }
 
-/* The still "See more" in a narrow window: the photo's corner is not the project's here. The
-   photo is as wide as the page and starts the project, so its height is known. */
-@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
-  .label {
-    top: calc((100vw - 2 * var(--px)) * 2 / 3 - 12px);
-    bottom: auto;
-    translate: 0 -100%;
+@media (max-width: 699px) {
+  .frame + .frame::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--row-gap) / -2) 0 auto;
+    height: 1px;
+    background: var(--line);
+  }
+}
+
+/* Two cards side by side, their rows level. */
+@media (min-width: 700px) and (max-width: 768px),
+  (min-width: 700px) and (max-width: 1023px) and (orientation: portrait) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--gap) * 1.5);
   }
 }
