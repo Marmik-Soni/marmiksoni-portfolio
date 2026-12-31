@@ -63,16 +63,6 @@ test.describe('with a mouse', () => {
       await page.waitForTimeout(45);
       // Never two texts over each other.
       expect((await shown(page)).text.length).toBeLessThanOrEqual(1);
-      // Nor photos seen through each other (the owner's recording, 2026-12-30).
-      const faint = await page.evaluate(() =>
-        [...document.querySelectorAll('#process img')].filter((img) => {
-          let opacity = 1;
-          for (let el: Element | null = img; el; el = el.parentElement)
-            opacity *= Number(getComputedStyle(el).opacity);
-          return img.checkVisibility({ visibilityProperty: true }) && opacity > 0 && opacity < 1;
-        })
-      );
-      expect(faint).toHaveLength(0);
     }
     await page.waitForTimeout(SETTLED);
     expect(await shown(page)).toEqual(only(3));

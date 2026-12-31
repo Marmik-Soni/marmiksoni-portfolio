@@ -95,12 +95,11 @@ export const REVEAL_PICTURE = {
  * and the text (the owner's reference and recording, 2026-12-30).
  */
 export const SERVICES = {
-  /** ms the mouse stays on a name before the photo and the text follow (the name itself lights up
-   *  at once), so running over the names changes them once and not at every name. */
+  /** The photo fades into the next as soon as a name is hovered (measured on the reference). */
+  photo: { duration: 0.3, ease: 'power2.out' },
+  /** ms the mouse stays on a name before the text follows, so running over the names changes the
+   *  text once and not at every name. */
   rest: 100,
-  /** The new photo slides up over the old one. Shares of the frame's height: how far the picture
-   *  itself moves, and how far the old one gives way. */
-  photo: { duration: 0.95, ease: 'butter', travel: 0.35, giveWay: 0.1 },
   /** ms without scrolling before the mouse counts again: names passing under it stay as they are. */
   afterScroll: 140,
   /** The text's lines, measured on the recording: out through the top, then in from below.

@@ -6,8 +6,8 @@ import { Picture } from '@/components/Picture/Picture';
 import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import type { ProcessStep } from '@/content/process';
 import { SERVICES } from '@/lib/motion';
+import { fadePhotos } from './fadePhotos';
 import styles from './Process.module.css';
-import { slidePhotos } from './slidePhotos';
 import { switchText } from './switchText';
 
 /**
@@ -18,19 +18,14 @@ import { switchText } from './switchText';
 export function ServicePicker({ services }: { services: ProcessStep[] }) {
   const root = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState(0);
-  const moves = useRef<{ choose: (index: number) => void }>(null);
+  const moves = useRef<{ photo: (index: number) => void; text: (index: number) => void }>(null);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const photos = slidePhotos([...el.querySelectorAll<HTMLElement>('[data-service-photo]')]);
+    const photos = fadePhotos([...el.querySelectorAll<HTMLElement>('[data-service-photo]')]);
     const text = switchText([...el.querySelectorAll<HTMLElement>('[data-service-text]')]);
-    moves.current = {
-      choose: (index) => {
-        photos.choose(index);
-        text.choose(index);
-      },
-    };
+    moves.current = { photo: photos.choose, text: text.choose };
 
     // Near the screen: the other photos are loaded and unpacked before they are needed.
     const near = new IntersectionObserver(
@@ -59,8 +54,9 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
   const choose = (index: number, wait = 0) => {
     setChosen(index);
     window.clearTimeout(resting.current);
-    if (wait) resting.current = window.setTimeout(() => moves.current?.choose(index), wait);
-    else moves.current?.choose(index);
+    moves.current?.photo(index);
+    if (wait) resting.current = window.setTimeout(() => moves.current?.text(index), wait);
+    else moves.current?.text(index);
   };
 
   // Only a hand moving the mouse counts: when the page scrolls under a still one, the browser
