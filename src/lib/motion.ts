@@ -95,13 +95,14 @@ export const REVEAL_PICTURE = {
  * and the text (the owner's reference and recording, 2026-12-30).
  */
 export const SERVICES = {
-  /** The photo fades into the next as soon as a name is hovered (measured on the reference). */
-  photo: { duration: 0.3, ease: 'power2.out' },
-  /** ms the mouse stays on a name before the text follows, so running over the names changes the
-   *  text once and not at every name. */
-  rest: 100,
-  /** ms without scrolling before the mouse counts again: names passing under it stay as they are. */
-  afterScroll: 140,
+  /** The photo's fade: it sets off and lands softly. The reference's 0.3s, most of it in the
+   *  first tenth, was "being flashbanged" with ours (the owner, 2026-12-31). */
+  photo: { duration: 0.75, ease: 'sine.inOut' },
+  /** ms the mouse or the keyboard stays on a name before the photo and the text follow (the name
+   *  itself lights up at once): the names on the way to another are skipped. */
+  rest: 150,
+  /** ms a change has to itself before the next may start: the photo is in, the text readable. */
+  turn: 850,
   /** The text's lines, measured on the recording: out through the top, then in from below.
    *  `stagger` is what all the lines together add, whatever their number. */
   leave: { duration: 0.24, ease: 'power2.in', stagger: 0.08 },

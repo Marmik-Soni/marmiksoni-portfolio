@@ -8,7 +8,7 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 | # | Frame | Rule |
 |---|---|---|
 | 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede stands on the headline's left edge (right-aligned until 2026-12-29), and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
-| 2 | **About** | The About intro in large type (see "About and the set paragraph") beside the portrait, six columns and five, on one screen (1024px and up). Below that the portrait, 16:9, is over the paragraph; on phones it is in the hero. |
+| 2 | **About** | The About intro in large type (see "About and the set paragraph") beside the portrait (5:4, the shape of the services' photo), on one screen (1024px and up). The portrait's left edge and the services' names are on one line, half a column into columns 7 to 12 (`--shared-edge`; owner, 2026-12-31). Below that the portrait, 16:9, is over the paragraph; on phones it is in the hero. |
 | 3 | **Process** | The services: one photo beside five big names and a text, all changing together. See "The services" below. |
 | 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
 
@@ -247,28 +247,33 @@ changes like this in the video"). Tried before it and dropped by the owner: a ve
 held the screen (it interrupted the flow of the page), and rows that opened on hover.
 
 - 1024px and up, and on a phone held sideways: the photo (5:4) in columns 1 to 5, the names
-  and the text in 7 to 12, the mirror of the About block above. The first name's capitals are
-  at the photo's top edge, the text's last line at its bottom edge. The names' size is the
-  column's width / 11.3, so the longest and its dot fill it.
+  and the text in 7 to 12, from 1024px up starting on the portrait's left edge
+  (`--shared-edge`). The first name's capitals are at the photo's top edge, the text's last line
+  at its bottom edge. The names' size is the column's width / 10.6, so the longest and its dot
+  fill it.
 - Otherwise: photo, names, text, one under the other, so that on a phone all three are on the
   screen together.
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
   the longest text decides the room.
-- **The photo** (`fadePhotos.ts`): a plain fade of 0.3s, as soon as a name is hovered, as in the
-  owner's recording of the reference (2026-12-31: "I do not need any fancy photo switch"). A
-  slower melt with a zoom and a slide from below were both turned down.
-- The text follows when the mouse has stayed on a name for a moment (`SERVICES.rest`), so a run
-  over the names changes it once.
+- **The photo** (`fadePhotos.ts`): a plain, soft fade over the old one, which stays solid under
+  it. No movement, no zoom (a slow melt with a zoom and a slide from below were turned down). The
+  reference's own 0.3s was too hard on the eyes with our photos (the owner, 2026-12-31).
 - **The text** (`switchText.ts`): each line in its own mask; the old lines leave through the
-  top one after another, then the new ones rise from below. Never two texts at once: a mouse
-  running over all the names ends on the last one's text.
+  top one after another, then the new ones rise from below. The owner likes it as it is.
+- **Taking turns** (`takeTurns.ts`): the name lights up at once, but the photo and the text
+  follow only when the mouse stays on it (`SERVICES.rest`), so going from the first to the last
+  skips the ones between. A change that has started is finished (`SERVICES.turn`), then the last
+  one wanted comes. So there are never more than two photos or one text on show.
 - **The names**: the chosen one in full colour with a dot, the others at 48% (3 to 1 on the
   page, large text). Their rows touch, so the mouse is never between two.
-- Only a hand moving the mouse chooses: scrolling past with a still mouse changes nothing.
+- Hover works while the page scrolls too, the mouse still or not (the owner, 2026-12-31): the
+  name that is under the mouse is the chosen one.
   Touch: a tap. Keyboard: focus. Reduced motion: it changes at once.
 - The pictures (`public/images/services`) are photos of hands in silhouette (Lorin Both,
   Unsplash License: commercial use, no credit needed), in neutral grey, with this website's own
-  screens on the devices. No generated images and no made-up clients. The owner turned down one
+  screens on the devices, in its dark theme. **Keep the screens dark and the wall a middle grey**:
+  white screens beside black hands flashed at every change ("I am being flashbanged", the owner,
+  2026-12-31). No generated images and no made-up clients. The owner turned down one
   with code on the screen. If the hero changes, the screens need taking again.
 - The text is in `src/content/process.ts` and is **draft copy**. Tests:
   `tests/browser/services.spec.ts`.

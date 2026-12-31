@@ -9,6 +9,7 @@ import { SERVICES } from '@/lib/motion';
 import { fadePhotos } from './fadePhotos';
 import styles from './Process.module.css';
 import { switchText } from './switchText';
+import { takeTurns } from './takeTurns';
 
 /**
  * The photo, the names and the text. One service is always chosen, the first to begin with.
@@ -18,14 +19,18 @@ import { switchText } from './switchText';
 export function ServicePicker({ services }: { services: ProcessStep[] }) {
   const root = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState(0);
-  const moves = useRef<{ photo: (index: number) => void; text: (index: number) => void }>(null);
+  const moves = useRef<ReturnType<typeof takeTurns>>(null);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
     const photos = fadePhotos([...el.querySelectorAll<HTMLElement>('[data-service-photo]')]);
     const text = switchText([...el.querySelectorAll<HTMLElement>('[data-service-text]')]);
-    moves.current = { photo: photos.choose, text: text.choose };
+    const turns = takeTurns((index) => {
+      photos.show(index);
+      text.show(index);
+    });
+    moves.current = turns;
 
     // Near the screen: the other photos are loaded and unpacked before they are needed.
     const near = new IntersectionObserver(
@@ -43,41 +48,58 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
 
     return () => {
       near.disconnect();
+      turns.stop();
       photos.stop();
       text.stop();
       moves.current = null;
     };
   }, []);
 
-  const resting = useRef(0);
-  useEffect(() => () => window.clearTimeout(resting.current), []);
-  const choose = (index: number, wait = 0) => {
+  const choose = (index: number, wait?: number) => {
     setChosen(index);
-    window.clearTimeout(resting.current);
-    moves.current?.photo(index);
-    if (wait) resting.current = window.setTimeout(() => moves.current?.text(index), wait);
-    else moves.current?.text(index);
+    moves.current?.choose(index, wait);
   };
 
-  // Only a hand moving the mouse counts: when the page scrolls under a still one, the browser
-  // reports a move too, from the very same place.
-  const mouse = useRef({ x: -1, y: -1, scrolledAt: -Infinity });
+  // The name under the mouse, whether the hand moves or the page scrolls under it (the owner,
+  // 2026-12-31: "it should work while scrolling"). The browser itself only looks again once a
+  // scroll is over, so it is looked up here as the page moves.
   useEffect(() => {
-    const onScroll = (event: Event) => {
-      mouse.current.scrolledAt = event.timeStamp;
+    const el = root.current;
+    if (!el) return;
+    const names = [...el.querySelectorAll('button')];
+    let mouse: { x: number; y: number } | null = null;
+    let under = -1;
+
+    const look = (target: Element | null) => {
+      const index = names.findIndex((name) => name.contains(target));
+      if (index === under) return;
+      under = index;
+      // Moving through the names with the keyboard scrolls the page too: that choice stands.
+      if (index < 0 || el.querySelector('button:focus-visible')) return;
+      setChosen(index);
+      moves.current?.choose(index, SERVICES.rest);
     };
+    const onMove = (event: PointerEvent) => {
+      mouse = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null;
+      if (mouse) look(event.target as Element);
+    };
+    const onScroll = () => {
+      if (mouse && el.hasAttribute('data-live')) look(document.elementFromPoint(mouse.x, mouse.y));
+    };
+    const onLeave = () => {
+      mouse = null;
+      under = -1;
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', onScroll);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+    };
   }, []);
-  const onMove = (event: React.PointerEvent, index: number) => {
-    if (event.pointerType !== 'mouse') return;
-    const last = mouse.current;
-    if (event.clientX === last.x && event.clientY === last.y) return;
-    last.x = event.clientX;
-    last.y = event.clientY;
-    if (event.timeStamp - last.scrolledAt < SERVICES.afterScroll) return;
-    if (index !== chosen) choose(index, SERVICES.rest);
-  };
 
   return (
     <div ref={root} className={styles.picker}>
@@ -110,10 +132,9 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
                   className={styles.name}
                   aria-pressed={index === chosen}
                   aria-describedby={`service-${index + 1}`}
-                  onPointerMove={(event) => onMove(event, index)}
                   onClick={() => choose(index)}
                   onFocus={(event) => {
-                    if (event.currentTarget.matches(':focus-visible')) choose(index);
+                    if (event.currentTarget.matches(':focus-visible')) choose(index, SERVICES.rest);
                   }}
                 >
                   <span className={styles.label}>{title}</span>

@@ -90,6 +90,10 @@
   --page-title: max(min(34px, calc(28.3px + 478px * var(--p))), calc(27px + 87.3px * var(--p)));
   --page-title-top: calc(180.47px + 184.34px * var(--p));
 
+  /* The home page's portrait and the services' names start on one line, half a column
+     into columns 7 to 12 (owner, 2026-12-31). A margin on something placed in those six columns. */
+  --shared-edge: calc((100% + var(--gap)) / 12);
+
   /* The two edges every page is set on, measured on the reference's pages at
      1064, 1440 and 1920px wide (docs/FRAME_PLAN.md, "Titles"): --e is the
      distance from the screen edge to the text (the title of every page, the

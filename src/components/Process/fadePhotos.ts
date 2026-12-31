@@ -2,37 +2,33 @@ import { gsap } from '@/lib/gsap';
 import { prefersReducedMotion, SERVICES } from '@/lib/motion';
 
 /**
- * One photo fades into another, plainly and quickly (the owner's recording, 2026-12-31: "I do
- * not need any fancy photo switch"). No movement and no zoom.
- *
- * Each photo has a share of the picture and the shares always add up to one, so the page behind
- * never shows through halfway, and a new choice carries on from where the last one was.
+ * One photo fades in over another: a plain, soft fade, no movement and no zoom (the owner,
+ * 2026-12-31: "so simple", "gentler on my eyes"). The old one stays solid underneath until the
+ * new one is in, so the page never shows through. `takeTurns` lets one finish before the next.
  */
 export function fadePhotos(layers: HTMLElement[]) {
-  const photos = layers.map((el, index) => ({ el, share: index === 0 ? 1 : 0 }));
+  let playing: gsap.core.Tween | null = null;
+  let shown = layers[0];
 
-  const draw = () => {
-    let sum = 0;
-    photos.forEach(({ el, share }) => {
-      sum += share;
-      // What it adds to the ones under it, which mixes them all in exactly their shares.
-      el.style.opacity = share > 0.001 ? `${share / sum}` : '0';
+  const rest = () =>
+    layers.forEach((el) => {
+      el.style.opacity = el === shown ? '1' : '0';
+      el.style.zIndex = '';
     });
-  };
-
-  const stop = () => gsap.killTweensOf(photos);
 
   return {
-    choose(index: number) {
-      stop();
-      gsap.to(photos, {
-        share: (at: number) => (at === index ? 1 : 0),
-        ...SERVICES.photo,
-        ...(prefersReducedMotion() && { duration: 0 }),
-        onUpdate: draw,
-        onComplete: draw,
-      });
+    show(index: number) {
+      playing?.kill();
+      rest();
+      shown = layers[index];
+      if (prefersReducedMotion()) return rest();
+      shown.style.zIndex = '1';
+      playing = gsap.fromTo(
+        shown,
+        { opacity: 0 },
+        { opacity: 1, ...SERVICES.photo, onComplete: rest }
+      );
     },
-    stop,
+    stop: () => playing?.kill(),
   };
 }

@@ -1,6 +1,6 @@
 /* Frame 2 (docs/FRAME_PLAN.md): the large About paragraph and the portrait. From 1024px up they
-   stand side by side, six columns of text and five of portrait, on one screen (owner,
-   2026-12-30). Under that the portrait is over the paragraph, from the third column. */
+   stand side by side on one screen (owner, 2026-12-30). The portrait starts on the same line as
+   the services' names under it (--shared-edge; owner, 2026-12-31). Under that the portrait is over the paragraph, from the third column. */
 .editorial {
   display: grid;
   gap: var(--section-gap);
@@ -34,11 +34,16 @@
   /* Never taller than the screen, so the two are seen together. */
   .portrait {
     order: 0;
-    grid-column: 8 / 13;
-    aspect-ratio: 4 / 5;
-    width: 100%;
+    grid-column: 7 / 13;
+    /* The shape of the services' photo under it. */
+    aspect-ratio: 5 / 4;
     max-height: calc(100svh - 2 * var(--edge));
-    margin-left: 0;
+    margin-left: var(--shared-edge);
+  }
+
+  /* Cut above the hands, not through them. */
+  .image {
+    object-position: center top;
   }
 }
 

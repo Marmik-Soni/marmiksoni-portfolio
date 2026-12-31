@@ -4,16 +4,10 @@ import { prefersReducedMotion, SERVICES } from '@/lib/motion';
 /**
  * One text changes into another line by line (the owner's recording, 2026-12-30): each line in
  * a mask of its own, the old ones leave through the top one after another, then the new ones
- * rise from below.
- *
- * Never more than one text at a time. While the old one leaves, a new choice only changes what
- * comes next; while the new one arrives, it turns round from where it is. So a mouse running
- * over all the names shows the last one's text, and nothing piles up.
+ * rise from below. `takeTurns` lets one change be read before the next.
  */
 export function switchText(texts: HTMLElement[]) {
-  let wanted = 0;
   let shown = 0;
-  let leaving = false;
   let split: SplitText | null = null;
   let playing: gsap.core.Tween | null = null;
 
@@ -30,49 +24,38 @@ export function switchText(texts: HTMLElement[]) {
     split = null;
   };
 
-  const lines = (index: number) => {
-    split ??= SplitText.create(texts[index], { type: 'lines', mask: 'lines', aria: 'none' });
+  const lines = () => {
+    split ??= SplitText.create(texts[shown], { type: 'lines', mask: 'lines', aria: 'none' });
     return split.lines;
   };
 
   /** All its lines together take the same time, however many there are. */
-  const spread = (amount: number) => ({ amount });
-
-  const arrive = () => {
-    clear();
-    leaving = false;
-    shown = wanted;
-    show(shown);
-    const { duration, ease, stagger } = SERVICES.arrive;
-    playing = gsap.fromTo(
-      lines(shown),
-      { yPercent: 100 },
-      { yPercent: 0, duration, ease, stagger: spread(stagger), onComplete: clear }
-    );
-  };
-
-  const leave = () => {
-    playing?.kill();
-    leaving = true;
-    const { duration, ease, stagger } = SERVICES.leave;
-    playing = gsap.to(lines(shown), {
-      yPercent: -100,
-      duration,
-      ease,
-      stagger: spread(stagger),
-      onComplete: arrive,
-    });
-  };
+  const timing = ({ duration, ease, stagger }: (typeof SERVICES)['leave' | 'arrive']) => ({
+    duration,
+    ease,
+    stagger: { amount: stagger },
+  });
 
   return {
-    choose(index: number) {
-      if (index === wanted) return;
-      wanted = index;
-      if (prefersReducedMotion()) {
+    show(index: number) {
+      const arrive = () => {
         clear();
         shown = index;
         show(index);
-      } else if (!leaving) leave();
+        if (prefersReducedMotion()) return;
+        playing = gsap.fromTo(
+          lines(),
+          { yPercent: 100 },
+          { yPercent: 0, ...timing(SERVICES.arrive), onComplete: clear }
+        );
+      };
+      if (prefersReducedMotion()) return arrive();
+      playing?.kill();
+      playing = gsap.to(lines(), {
+        yPercent: -100,
+        ...timing(SERVICES.leave),
+        onComplete: arrive,
+      });
     },
     stop: clear,
   };

@@ -153,7 +153,7 @@
   }
 
   .names {
-    --size: calc(100cqi / 11.3);
+    --size: calc(100cqi / 10.6);
     --pitch: 1.2;
   }
 }
@@ -161,6 +161,11 @@
 @media (min-width: 1024px) {
   .process {
     margin-top: var(--section-gap);
+  }
+
+  /* On the line the portrait above starts on. */
+  .words {
+    margin-left: var(--shared-edge);
   }
 }
 

@@ -68,17 +68,59 @@ test.describe('with a mouse', () => {
     expect(await shown(page)).toEqual(only(3));
   });
 
-  test('scrolling past with a still mouse changes nothing', async ({ page }) => {
-    await toServices(page, 700);
-    const box = (await name(page, 0).boundingBox())!;
-    await page.mouse.move(box.x + 80, 400);
-    await page.waitForTimeout(300);
-    for (let i = 0; i < 9; i += 1) {
-      await page.mouse.wheel(0, 100);
-      await page.waitForTimeout(80);
+  // The owner, 2026-12-31: "when someone jumps first to last, it should simply skip the rest".
+  test('going from the first name to the last skips the ones between', async ({ page }) => {
+    await toServices(page);
+    await page.evaluate(() => {
+      const seen = new Set<string>();
+      Object.assign(window, { seen });
+      const look = () => {
+        document.querySelectorAll('#process :is(img, p)').forEach((el) => {
+          if (el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+            seen.add(el.getAttribute('alt') ?? el.id);
+        });
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    for (const index of [0, 1, 2, 3, 4]) {
+      const box = (await name(page, index).boundingBox())!;
+      await page.mouse.move(box.x + 80, box.y + box.height / 2);
+      if (index < 4) await page.waitForTimeout(70);
     }
     await page.waitForTimeout(SETTLED);
-    expect(await shown(page)).toEqual(only(0));
+    expect(await shown(page)).toEqual(only(4));
+    // Two photos and two texts: the first and the last.
+    const seen = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
+    expect(seen).toHaveLength(4);
+  });
+
+  // The owner, 2026-12-31: "the hover doesn't work unless the scroll finishes".
+  test('hover works while the page scrolls under a still mouse', async ({ page }) => {
+    await toServices(page, 420);
+    const box = (await name(page, 0).boundingBox())!;
+    await page.mouse.move(box.x + 80, box.y - 40);
+    // Scrolling all the time: one small step per frame, until the third name is under the mouse.
+    const pitch = (await name(page, 1).boundingBox())!.y - box.y;
+    const during = await page.evaluate(
+      (distance) =>
+        new Promise<number>((resolve) => {
+          const from = window.scrollY;
+          const start = performance.now();
+          const step = (now: number) => {
+            const y = Math.min(distance, (now - start) * 0.25);
+            window.scrollTo({ top: from + y, behavior: 'instant' });
+            if (y < distance) return requestAnimationFrame(step);
+            const names = [...document.querySelectorAll('#process button')];
+            resolve(names.findIndex((el) => el.getAttribute('aria-pressed') === 'true'));
+          };
+          requestAnimationFrame(step);
+        }),
+      40 + pitch * 2.6
+    );
+    expect(during, 'the name lit when the page stops').toBe(2);
+    await page.waitForTimeout(SETTLED);
+    expect(await shown(page)).toEqual(only(2));
   });
 
   test('the keyboard chooses a service', async ({ page }) => {
@@ -99,6 +141,9 @@ test.describe('with a mouse', () => {
       ].map((el) => el.getBoundingClientRect().toJSON())
     );
     expect(text.right).toBeLessThan(portrait.left);
+    // One line down the page (the owner, 2026-12-31).
+    const names = (await name(page, 0).boundingBox())!;
+    expect(Math.abs(names.x - portrait.left)).toBeLessThan(1);
     expect(
       Math.max(text.bottom, portrait.bottom) - Math.min(text.top, portrait.top)
     ).toBeLessThanOrEqual(810);
