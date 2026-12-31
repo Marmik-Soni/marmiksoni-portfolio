@@ -38,6 +38,11 @@
   object-fit: cover;
 }
 
+/* The photos are light: a step down, so they do not glare on the dark page. */
+:global([data-theme='dark']) .photo img {
+  filter: brightness(0.86);
+}
+
 /* ── The names ─────────────────────────────────────────────── */
 /* What their size is worked out from (cqi). */
 .words {

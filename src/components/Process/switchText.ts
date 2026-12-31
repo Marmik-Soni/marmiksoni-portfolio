@@ -1,20 +1,17 @@
 import { gsap, SplitText } from '@/lib/gsap';
-import { prefersReducedMotion, SERVICES } from '@/lib/motion';
+import { prefersReducedMotion, REVEAL, SERVICES } from '@/lib/motion';
 
 /**
- * One text changes into another line by line (the owner's recording, 2026-12-30): each line in
- * a mask of its own, the old ones leave through the top one after another, then the new ones
- * rise from below. `takeTurns` lets one change be read before the next.
+ * One text changes into another: the old one fades out, then the new one arrives with the
+ * site's own reveal (`REVEAL`), line by line. Another text wanted meanwhile takes over: the old
+ * one goes out only once, however many names were passed.
  */
 export function switchText(texts: HTMLElement[]) {
   let shown = 0;
+  let wanted = 0;
+  let leaving = false;
   let split: SplitText | null = null;
-  let playing: gsap.core.Tween | null = null;
-
-  const show = (index: number) =>
-    texts.forEach((el, i) => {
-      el.style.visibility = i === index ? 'visible' : 'hidden';
-    });
+  let playing: gsap.core.Animation | null = null;
 
   /** Whole again: plain text, which wraps by itself when the window changes. */
   const clear = () => {
@@ -24,38 +21,34 @@ export function switchText(texts: HTMLElement[]) {
     split = null;
   };
 
-  const lines = () => {
-    split ??= SplitText.create(texts[shown], { type: 'lines', mask: 'lines', aria: 'none' });
-    return split.lines;
+  const arrive = () => {
+    clear();
+    leaving = false;
+    shown = wanted;
+    texts.forEach((el, i) => {
+      el.style.visibility = i === shown ? 'visible' : 'hidden';
+      el.style.opacity = '';
+    });
+    if (prefersReducedMotion()) return;
+    split = SplitText.create(texts[shown], { type: 'lines', aria: 'none' });
+    const { from, duration, ease, fade, stagger } = REVEAL;
+    playing = gsap
+      .timeline({ onComplete: clear })
+      .from(split.lines, { yPercent: from, duration, ease, stagger }, 0)
+      .from(split.lines, { opacity: 0, ...fade, stagger }, 0);
   };
-
-  /** All its lines together take the same time, however many there are. */
-  const timing = ({ duration, ease, stagger }: (typeof SERVICES)['leave' | 'arrive']) => ({
-    duration,
-    ease,
-    stagger: { amount: stagger },
-  });
 
   return {
     show(index: number) {
-      const arrive = () => {
-        clear();
-        shown = index;
-        show(index);
-        if (prefersReducedMotion()) return;
-        playing = gsap.fromTo(
-          lines(),
-          { yPercent: 100 },
-          { yPercent: 0, ...timing(SERVICES.arrive), onComplete: clear }
-        );
-      };
+      wanted = index;
       if (prefersReducedMotion()) return arrive();
-      playing?.kill();
-      playing = gsap.to(lines(), {
-        yPercent: -100,
-        ...timing(SERVICES.leave),
-        onComplete: arrive,
-      });
+      if (leaving) return;
+      if (index === shown) return;
+      leaving = true;
+      // Whatever has arrived of it so far goes, from where it is.
+      playing?.pause();
+      const old = texts[shown];
+      playing = gsap.to(old, { opacity: 0, ...SERVICES.leave, onComplete: arrive });
     },
     stop: clear,
   };

@@ -92,21 +92,17 @@ export const REVEAL_PICTURE = {
 
 /**
  * The services on the home page (components/Process): choosing another name changes the photo
- * and the text (the owner's reference and recording, 2026-12-30).
+ * and the text (the owner's reference, 2026-12-30). The new text arrives on REVEAL's clock.
  */
 export const SERVICES = {
-  /** The photo's fade: it sets off and lands softly. The reference's 0.3s, most of it in the
-   *  first tenth, was "being flashbanged" with ours (the owner, 2026-12-31). */
-  photo: { duration: 0.75, ease: 'sine.inOut' },
+  /** The photo's fade: it answers at once and lands softly. 0.75s was "super super slow", 0.3s
+   *  "flashbanged" with white screens beside black hands (the owner, 2026-12-31). */
+  photo: { duration: 0.5, ease: 'sine.out' },
   /** ms the mouse or the keyboard stays on a name before the photo and the text follow (the name
    *  itself lights up at once): the names on the way to another are skipped. */
-  rest: 150,
-  /** ms a change has to itself before the next may start: the photo is in, the text readable. */
-  turn: 850,
-  /** The text's lines, measured on the recording: out through the top, then in from below.
-   *  `stagger` is what all the lines together add, whatever their number. */
-  leave: { duration: 0.24, ease: 'power2.in', stagger: 0.08 },
-  arrive: { duration: 0.7, ease: 'expo.out', stagger: 0.14 },
+  rest: 100,
+  /** The old text's way out. */
+  leave: { duration: 0.16, ease: 'power1.in' },
 } as const;
 
 /** Wait before above-the-fold text starts on first load. */

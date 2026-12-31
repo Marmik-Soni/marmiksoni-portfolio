@@ -257,25 +257,27 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
   screen together.
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
   the longest text decides the room.
-- **The photo** (`fadePhotos.ts`): a plain, soft fade over the old one, which stays solid under
-  it. No movement, no zoom (a slow melt with a zoom and a slide from below were turned down). The
-  reference's own 0.3s was too hard on the eyes with our photos (the owner, 2026-12-31).
-- **The text** (`switchText.ts`): each line in its own mask; the old lines leave through the
-  top one after another, then the new ones rise from below. The owner likes it as it is.
-- **Taking turns** (`takeTurns.ts`): the name lights up at once, but the photo and the text
-  follow only when the mouse stays on it (`SERVICES.rest`), so going from the first to the last
-  skips the ones between. A change that has started is finished (`SERVICES.turn`), then the last
-  one wanted comes. So there are never more than two photos or one text on show.
+- **The photo** (`fadePhotos.ts`): a plain fade over the old one, which stays solid under it.
+  No movement, no zoom (a slow melt with a zoom and a slide from below were turned down). Half a
+  second, setting off at once: 0.75s was "super super slow" (the owner, 2026-12-31).
+- **The text** (`switchText.ts`): the old one fades out quickly, then the new one arrives with the
+  site's own reveal (`REVEAL`), line by line. The masks of the reference were tried first.
+- **Skipping**: the name lights up at once, but the photo and the text follow only when the mouse
+  stays on it (`SERVICES.rest`), so going from the first to the last skips the ones between. A
+  choice made during a change takes over from what is on show; nothing queues. There is never
+  more than one text on show.
 - **The names**: the chosen one in full colour with a dot, the others at 48% (3 to 1 on the
   page, large text). Their rows touch, so the mouse is never between two.
 - Hover works while the page scrolls too, the mouse still or not (the owner, 2026-12-31): the
   name that is under the mouse is the chosen one.
   Touch: a tap. Keyboard: focus. Reduced motion: it changes at once.
-- The pictures (`public/images/services`) are photos of hands in silhouette (Lorin Both,
-  Unsplash License: commercial use, no credit needed), in neutral grey, with this website's own
-  screens on the devices, in its dark theme. **Keep the screens dark and the wall a middle grey**:
-  white screens beside black hands flashed at every change ("I am being flashbanged", the owner,
-  2026-12-31). No generated images and no made-up clients. The owner turned down one
+- The pictures (`public/images/services`) are photos of hands (Lorin Both, Unsplash License:
+  commercial use, no credit needed). They were taken as silhouettes; the skin is the photos' own,
+  brought up from the shadows. **An off-white wall, light screens and natural hands, all equally
+  bright**: with white screens beside black hands every change flashed ("I am being
+  flashbanged"), and an all-dark set was "too dark on bright mode" (the owner, 2026-12-31). The
+  devices differ on purpose: one scene for all five felt like an "easy way out". On the dark page
+  they are dimmed a little. No generated images and no made-up clients. The owner turned down one
   with code on the screen. If the hero changes, the screens need taking again.
 - The text is in `src/content/process.ts` and is **draft copy**. Tests:
   `tests/browser/services.spec.ts`.

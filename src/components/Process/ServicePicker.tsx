@@ -9,7 +9,6 @@ import { SERVICES } from '@/lib/motion';
 import { fadePhotos } from './fadePhotos';
 import styles from './Process.module.css';
 import { switchText } from './switchText';
-import { takeTurns } from './takeTurns';
 
 /**
  * The photo, the names and the text. One service is always chosen, the first to begin with.
@@ -19,18 +18,25 @@ import { takeTurns } from './takeTurns';
 export function ServicePicker({ services }: { services: ProcessStep[] }) {
   const root = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState(0);
-  const moves = useRef<ReturnType<typeof takeTurns>>(null);
+  /** Changes the photo and the text, once the choice has stood for `wait` ms. */
+  const change = useRef<(index: number, wait?: number) => void>(null);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
     const photos = fadePhotos([...el.querySelectorAll<HTMLElement>('[data-service-photo]')]);
     const text = switchText([...el.querySelectorAll<HTMLElement>('[data-service-text]')]);
-    const turns = takeTurns((index) => {
-      photos.show(index);
-      text.show(index);
-    });
-    moves.current = turns;
+    let waiting = 0;
+    let shown = 0;
+    change.current = (index, wait = 0) => {
+      window.clearTimeout(waiting);
+      waiting = window.setTimeout(() => {
+        if (index === shown) return;
+        shown = index;
+        photos.show(index);
+        text.show(index);
+      }, wait);
+    };
 
     // Near the screen: the other photos are loaded and unpacked before they are needed.
     const near = new IntersectionObserver(
@@ -48,16 +54,16 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
 
     return () => {
       near.disconnect();
-      turns.stop();
+      window.clearTimeout(waiting);
       photos.stop();
       text.stop();
-      moves.current = null;
+      change.current = null;
     };
   }, []);
 
   const choose = (index: number, wait?: number) => {
     setChosen(index);
-    moves.current?.choose(index, wait);
+    change.current?.(index, wait);
   };
 
   // The name under the mouse, whether the hand moves or the page scrolls under it (the owner,
@@ -77,7 +83,7 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
       // Moving through the names with the keyboard scrolls the page too: that choice stands.
       if (index < 0 || el.querySelector('button:focus-visible')) return;
       setChosen(index);
-      moves.current?.choose(index, SERVICES.rest);
+      change.current?.(index, SERVICES.rest);
     };
     const onMove = (event: PointerEvent) => {
       mouse = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null;
