@@ -1,5 +1,5 @@
 /* The site's one button: used by the footer call to action, "All work", "Show more",
-   "Back home", the contact form's Send and, small (`.small`), "Case study". Works on <a>
+   "Back home" and the contact form's Send. Works on <a>
    and <button>. Sizing comes from the --p curve.
 
    It is a filled grey pill, with no outline (owner, 2026-12-06: "I like the case study
@@ -73,20 +73,6 @@
     padding-left var(--sweep) var(--sweep-ease),
     padding-right var(--sweep) var(--sweep-ease),
     color var(--word-time) ease var(--word-delay);
-}
-
-/* The small size, the one "Case study" has beside "Live site" (the owner asked for those
-   buttons bigger on 2026-12-04: 14.5px at 320px to 20px at 2560px, the same curve). The
-   same measures in ems, so the dot, the arrow and the slide scale with the type; the
-   padding sums to what the old chip had, plus the dot's room (the height is the old chip's
-   exactly: the border takes 1px of the padding above and below). */
-.small {
-  --pad-y: calc(0.65em - 1px);
-  --pad-x: 1.45em;
-  --dot: 0.4em;
-  --slot: 1.3em;
-  font-size: calc(14.5px + (20px - 14.5px) * var(--p));
-  white-space: nowrap;
 }
 
 /* The dot, and the fill it grows into. Over the border too (-1px), so the fill covers

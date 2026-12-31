@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { fontsLoaded } from '@/lib/fonts';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { GLIDE, prefersReducedMotion, SCROLL } from '@/lib/motion';
+import { isCovered, opened } from '@/lib/opening';
 import { glideWheel, momentum, scrollsInside } from '@/lib/wheelGlide';
 
 let activeLenis: Lenis | null = null;
@@ -153,6 +154,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     });
     glideWheel(lenis, SCROLL.glide);
     activeLenis = lenis;
+
+    // Not under the opening's cover (styles/opening.css holds the browser's own scroll).
+    if (isCovered()) {
+      lenis.stop();
+      void opened().then(() => activeLenis === lenis && lenis.start());
+    }
 
     // Smooth-scroll same-page links like <a href="#contact">. Lenis's own
     // `anchors` option doesn't cancel the browser's native jump, and the two

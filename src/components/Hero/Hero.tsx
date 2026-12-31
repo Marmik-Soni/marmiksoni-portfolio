@@ -14,8 +14,8 @@ export function Hero() {
       <p className={`${styles.lede} trim sans`} data-reveal="">
         shaping web experiences around user journeys and business goals.
       </p>
-      {/* Phones and small tablets only: the portrait fills what is left of the first
-          screen. Wider screens have it in the next section (Editorial), and a hidden
+      {/* Phones only, and small windows: the portrait fills what is left of the first
+          screen. Other screens have it in the next section (Editorial), and a hidden
           lazy image is never downloaded. */}
       <Picture when="load" className={styles.portrait}>
         <Image

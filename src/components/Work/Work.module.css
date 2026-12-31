@@ -1,7 +1,7 @@
 /* Work: the projects, one after another, in normal scroll (nothing pins or
    steps). Each is one wide photo on the left (the first eight of twelve columns) and
    a text column at its right: the title at the top with the short description right under
-   it, then the areas of expertise, and two small buttons at the bottom. Both ends sit 10px
+   it, and one line at the bottom: what was done, and "Case study". Both ends sit 10px
    inside the photo's edges. */
 .work {
   /* Between projects, and above "All work". The second line is a phone's: roomier, so a
@@ -26,9 +26,14 @@
 }
 
 .frame {
-  /* The least space between the text column's two ends (title, description and
-     expertise, then the buttons), and between the text and the photo when they stack on a phone. */
+  /* Between the photo and the text when they stack on a phone. */
   --stack: calc(20px + (40px - 20px) * var(--p));
+  /* Between the title, the description and the last line. */
+  --text-gap: calc(16px + (28px - 16px) * var(--p));
+
+  /* The description and the last line. The second line takes over from about 1366px, so they
+     keep up with a big screen. */
+  --text: max(calc(15px + (20px - 15px) * var(--p)), calc(11px + (25px - 11px) * var(--p)));
 
   /* The link below covers the whole project. */
   position: relative;
@@ -57,8 +62,8 @@
 
 /* ── Photo and text column ─────────────────────────────────── */
 /* The 12-column grid: the photo in the first eight columns, the text in the last four.
-   The text column is as tall as the photo (stretch): the title, description and expertise
-   hang from its top and the buttons rest on its bottom, so the column has
+   The text column is as tall as the photo (stretch): the title and description
+   hang from its top and the last line rests on its bottom, so the column has
    the photo's height instead of a void under a short block of text (the owner found
    the title-over-photo layouts unbalanced twice, 2026-12-04, and chose this one from
    four sketches). The markup has the text first (the heading before the picture); the
@@ -70,7 +75,7 @@
   align-items: stretch;
 }
 
-/* The title, description and expertise at the top, the buttons at the bottom, on one left
+/* The title and description at the top, the last line at the bottom, on one left
    edge, 10px in from the photo's top and bottom: exactly level with it looked off (the owner,
    2026-12-29).
    Spaced with `gap` (the least space between them on a short photo), never margins
@@ -82,8 +87,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--stack);
+  gap: var(--text-gap);
   padding: 10px 0 10px var(--gap);
 }
 
@@ -91,63 +95,46 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: calc(16px + (28px - 16px) * var(--p));
+  gap: var(--text-gap);
 }
 
 .tagline {
   --L: 1.4;
   max-width: 26em;
-  font-size: max(16px, calc(15px + (20px - 15px) * var(--p)));
+  font-size: max(16px, var(--text));
   text-wrap: pretty;
 }
 
-/* Highlighted, in the project's own pastel (the owner, 2026-12-29, after a reference), and
-   not like the buttons: small, flat, square-cornered, and up here with the text, away from
-   them. The ink is fixed dark on that fixed colour; a project with no pastel gets the grey
-   of the theme. */
-.expertise {
-  list-style: none;
+/* ── The last line ─────────────────────────────────────────── */
+/* What was done, in grey, and "Case study" at the other end (the owner, 2026-12-31): no tags, no
+   buttons. "Live site" is in the case study. */
+.foot {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45em;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  width: 100%;
+  /* At the bottom of the column. */
+  margin-top: auto;
+  font-size: var(--text);
+}
+
+.what {
+  color: var(--soft);
   font-family: var(--font-2);
-  font-size: calc(13px + (17px - 13px) * var(--p));
-  font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
-.expertise li {
-  padding: 0.4em 0.65em;
-  border-radius: 4px;
-  background: var(--line);
-}
-
-.expertise[style] li {
-  background: var(--tag);
-  color: #161616;
-}
-
-/* ── Buttons ───────────────────────────────────────────────── */
 /* Above the cover link below, which would otherwise catch the clicks. */
-.actions {
+.link {
   position: relative;
   z-index: 3;
 }
 
-/* They come in with the text of the frame (RevealItem), which has no mask to cut them. */
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(6px + (10px - 6px) * var(--p));
-}
-
-/* The buttons are chips (components/Chip): small tinted pills, the quiet cousins of
-   the shared pill button. */
-
 /* ── Photo ─────────────────────────────────────────────────── */
 /* One wide photo, the two pictures of the reference taken as one: 16:10 (the
-   reference's pair measures 518 by 325), the first eight columns. 3:2 on phones, the
-   shape of the pictures themselves (below). */
+   reference's pair measures 518 by 325), the first eight columns. 4:3 on the cards (below). */
 .photo {
   grid-column: 1 / 9;
   grid-row: 1;
@@ -163,7 +150,7 @@
   position: absolute;
   left: 12px;
   bottom: 12px;
-  /* Above the buttons' level: it steps aside for them itself (Work.tsx). */
+  /* Above "Case study": it steps aside for it itself (Work.tsx). */
   z-index: 4;
   padding: 0.7em 1.3em;
   border-radius: 999px;
@@ -225,40 +212,88 @@
   z-index: 2;
 }
 
-/* ── Phones ────────────────────────────────────────────────── */
-/* The photo across the page, then title, description, expertise and buttons, in the order of
-   the desktop's columns. The picture is what tells the projects from the steps above. */
-@media (max-width: 768px) {
+/* ── Cards: phones and upright tablets ─────────────────────── */
+/* A calm card, read straight down (the owner, 2026-12-31, after two references; the page was
+   "so cramped up"): the picture, the title, the description, then the last line. */
+@media (max-width: 768px), (max-width: 1023px) and (orientation: portrait) {
+  .work {
+    /* A hairline stands in the middle of it, between two projects. */
+    --row-gap: calc(92px + 40px * var(--p));
+  }
+
+  .frame {
+    --stack: calc(28px + 16px * var(--p));
+    --text-gap: calc(22px + 10px * var(--p));
+    --text: 16px;
+  }
+
   .title {
     padding-bottom: 0;
   }
 
+  .tagline {
+    color: var(--soft);
+  }
+
   .body {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    /* The photo has no width of its own: it must stretch across the page. */
+    /* The photo has no width of its own: it must stretch across the card. */
     align-items: stretch;
     justify-content: flex-start;
     gap: var(--stack);
   }
 
+  /* The words sit 10px in from the photo's edges. */
   .aside {
-    justify-content: flex-start;
-    padding: 0;
+    flex: 1;
+    gap: calc(18px + 10px * var(--p));
+    padding: 0 10px;
+  }
+
+  /* The still "See more" (reduced motion with a mouse) has no corner to rest in here. */
+  @media (prefers-reduced-motion: reduce) {
+    .label {
+      display: none;
+    }
   }
 
   .photo {
     order: -1;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 4 / 3;
   }
 }
 
-/* The still "See more" in a narrow window: the photo's corner is not the project's here. The
-   photo is as wide as the page and starts the project, so its height is known. */
-@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
-  .label {
-    top: calc((100vw - 2 * var(--px)) * 2 / 3 - 12px);
-    bottom: auto;
-    translate: 0 -100%;
+@media (max-width: 699px) {
+  .frame + .frame::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--row-gap) / -2) 0 auto;
+    height: 1px;
+    background: var(--line);
+  }
+}
+
+/* Two cards side by side, their last lines level. */
+@media (min-width: 700px) and (max-width: 768px),
+  (min-width: 700px) and (max-width: 1023px) and (orientation: portrait) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--columns);
+  }
+}
+
+/* Both ends of the last line have to fit it: the narrowest phones, and a phone on its side. */
+@media (max-width: 343px) {
+  .foot {
+    font-size: 15px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 1023px) {
+  .foot {
+    font-size: 13px;
   }
 }

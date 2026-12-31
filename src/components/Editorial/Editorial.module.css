@@ -1,31 +1,22 @@
-/* Frame 2 (docs/FRAME_PLAN.md): the portrait on the right with the About text beside
-   it. The text's first capitals meet the portrait's top edge, at every width. The row
-   is as tall as the taller of the two; the portrait stretches (and crops) if the text
-   is ever taller. */
+/* Frame 2 (docs/FRAME_PLAN.md): the large About paragraph and the portrait. From 1024px up they
+   stand side by side on one screen (owner, 2026-12-30). The portrait starts on the same line as
+   the services' names under it (--shared-edge; owner, 2026-12-31). So they do on a tablet held
+   upright and on a phone on its side. A phone held upright has the portrait in the hero, and
+   what is left (a low, wide window) has it over the paragraph, from the third column. */
 .editorial {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  column-gap: calc(15px + (48px - 15px) * var(--p));
-  row-gap: var(--block-gap);
-  margin-top: var(--section-gap);
-  align-items: stretch;
+  gap: var(--section-gap);
+  /* The hero ends one page edge above the screen's bottom: that is part of the space. */
+  margin-top: calc(var(--section-gap) - var(--edge));
 }
 
-.imageWrapper {
+.portrait {
   position: relative;
-  grid-column: 7 / -1;
-  grid-row: 1;
+  order: -1;
+  aspect-ratio: 16 / 9;
+  margin-left: calc((100% - 11 * var(--gap)) / 12 * 2 + 2 * var(--gap));
   overflow: hidden;
   border-radius: 4px;
-  margin-left: calc(-0.5 * (15px + (48px - 15px) * var(--p)));
-  width: calc(100% + 0.5 * (15px + (48px - 15px) * var(--p)));
-}
-
-/* 16:9 is the shortest the portrait gets. */
-.imageWrapper::before {
-  content: '';
-  display: block;
-  padding-top: 56.25%;
 }
 
 .image {
@@ -33,60 +24,83 @@
   object-position: center 20%;
 }
 
-/* The two text blocks are trimmed to their capitals and baselines (.trim), so
-   they are spaced with gap, never margins: one blank line between them. */
-.textWrapper {
-  --lead-size: calc(18px + (26px - 18px) * var(--p));
-
-  grid-column: 1 / 6;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--lead-size) * 1.45);
-}
-
-.lead {
-  --L: 1.45;
-  font-size: var(--lead-size);
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  text-wrap: pretty;
-}
-
-/* The closing line, one line down and in the lighter grey. */
-.aside {
-  color: var(--soft);
-}
-
-/* Phones: the portrait, then the text, at the page margins. */
-@media (max-width: 768px) {
-  .imageWrapper {
-    grid-column: 1 / -1;
-    margin-left: 0;
-    width: 100%;
+@media (min-width: 1024px) {
+  .editorial {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
   }
 
-  .textWrapper {
-    grid-column: 1 / -1;
-    grid-row: 2;
+  .text {
+    grid-column: 1 / 7;
+  }
+
+  /* Never taller than the screen, so the two are seen together. */
+  .portrait {
+    order: 0;
+    grid-column: 7 / 13;
+    /* As tall as the services' photo under it (26:19, six columns wide). */
+    aspect-ratio: 5 / 4;
+    max-height: calc(100svh - 2 * var(--edge));
+    margin-left: var(--shared-edge);
+  }
+
+  /* Cut above the hands, not through them. */
+  .image {
+    object-position: center top;
   }
 }
 
-/* The portrait is in the hero here (the same condition as in Hero.module.css), so the
-   text stands alone, from the column the Process titles start at. */
+/* The portrait is in the hero here (the same condition as in Hero.module.css). */
 @media (max-width: 899px) and (min-height: 480.02px), (max-width: 559.98px) {
-  .imageWrapper {
+  .portrait {
     display: none;
   }
+}
 
-  .textWrapper {
-    grid-column: 3 / -1;
-    grid-row: 1;
+/* A tablet held upright: one screen with the headline (Hero.module.css, which leaves the space
+   above and below). */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  .editorial {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--columns);
+    align-items: start;
+    margin-top: 0;
+  }
+
+  /* The first line's capitals are 10px under the photo's top edge. */
+  .text > p {
+    margin-top: calc(10px - 0.07em);
+  }
+
+  .portrait {
+    display: block;
+    order: 0;
+    aspect-ratio: 5 / 4;
+    margin: 0;
+  }
+
+  .image {
+    object-position: center top;
   }
 }
 
-@media (max-width: 768px) and (min-height: 480.02px), (max-width: 559.98px) {
-  .textWrapper {
-    grid-column: 1 / -1;
+/* A phone on its side: the two beside each other, on one screen with the browser's bar. */
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 1023px) {
+  .editorial {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--gap) * 2);
+    align-items: center;
+  }
+
+  .portrait {
+    display: block;
+    order: 0;
+    aspect-ratio: auto;
+    height: calc(100svh - 48px);
+    margin: 0;
+  }
+
+  .image {
+    object-position: center top;
   }
 }

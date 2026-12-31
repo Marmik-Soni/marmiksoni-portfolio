@@ -19,7 +19,7 @@ import { FROM_MENU_CLASS, prefersReducedMotion, TRANSITION_CLASS } from '@/lib/m
 import { closeGate } from '@/lib/pageGate';
 import { forgetRestored } from '@/lib/restored';
 import { arriveAtEntry, keepScrollPositions, leaveEntry } from '@/lib/scrollMemory';
-import { finishTap, tapIn } from '@/lib/tap';
+import { finishTap, tapIn, tapLeft } from '@/lib/tap';
 
 /**
  * Page transition: one masked window, once.
@@ -45,8 +45,8 @@ type Navigate = (href: string, link: HTMLElement, options: Options) => void;
 interface Options {
   /** Runs once the new page replaces the old one: for what sits on top of the page. */
   covered?: () => void;
-  /** Runs just before the old page is photographed. */
-  beforePhoto?: () => void;
+  /** The pill that was pressed, finished as the old page is photographed. */
+  pill?: HTMLElement;
 }
 
 /** One page change, whatever asked for it. */
@@ -98,7 +98,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   useClicksDuringTransition(running);
 
   const change = useCallback(
-    ({ url, animate = true, scrollTo, link, go, covered, beforePhoto }: Change & Options) => {
+    ({ url, animate = true, scrollTo, link, go, covered, pill }: Change & Options) => {
       const root = document.documentElement;
       let done = false;
       let inPlace = false;
@@ -147,7 +147,13 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        beforePhoto?.();
+        // The page is here before the tap has been seen: only for what is left of it (tap.ts).
+        const left = pill ? tapLeft(pill) : 0;
+        if (left > 0) {
+          window.setTimeout(play, left);
+          return;
+        }
+        if (pill) finishTap(pill);
         // The window's CSS only applies while this class is on <html>. It also
         // tells the new page's text to wait for the window (TRANSITION_REVEAL_DELAY).
         root.classList.add(TRANSITION_CLASS);
@@ -324,9 +330,9 @@ const PRESSABLE = 'a[href], button, input, textarea, select, label';
 
 /** next/link that changes page with the transition. `onCovered` runs once the new page
  *  replaces the old one: for things that sit on top of the page and must go.
- *  `settle`: a pill. It is never waited for: whatever it was doing (a hover's sweep, a tap's
- *  way in, `tapIn`, lib/tap.ts) is put at its end the moment the old page is photographed, so
- *  the picture holds a finished pill and not a blob. */
+ *  `settle`: a pill. Whatever it was doing (a hover's sweep, a tap's way in, lib/tap.ts) is put
+ *  at its end the moment the old page is photographed, so the picture holds a finished pill and
+ *  not a blob. A tap is always seen first: the page loads meanwhile. */
 export function TransitionLink({
   href,
   onNavigate,
@@ -341,6 +347,7 @@ export function TransitionLink({
   return (
     <Link
       {...props}
+      data-tap={settle ? '' : undefined}
       href={href}
       onClick={(event) => {
         onClick?.(event);
@@ -358,7 +365,7 @@ export function TransitionLink({
         event.preventDefault();
         navigate(href, link, {
           covered: onCovered,
-          beforePhoto: settle ? () => finishTap(link) : undefined,
+          pill: settle ? link : undefined,
         });
       }}
     />

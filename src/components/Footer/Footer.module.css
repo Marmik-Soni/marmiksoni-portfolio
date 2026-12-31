@@ -287,3 +287,36 @@
     border-top: 1px solid var(--rule);
   }
 }
+
+/* A phone, both ways: the message in the middle of the screen, copyright and time at the bottom,
+   and no socials (the owner, 2026-12-31). The contact page keeps them: there they are its details. */
+@media (max-width: 599px), (max-height: 480px) and (max-width: 1023px) {
+  .footer {
+    padding-top: 0;
+  }
+
+  .footer .connect {
+    display: none;
+  }
+
+  /* Out of the way, so the message is centred on the whole screen. */
+  .footer .bottom {
+    position: absolute;
+    inset: auto var(--px) 0;
+  }
+
+  .footer .meta {
+    flex: 1;
+    justify-content: space-between;
+    /* Both on one line at 320px. */
+    column-gap: 16px;
+    white-space: nowrap;
+    padding-top: 0;
+    border: 0;
+  }
+
+  .cta::before,
+  .cta::after {
+    min-height: 0;
+  }
+}

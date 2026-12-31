@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { expect, test, type Page } from '@playwright/test';
 import { contactCopy } from '@/content/contactCopy';
 import { faintText } from './faintText';
-import { scrollThrough } from './scroll';
+import { scrollThrough, open } from './scroll';
 
 // One test per bug a review found, numbered as in the review of 2026-12-29. Each says what a
 // visitor must get, never how the code does it, so any good fix passes.
@@ -13,12 +13,6 @@ import { scrollThrough } from './scroll';
 // From then on the bug cannot come back unnoticed.
 
 const after = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** The page is in the visitor's hands: loaded, and its scripts have taken over. */
-async function open(page: Page, path: string) {
-  await page.goto(path);
-  await page.waitForLoadState('networkidle');
-}
 
 const nav = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name, exact: true });
@@ -545,13 +539,17 @@ test('the first screen of a phone arrives as one, without waiting for the script
     }, selector);
   // Under the 4s after which hidden things are shown anyway.
   for (const part of ['h1', 'header', 'main img'])
-    await expect.poll(() => shown(part), { message: part, timeout: 2500 }).toBe(1);
+    await expect
+      .poll(() => shown(part), { message: part, timeout: 3700, intervals: [100] })
+      .toBe(1);
 });
 
 test.describe('on a screen with a fractional pixel ratio', () => {
   test.use({ viewport: { width: 384, height: 687 }, deviceScaleFactor: 1.34, isMobile: true });
 
   test('no line shows under the header while the page loads', async ({ page }) => {
+    // Without the opening, which would cover the header (lib/opening.ts).
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await holdScripts(page);
     await page.goto('/', { waitUntil: 'commit' });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

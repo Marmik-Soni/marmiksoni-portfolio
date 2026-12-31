@@ -17,7 +17,7 @@ How heavy a motion feels is mostly how fast it starts and how far it travels.
 | Fade | none, so a hard mask edge was visible the whole way | own clock: 0.4s, `power1.out` (see "The pale ghost" below) |
 | Position | 1.5s `power3.out` | 0.9s `butter` (1.7s `power3.out` until 2026-12-29) |
 | Gap between lines | 0.1s | 0.05s |
-| Starts when | the block's top is at 90% of the screen | at 98%, as it comes on screen (phones: 110%, just before, with a 0.25s fade and a 0.02s stagger, `revealClock`) |
+| Starts when | the block's top is at 90% of the screen | each line by itself, at 86% (see "What is scrolled to") |
 
 **Clean, not dramatic** (the owner, 2026-12-29: "clean and to the point yet minimalistic and super
 smooth"). Two versions were tried on the way and turned down: a snappy 0.8s on `power3.out` ("much
@@ -51,7 +51,79 @@ title is far bigger.)
 - The lines are given in the code (`lines`); one that does not fit wraps and moves as one piece.
 - Its typeface, Trap, is inside the stylesheet (`styles/fonts.css`), there from the first frame.
 
+## The opening (`styles/opening.css`, `lib/opening.ts`)
+
+Each time the site is loaded, a reload included, it opens with a plain screen in the page's own
+colour, and there are two moves, no more: the name opens out of its initials, then it glides to its
+place in the header. The menu (one item after another), the headline and the rest of the first
+screen arrive around it.
+
+The first move is the reveal of the owner's reference, without its pause: "M" and "S" fade in
+standing together and are already moving apart, and the other letters, which stand still beside
+their initial, come out from behind it and fade in. It is all on one clock (`--opening-name`).
+
+What the owner said on the way here (2026-12-30), so it is not tried again:
+
+- "Name going to the header is perfect."
+- "MS" standing first, then opening, then gliding was a step too many: "lots of steps now", "the
+  reveal should be super simple". Letters behind masks that stop, turn and set off again were "not
+  at all smooth".
+- The name drifting in as one piece was turned down too ("Nahhh"): "I really love the text reveal
+  from inspiration. Reveal the whole name that way at once. Fade in the initial letters."
+- 1.9s was "just too fast" and 3.3s "slower instead of calmer". The name lands about 2.55s in.
+- On an inverted screen the name was "almost lost in between transition": it keeps one colour.
+- The name is one size all the way: the header's own was made a little larger (`--bar-name`,
+  1.2 times the bar's text) and the opening uses it as it is. (It was 1.7 times larger in the
+  middle for an afternoon.)
+
+How it works:
+
+- **It is the header's own name that moves**, in pieces (`OpeningName`), so it cannot land beside
+  itself. The widths in `opening.css` are Trap's, in em: measure them again if the font or the
+  name changes.
+- **CSS from start to finish**, and only what the compositor can move, so the scripts starting
+  up do not make it stutter and a script that fails cannot leave the page covered. Do not add
+  another property to its keyframes.
+- **`--opening` is when the page comes in.** The headline and the first pictures count from it;
+  text revealed by script waits for the same moment (`opened`, in `afterFonts`), and so does the
+  scroll. On a phone it is late enough for the name to have passed the headline's place.
+- **A reload puts the visitor back where they were** (the browser does, under the cover). Further
+  down the page the header is not on screen, so there the whole name fades out where it
+  stands and the page comes up behind it (`OpeningAway`, `data-opening-away`). It closed back into
+  its initials for a moment, and the owner turned that down (2026-12-30: "once the name is loaded
+  it is not shrinking back again. It did what it had to perform, now get it gone"). A link to a
+  section opens the same way.
+- Not between pages (that is the page transition), with reduced motion, or coming back from
+  another site with the back button.
+
+## What is scrolled to (`REVEAL_SCROLL`, `lib/motion.ts`)
+
+The table above is the clock of the first screen and of the form's roll. What a visitor scrolls to
+is slower and starts later, because it has to be caught on the way (the owner, 2026-12-30: "it's
+too quick for anyone to catch up like the text is already revealed there in my laptop even before I
+reach"). Measured before, with real wheel events at 1440px: a line started at the very bottom edge
+and was solid 0.27s later, still in the bottom sixth of the screen.
+
+- **Every line has its own start**, when its top is at 86% of the screen's height. A block that
+  started as one played its last lines below the screen.
+- **1.3s for the lift, up to 0.8s for the fade**, 0.09s between lines that come in together.
+- **The fade keeps up with the scroll** (`scrollFade`): solid within about 45% of a screen of
+  travel, never under 0.4s. At a normal scroll a line is solid at about 60% of the screen. Without
+  this, a flick on a phone carries pale text to the top ("unpolished", 2026-12-29).
+- **The lift is 60% of the line, at most 26px**, so small text visibly moves and a big title does
+  not travel.
+- Text on screen before any scrolling does not wait, nor does the end of the page (`revealAt`).
+- A block with its own `trigger` (the footer) starts as one, on this slower clock.
+- If the width changes mid-reveal the text is split again, and what was on screen stays.
+- Pictures follow the same clock (`riseIn`).
+
+Turned down on the way: a phone version that started below the screen ("There is no text reveal
+animation on phone") and one at 95% with a 0.4s fade.
+
 ## The pale ghost (why the fade is short)
+
+This is about large, still things fading for a second and more. What is scrolled to now fades for
+up to 0.8s, on the owner's word (above); do not go past that.
 
 An element that is half faded in is a washed-out copy of itself. On the light
 theme that is the worst case: dark text and dark photos fading up from an almost
@@ -95,6 +167,9 @@ transform or opacity left inline.
   the text's position just before and after the reveal ends.
 
 ## The form's roll (`ContactForm/rollAnswers.ts`, `SEND.roll`)
+
+The services' text on the home page looks alike but works another way, a reel the mouse pulls:
+"The services" in `FRAME_PLAN.md`.
 
 After a message is delivered the contact form says so with the same hand as a reveal,
 not a new screen (the owner's request, 2026-12-06: "the text reveal style transition,

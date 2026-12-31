@@ -4,6 +4,7 @@ import { useTheme } from '@/components/providers/ThemeProvider';
 import { useHydrated } from '@/hooks/useHydrated';
 import { useMagnetic } from '@/hooks/useMagnetic';
 import { MAGNET } from '@/lib/motion';
+import styles from './ThemeToggle.module.css';
 
 interface ThemeToggleProps {
   className?: string;
@@ -22,13 +23,13 @@ const iconProps = {
 } as const;
 
 const Moon = () => (
-  <svg {...iconProps}>
+  <svg {...iconProps} className={styles.moon}>
     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
   </svg>
 );
 
 const Sun = () => (
-  <svg {...iconProps}>
+  <svg {...iconProps} className={styles.sun}>
     <circle cx="12" cy="12" r="5" />
     <line x1="12" y1="1" x2="12" y2="3" />
     <line x1="12" y1="21" x2="12" y2="23" />
@@ -71,7 +72,10 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       className={className}
       aria-label={`Switch to ${next} theme`}
     >
-      {next === 'dark' ? <Moon /> : <Sun />}
+      <span className={styles.icons}>
+        <Moon />
+        <Sun />
+      </span>
     </button>
   );
 }

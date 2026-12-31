@@ -11,7 +11,7 @@
 .band {
   /* The body size of the About page (the same as the contact page's details). */
   --bf: max(16px, calc(14.19px + 6.25px * var(--p)));
-  --label-fs: max(11.5px, calc(11.35px + 5px * var(--p)));
+  --label-fs: max(12px, calc(11.35px + 5px * var(--p)));
   --col-gap: calc(10.9px + 121px * var(--p));
   --pad-top: min(calc(107.9px + 65.3px * var(--p)), calc(69.7px + 196px * var(--p)));
   --pad-bottom: min(calc(143.9px + 87px * var(--p)), calc(86.7px + 283px * var(--p)));

@@ -36,25 +36,46 @@ export const REVEAL = {
   fade: { duration: 0.4, ease: 'power1.out' },
   /** Delay between consecutive lines. */
   stagger: 0.05,
-  /** ScrollTrigger start for reveals further down the page: as it comes on screen, so a
-   *  quick scroll never meets an empty space. */
-  start: 'top 98%',
 } as const;
 
 /**
- * The same reveal on a phone (768px and below), where a flick moves the page a screen in half a
- * second: on the desktop's clock whole paragraphs were still pale halfway up the screen (the
- * owner's recording, 2026-12-29: "unpolished"). It starts just before the text comes on
- * screen, fades faster and hardly staggers, so what is in view is always solid.
+ * The same reveal for what is scrolled to, slower and later. On REVEAL's own clock, started as a
+ * block came on screen, it was over before the eye got there: "too quick for anyone to catch up,
+ * like the text is already revealed there even before I reach" (the owner, 2026-12-30). So each
+ * line has its own start, once it is properly in view, and takes its time.
  */
-const REVEAL_PHONE = { start: 'top 110%', fade: 0.25, stagger: 0.02 } as const;
+export const REVEAL_SCROLL = {
+  /** A line starts when its top has climbed to this share of the screen's height. */
+  startAt: 0.86,
+  /** The lift: a share of the line's height, never more than `most` px (big titles). */
+  lift: { share: 0.6, most: 26 },
+  duration: 1.3,
+  fade: 0.8,
+  stagger: 0.09,
+  /** The fade keeps up with the scroll: a line is solid within about this share of the screen
+   *  of travel, so a flick does not carry pale text to the top (the owner's phone recording,
+   *  2026-12-29: "unpolished"). Never shorter than `fadeLeast`, or it cannot be seen. */
+  solidWithin: 0.45,
+  fadeLeast: 0.4,
+} as const;
 
-/** When and how fast a block that is scrolled to appears, on this screen. */
-export function revealClock() {
-  const phone = window.matchMedia('(max-width: 768px)').matches;
-  return phone
-    ? REVEAL_PHONE
-    : { start: REVEAL.start, fade: REVEAL.fade.duration, stagger: REVEAL.stagger };
+/** How long a fade takes when the page moves at this speed (px/s). */
+export function scrollFade(velocity: number): number {
+  const { fade, fadeLeast, solidWithin } = REVEAL_SCROLL;
+  const keepingUp = (solidWithin * window.innerHeight) / Math.max(1, Math.abs(velocity));
+  return Math.min(fade, Math.max(fadeLeast, keepingUp));
+}
+
+/**
+ * The scroll position at which something starts: when it reaches `startAt`. What is on screen
+ * before the visitor has scrolled does not wait, and neither does the end of the page, which
+ * may never climb that far.
+ */
+export function revealAt(el: Element): number {
+  const top = el.getBoundingClientRect().top;
+  if (window.scrollY < 2 && top < window.innerHeight) return -1;
+  const end = document.documentElement.scrollHeight - window.innerHeight;
+  return Math.min(top + window.scrollY - REVEAL_SCROLL.startAt * window.innerHeight, end - 2);
 }
 
 /**
@@ -67,6 +88,33 @@ export const REVEAL_PICTURE = {
   /** A touch longer than the text's fade (it is a bigger surface), but still
    *  short: a half-faded photo is a pale wash over the page. */
   fade: { duration: 0.4, ease: 'power2.out' },
+} as const;
+
+/**
+ * The services on the home page (components/Process): choosing another name changes the photo
+ * and the text (the owner's reference, 2026-12-30).
+ */
+export const SERVICES = {
+  /** One photo for another, quick enough that the eye does not see how: half done in 0.05s, 90%
+   *  in 0.13s. The reference's is the same curve over 0.3s. Everything slower was turned down,
+   *  0.3s through a bare wall included ("make it super quick", the owner, 2026-12-31). */
+  photo: { duration: 0.25, ease: 'power2.out' },
+  /** ms the mouse or the keyboard stays on a name before the photo follows (the name lights up
+   *  and the text sets off at once): the photos on the way to another are skipped. */
+  rest: 60,
+  /** The text's reel (Process/switchText.ts), approved by the owner in a sketch, 2026-12-31. */
+  reel: {
+    /** 1/s, how hard the chosen name pulls: its text can be read 0.3s after the last hover. */
+    pull: 12.5,
+    /** s, each line after the one above it. */
+    trail: 0.04,
+    /** From one service's line to the next one's, % of a line's height. */
+    gap: 125,
+    /** A line is gone 1 / `fade` of the way to the next one. */
+    fade: 1.45,
+    /** Services per second at which a line passing by is half as strong. */
+    blur: 9,
+  },
 } as const;
 
 /** Wait before above-the-fold text starts on first load. */

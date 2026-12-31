@@ -1,0 +1,84 @@
+/* "Case study" at the end of a project's last line: words and an arrow. No fill, no underline, no
+   colour change. */
+.go {
+  /* Not the times of "Live site" (chip.module.css): its arrow starts so gently that it stands
+     still for 0.15s, which there is hidden by the fill growing over it. With no fill that wait
+     was all there was to see ("too slow lifeless", the owner, 2026-12-31). So here the arrow
+     leaves at once, and the new one is close behind and goes a hair past its place before it
+     settles. */
+  --out: 0.16s cubic-bezier(0.4, 0.1, 0.9, 0.6);
+  --in: 0.36s cubic-bezier(0.2, 1.3, 0.4, 1) 0.07s;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-2);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Room for a thumb. */
+.go::after {
+  content: '';
+  position: absolute;
+  inset: -15px -10px;
+}
+
+.slot {
+  position: relative;
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+  overflow: hidden;
+}
+
+.slot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.slot svg:first-child {
+  transition: transform var(--in);
+}
+
+.slot svg:last-child {
+  transform: translate(-100%, 100%);
+  transition: transform var(--out);
+}
+
+@media (hover: hover) {
+  .go::after {
+    inset: -10px -8px;
+  }
+
+  .go:hover svg:first-child {
+    transform: translate(100%, -100%);
+    transition: transform var(--out);
+  }
+
+  .go:hover svg:last-child {
+    transform: none;
+    transition: transform var(--in);
+  }
+}
+
+/* The keyboard, and a finger as it lands (lib/tap.ts). */
+.go:is(:focus-visible, [data-tapped]) svg:first-child {
+  transform: translate(100%, -100%);
+  transition: transform var(--out);
+}
+
+.go:is(:focus-visible, [data-tapped]) svg:last-child {
+  transform: none;
+  transition: transform var(--in);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go .slot svg {
+    transition: none;
+  }
+}

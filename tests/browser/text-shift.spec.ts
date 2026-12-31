@@ -21,6 +21,13 @@ const FONT_DELAY = 2000;
 const AT_REST = 1000;
 
 async function expectStillText(page: Page) {
+  // All of it has come in (the opening covers the page first), and then come to rest.
+  await expect
+    .poll(() => page.evaluate(() => window.textReport().hidden), {
+      message: 'text that never appeared',
+      timeout: 15_000,
+    })
+    .toEqual([]);
   await expect
     .poll(() => page.evaluate(() => window.textReport().quiet), { timeout: 15_000 })
     .toBeGreaterThan(AT_REST);
@@ -60,5 +67,22 @@ for (const width of WIDTHS) {
         await expectStillText(page);
       });
     }
+  });
+}
+
+// The home page's other layouts: a tablet held upright, and a phone on its side.
+for (const [width, height] of [
+  [820, 1106],
+  [776, 280],
+]) {
+  test.describe(`${width} by ${height}`, () => {
+    test.use({ viewport: { width, height } });
+
+    test('/: text stays where it appeared', async ({ page }) => {
+      await watchText(page);
+      await page.goto('/');
+      await scrollThrough(page);
+      await expectStillText(page);
+    });
   });
 }

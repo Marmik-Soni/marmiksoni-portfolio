@@ -1,0 +1,63 @@
+/* ── Theme switch (lib/switchTheme.ts) ──────────────────────
+   The colours themselves fade from one theme to the other, here and nowhere else: they are
+   declared as colours, so the browser can move them, and everything on the page that uses
+   one follows in the same frame. Never give an element a fade of its own for the theme: it
+   drifts from the rest (a button's words arrived half a second after the button). A new
+   colour token that differs per theme goes in both lists below. A browser that does not know
+   @property changes everything at once. */
+@property --canvas {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f4f4f3;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0f0f0f;
+}
+@property --soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #666666;
+}
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(17, 17, 17, 0.1);
+}
+@property --rule {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(15, 15, 15, 0.176);
+}
+@property --band {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e8e8e6;
+}
+@property --error {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b3261e;
+}
+/* How dark the theme is, 0 to 1: for what is not a colour (the sun and the moon). */
+@property --dark {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-switch {
+    transition-property: --canvas, --ink, --soft, --line, --rule, --band, --error, --dark;
+    transition-duration: 0.4s;
+    transition-timing-function: ease;
+  }
+}
+
+/* A hover fade that sees its colour move starts over on every frame, and ends late. */
+html.theme-switch *,
+html.theme-switch *::before,
+html.theme-switch *::after {
+  transition: none !important;
+}

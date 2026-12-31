@@ -260,6 +260,7 @@ export function WorkIndex() {
           <button
             type="button"
             className={pill.pill}
+            data-tap=""
             onClick={(event) => {
               tapIn(event);
               focusIndex.current = shown;

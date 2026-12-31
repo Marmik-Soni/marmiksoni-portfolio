@@ -53,11 +53,19 @@ function watch() {
   const seen = new Map<Element, Seen>();
   let lastChange = 0;
 
+  /** The text of a service that is not chosen: hidden until its name is (services.spec.ts). */
+  const isWaiting = (block: Element) =>
+    !!block.id &&
+    !!document.querySelector(`[aria-pressed="false"][aria-describedby="${block.id}"]`);
+
   /** Text laid out at this width (some blocks are `display: none`), and not only for screen readers. */
   const textBlocks = () =>
     [...document.querySelectorAll(TEXT)].filter(
       (block) =>
-        block.checkVisibility() && !block.closest('.sr-only') && (block.textContent ?? '').trim()
+        block.checkVisibility() &&
+        !block.closest('.sr-only') &&
+        !isWaiting(block) &&
+        (block.textContent ?? '').trim()
     );
 
   const nameOf = (block: Element) => `"${(block.textContent ?? '').trim().slice(0, 40)}"`;

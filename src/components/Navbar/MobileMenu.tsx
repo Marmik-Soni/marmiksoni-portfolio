@@ -101,7 +101,7 @@ export function MobileMenu() {
       <button
         ref={buttonRef}
         type="button"
-        className={styles.toggle}
+        className={`${styles.toggle} opening-item`}
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={() => setState('open')}
