@@ -95,18 +95,16 @@ export const REVEAL_PICTURE = {
  * and the text (the owner's reference, 2026-12-30).
  */
 export const SERVICES = {
-  /** The old photo melts into the wall and the next comes out of it, 0.35s in all. The two only
-   *  touch while both are faint: longer apart it blinks, longer together it is a double
-   *  exposure (the owner, 2026-12-31: "unnoticeably seamless"). */
-  photo: {
-    leave: { duration: 0.18, ease: 'power1.inOut' },
-    arrive: { duration: 0.26, ease: 'sine.out', delay: 0.09 },
-  },
+  /** One photo for another, quick enough that the eye does not see how: half done in 0.04s, 90%
+   *  in 0.11s. The reference's is the same curve over 0.3s. Everything slower was turned down,
+   *  0.3s through a bare wall included ("make it super quick", the owner, 2026-12-31). */
+  photo: { duration: 0.2, ease: 'power2.out' },
   /** ms the mouse or the keyboard stays on a name before the photo and the text follow (the name
    *  itself lights up at once): the names on the way to another are skipped. */
-  rest: 100,
+  rest: 60,
   /** The text's roll (lib/rollLines.ts), quicker than the contact form's: the visitor is waiting
-   *  to read. `turn` is the ms a roll has to itself, at least as long as the old lines take. */
+   *  to read. Approved by the owner, 2026-12-31: leave it. `turn` is the ms a roll has to itself,
+   *  at least as long as the old lines take. */
   text: {
     from: 100,
     out: 0.34,

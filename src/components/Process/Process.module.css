@@ -91,7 +91,7 @@
 /* Large text: at least 3 to 1 on the page in both themes. */
 .label {
   opacity: 0.48;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.18s ease-out;
 }
 
 .name[aria-pressed='true'] .label {
@@ -110,8 +110,8 @@
   opacity: 0;
   transform: translateX(-0.25em);
   transition:
-    opacity 0.3s ease,
-    transform 0.5s cubic-bezier(0.25, 0.25, 0.1, 1);
+    opacity 0.18s ease-out,
+    transform 0.3s cubic-bezier(0.25, 0.25, 0.1, 1);
 }
 
 .name[aria-pressed='true']::after {

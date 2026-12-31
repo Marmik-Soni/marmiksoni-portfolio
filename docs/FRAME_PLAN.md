@@ -259,18 +259,18 @@ held the screen (it interrupted the flow of the page), and rows that opened on h
   screen together.
 - **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
   the longest text decides the room.
-- **The photo** (`fadePhotos.ts`): through the wall. All five photos have the same off-white wall,
-  which is also the frame's background: the old hand and device melt into it and the next come out
-  of it, about 0.3s in all, and the wall never changes. The two only touch while both are faint. A
-  plain cross-fade mixed two devices like a double exposure, and a gap of bare wall between them
-  could be noticed (the owner, 2026-12-31: "unnoticeably seamless"). No movement, no zoom.
-- **The text** (`switchText.ts`): a roll, line by line in masks, the reference's switch with the
-  site's own landing (`rollLines`, shared with the contact form; `SERVICES.text`). The plain reveal
-  alone was "boring and plain" (the owner, 2026-12-31).
+- **The photo** (`fadePhotos.ts`): a plain fade of 0.2s, most of it in the first tenth, so it is
+  over before it is noticed ("he just does it quick enough to make it seamless", the owner,
+  2026-12-31, about the reference, whose own is 0.3s). **Do not slow it down**: 0.75s, 0.5s and
+  0.3s through a bare wall were all turned down. All five photos have the same wall, which is
+  also the frame's background, so only the hand and the device change. No movement, no zoom.
+- **The text** (`switchText.ts`): a roll, line by line in masks, the reference's switch with
+  the site's own landing (`rollLines`, shared with the contact form; `SERVICES.text`). The plain
+  reveal alone was "boring and plain"; this one is approved (the owner, 2026-12-31).
 - **Skipping**: the name lights up at once, but the photo and the text follow only when the mouse
-  stays on it (`SERVICES.rest`), so going from the first to the last skips the ones between. The
-  photo changes course at any moment. A roll of the text has half a second to itself
-  (`SERVICES.text.turn`), so the lines never race; then comes the last one wanted.
+  stays on it for a moment (`SERVICES.rest`), so going from the first to the last skips the ones
+  between. The photo changes course at any moment. A roll of the text finishes its way out before
+  the next (`SERVICES.text.turn`), so the lines never race; then comes the last one wanted.
 - **The names**: the chosen one in full colour with a dot, the others at 48% (3 to 1 on the
   page, large text). Their rows touch, so the mouse is never between two.
 - Hover works while the page scrolls too, the mouse still or not (the owner, 2026-12-31): the

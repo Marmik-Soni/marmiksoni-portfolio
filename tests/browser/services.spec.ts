@@ -86,7 +86,7 @@ test.describe('with a mouse', () => {
     for (const index of [0, 1, 2, 3, 4]) {
       const box = (await name(page, index).boundingBox())!;
       await page.mouse.move(box.x + 80, box.y + box.height / 2);
-      if (index < 4) await page.waitForTimeout(70);
+      if (index < 4) await page.waitForTimeout(30);
     }
     await page.waitForTimeout(SETTLED);
     expect(await shown(page)).toEqual(only(4));

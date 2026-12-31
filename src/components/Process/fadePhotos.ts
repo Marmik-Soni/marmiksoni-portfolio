@@ -2,11 +2,9 @@ import { gsap } from '@/lib/gsap';
 import { prefersReducedMotion, SERVICES } from '@/lib/motion';
 
 /**
- * One photo gives way to another through the wall they all share (it is the frame's own
- * background, Process.module.css): the hand and its device melt away and the next ones are
- * there, so the frame never changes and two photos never lie over each other like a double
- * exposure (the owner, 2026-12-31). The next comes in as the last bit of the old one goes: a
- * bare wall in between reads as a blink.
+ * One photo for another: a plain fade, over before it is noticed (the owner, 2026-12-31: "he just
+ * does it quick enough to make it seamless"). Behind them is the wall they all share (the
+ * frame's own background, Process.module.css), so it never changes either.
  *
  * Every photo heads for where it should be from wherever it is, so another choice can take
  * over at any moment.
@@ -21,8 +19,8 @@ export function fadePhotos(layers: HTMLElement[]) {
         gsap.set(layers[index], { opacity: 1 });
         return;
       }
-      gsap.to(others, { opacity: 0, ...SERVICES.photo.leave });
-      gsap.to(layers[index], { opacity: 1, ...SERVICES.photo.arrive });
+      gsap.to(others, { opacity: 0, ...SERVICES.photo });
+      gsap.to(layers[index], { opacity: 1, ...SERVICES.photo });
     },
     stop: () => gsap.killTweensOf(layers),
   };
