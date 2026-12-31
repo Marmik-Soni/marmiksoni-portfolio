@@ -69,7 +69,10 @@ for (const [width, height] of [
   [430, 756],
   [600, 960],
   [776, 280],
+  [770, 600],
   [820, 1106],
+  [880, 600],
+  [1000, 640],
   [1366, 641],
 ]) {
   test(`a project's last line is one line, and nothing is wider than the screen: ${width}px`, async ({

@@ -375,7 +375,9 @@ with the subject near the middle.
   0.36s with a hair of overshoot, **not** on the times of "Live site": without that button's fill
   they were "too slow lifeless". It leans gently to the mouse, and a tap plays it (`settle`). The
   pastel panels say no role or year here (`bare`): the line does.
-- **Cards: phones (768px and below) and upright tablets (up to 1023px)**. Read straight down: the
+- **Cards: phones (768px and below), and tablets and windows up to 1023px, whichever way they
+  are turned** (upright only until 2026-12-31: beside the photo the last line did not fit, and the
+  page scrolled sideways from 769 to 895px). Not a phone on its side. Read straight down: the
   picture (4:3), then, 10px in from its edges, the title, the description in grey and the last
   line. Below 700px one card under another, with a hairline halfway in the wide space between two
   projects (inside Work only; sections still have none). From 700px up two cards side by side,
@@ -1242,7 +1244,7 @@ What is left, a low, wide window under 1024px, follows the table below. Every se
 | 900px and up | Hero lede beside the headline, level with its last baseline, in two or three lines |
 | 899px and below | Hero lede drops under the headline, right-aligned |
 | 768px and below (hero) | The portrait fills the first screen under the lede (also up to 899px, not sideways phones) |
-| 769 to 1023px | Both go one over the other, the services' names first |
+| 769 to 1023px | Both go one over the other, the services' names first; the projects are two cards side by side |
 | 768px and below | Everything stacks (services: names first; projects: cards, two side by side from 700px). Navbar links are replaced by a "Menu" button (the phone menu, above). |
 
 Why the hero breaks at 900px (it was 1023px): the headline is 100px from about

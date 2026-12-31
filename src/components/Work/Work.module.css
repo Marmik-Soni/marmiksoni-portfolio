@@ -212,10 +212,13 @@
   z-index: 2;
 }
 
-/* ── Cards: phones and upright tablets ─────────────────────── */
+/* ── Cards: phones, tablets and small windows ──────────────── */
+/* Up to 1023px, whichever way it is turned: beside the photo the column is too narrow there for
+   the last line, which pushed the page sideways. Not a phone on its side (480px tall at most):
+   a card is taller than its screen. */
 /* A calm card, read straight down (the owner, 2026-12-31, after two references; the page was
    "so cramped up"): the picture, the title, the description, then the last line. */
-@media (max-width: 768px), (max-width: 1023px) and (orientation: portrait) {
+@media (max-width: 768px), (max-width: 1023px) and (min-height: 480.02px) {
   .work {
     /* A hairline stands in the middle of it, between two projects. */
     --row-gap: calc(92px + 40px * var(--p));
@@ -277,7 +280,7 @@
 
 /* Two cards side by side, their last lines level. */
 @media (min-width: 700px) and (max-width: 768px),
-  (min-width: 700px) and (max-width: 1023px) and (orientation: portrait) {
+  (min-width: 700px) and (max-width: 1023px) and (min-height: 480.02px) {
   .list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

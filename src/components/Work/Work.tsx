@@ -134,7 +134,7 @@ function ProjectFrame({ project }: { project: Project }) {
           <ProjectPreview
             project={project}
             bare
-            sizes="(max-width: 699px) 100vw, (max-width: 1023px) and (orientation: portrait) 50vw, 67vw"
+            sizes="(max-width: 699px) 100vw, (max-width: 1023px) and (min-height: 480.02px) 50vw, 67vw"
           />
         </Picture>
       </div>
