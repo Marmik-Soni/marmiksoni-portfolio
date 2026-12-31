@@ -142,6 +142,11 @@
   display: contents;
 }
 
+/* More room for a thumb, on the cards (below). */
+.reach {
+  display: none;
+}
+
 /* They come in with the text of the frame (RevealItem), which has no mask to cut them. */
 .buttons {
   display: flex;
@@ -283,6 +288,30 @@
   .actions {
     margin: 0;
     padding: 0;
+  }
+
+  /* The tags and the button are one row: the same height and the same letters (the owner,
+     2026-12-31: a bigger button "breaks the evenness"). */
+  .expertise,
+  .buttons a {
+    --row-h: calc(30px + 6px * var(--p));
+    font-size: calc(14px + 2px * var(--p));
+  }
+
+  .expertise li {
+    padding-block: 0;
+    line-height: var(--row-h);
+  }
+
+  .buttons a {
+    --pad-y: calc(var(--row-h) / 2 - 0.6em - 1px);
+    --pad-x: 1.2em;
+  }
+
+  .reach {
+    position: absolute;
+    inset: -9px 0 -9px -9px;
+    display: block;
   }
 
   .live {

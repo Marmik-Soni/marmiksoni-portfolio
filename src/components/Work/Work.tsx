@@ -137,6 +137,7 @@ function ProjectFrame({ project }: { project: Project }) {
                 settle
               >
                 Case study
+                <span className={styles.reach} aria-hidden="true" />
               </TransitionLink>
               {/* Not on a card (phones, upright tablets): there it is in the case study. */}
               {project.liveUrl && (

@@ -375,7 +375,8 @@ with the subject near the middle.
 - **Cards: phones (768px and below) and upright tablets (up to 1023px)** (the owner,
   2026-12-31: the phone page was "so cramped up"; after two references). Read straight down: the
   picture (4:3), the title, the description in grey, then one row with the tags at the left and
-  "Case study" at the right, where a reference has the year. **One button**: "Live site" is in
+  "Case study" at the right, where a reference has the year, both the same height and the same
+  letters (a bigger button "breaks the evenness"; its touch area reaches 9px further, `.reach`). **One button**: "Live site" is in
   the case study. Below 700px one card under another, with a hairline halfway in the wide space
   between two projects (inside Work only; sections still have none). From 700px up two cards
   side by side, their last rows level, no line. A tablet on its side keeps the laptop's layout.
@@ -994,8 +995,10 @@ is no such thing as hover, so clicking the button had no effect: make it one way
 any touch based environment; only hovering with a mouse triggers the two way transition").
 A finger never hovers (the hover rules are inside `@media (hover: hover)`, so they do not
 apply on a phone), and a hover that plays in and back out has nothing to hold on to. So a tap
-is its own trigger: `tapIn` (`lib/tap.ts`), called from the button's `onClick`, sets
-`data-tapped` when the click came from a finger or a pen (it remembers the last
+is its own trigger (`lib/tap.ts`): a finger that rests 0.05s on a `data-tap` button sets
+`data-tapped`, **as it lands and not as it lifts** (`tapIn`, from the button's `onClick`, does it
+for a tap quicker than that). A scroll that begins on the button lets it go again, and a second
+tap plays it from the start. It only counts when it came from a finger or a pen (it remembers the last
 `pointerdown`'s `pointerType`; a mouse or the keyboard, `detail === 0`, is not a tap and keeps
 the hover and focus rules). The CSS treats `data-tapped` as the hovered state, in the same
 rule as the keyboard's `:focus-visible`: for the pill (`pill.module.css`), for "Live site"
@@ -1008,7 +1011,11 @@ visitor off the button is what comes next:
   completes: make it a chained action"). The sweep is a quick ease out with no slow start
   (`.pill[data-tapped]`: 0.3s on `cubic-bezier(0.2, 0.85, 0.3, 1)`, the fill over the whole pill
   and the word and arrow done in about a third of it), and the transition starts as soon as the
-  next page is loaded. `finishTap` puts the pill at the very end of its sweep the instant before
+  next page is loaded **and the tap has been seen**: 0.15s of the sweep, which cover the pill, most
+  of them while the finger is still down. (Before 2026-12-31 the sweep began with the click; the
+  next page is often there 0.06s later, so the pill jumped to its end, a still picture followed,
+  and the owner saw "the button animation doesn't work at all" and a page that waited.)
+  `finishTap` puts the pill at the very end of its sweep the instant before
   the photograph. (The sweep could not run inside the transition itself: a layer of the
   transition is painted above the rising window, and a pill sits in the middle of the screen.
   The menu's lines can be layers, because they are gone by then.)

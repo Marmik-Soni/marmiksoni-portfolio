@@ -46,6 +46,7 @@ export function LiveSiteLink({ href, name, ref }: LiveSiteLinkProps) {
       target="_blank"
       rel="noopener noreferrer"
       className={chip.chip}
+      data-tap=""
       onClick={tapIn}
     >
       <span>Live site</span>
