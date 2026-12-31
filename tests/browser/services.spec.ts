@@ -163,6 +163,10 @@ test.describe('with a mouse', () => {
     // One line down the page (the owner, 2026-12-31).
     const names = (await name(page, 0).boundingBox())!;
     expect(Math.abs(names.x - portrait.left)).toBeLessThan(1);
+    // And the same space between the two in both rows, the photo as tall as the portrait.
+    const photo = (await page.locator('#process img').first().boundingBox())!;
+    expect(Math.abs(photo.x + photo.width - text.right)).toBeLessThan(1);
+    expect(Math.abs(photo.height - portrait.height)).toBeLessThan(3);
     expect(
       Math.max(text.bottom, portrait.bottom) - Math.min(text.top, portrait.top)
     ).toBeLessThanOrEqual(810);

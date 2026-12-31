@@ -246,9 +246,11 @@ recording, 2026-12-30: "The photo switches when we hover over other option and t
 changes like this in the video"). Tried before it and dropped by the owner: a version that
 held the screen (it interrupted the flow of the page), and rows that opened on hover.
 
-- 1024px and up, and on a phone held sideways: the photo in columns 1 to 5, the names and the
-  text in 7 to 12. From 1024px up the photo is 17:15, as tall as the portrait, and the names
-  start on the portrait's left edge (`--shared-edge`); on the phone it is 16:15. The names and
+- 1024px and up: the photo in columns 1 to 6, as wide as the About paragraph above it and as
+  tall as the portrait (26:19), the names and the text in 7 to 12, on the portrait's left edge
+  (`--shared-edge`). So both rows have the same two edges and the same space between them (owner,
+  2026-12-31: five columns left a "wide unused space"). On a phone held sideways the photo is in
+  columns 1 to 5, 16:15. The names and
   the text are centred on the photo's height, so the space above the first capitals equals the
   space under the longest text's last line. They do not reach the photo's edges (owner,
   2026-12-31: "leave some space on both top and bottom"). The names' size is the column's

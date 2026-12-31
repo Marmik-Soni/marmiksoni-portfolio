@@ -169,9 +169,11 @@
     margin-top: var(--section-gap);
   }
 
-  /* As tall as the portrait above it. */
+  /* As wide as the paragraph above it and as tall as the portrait, so the space beside it is
+     the same in both rows (the owner, 2026-12-31). */
   .photo {
-    aspect-ratio: 17 / 15;
+    grid-column: 1 / 7;
+    aspect-ratio: 26 / 19;
   }
 
   .names {

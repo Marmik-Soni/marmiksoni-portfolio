@@ -35,7 +35,7 @@
   .portrait {
     order: 0;
     grid-column: 7 / 13;
-    /* As tall as the services' photo under it (17:15, five columns wide). */
+    /* As tall as the services' photo under it (26:19, six columns wide). */
     aspect-ratio: 5 / 4;
     max-height: calc(100svh - 2 * var(--edge));
     margin-left: var(--shared-edge);
