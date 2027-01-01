@@ -10,7 +10,7 @@ import styles from './PhoneServices.module.css';
 import { switchText } from './switchText';
 
 /** Which of the two previews this is (the owner compares them, 2027-01-01). */
-const CARDS = false;
+const CARDS = true;
 
 /** Cards: how long a photo rests before the next one slides over it, in photos scrolled. */
 const REST = 0.35;

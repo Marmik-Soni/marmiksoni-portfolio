@@ -69,9 +69,11 @@
 }
 
 /* ── Cards: each photo slides over the one before it ────────── */
-.cards {
+.cards::after {
+  content: '';
+  display: block;
   /* Four slides and five rests (`REST`), one photo of scroll each slide. */
-  padding-bottom: calc(var(--photo) * (4 + 5 * 0.35));
+  height: calc(var(--photo) * (4 + 5 * 0.35));
 }
 
 .cards .words {
@@ -97,5 +99,7 @@
 }
 
 .card:not(:first-child) {
+  /* The photos share one wall: without it the edge of the one on top is hard to see. */
+  box-shadow: 0 -6px 28px rgb(0 0 0 / 0.1);
   transform: translateY(100%);
 }
