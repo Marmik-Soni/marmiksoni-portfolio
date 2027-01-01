@@ -6,9 +6,9 @@
    Only `transform`, `translate` and `opacity` move, so the browser's compositor plays it while
    the site's scripts start up. */
 html:is([data-opening='cover'], [data-opening='arrive']) {
-  /* When the name leaves for the header. It is open at 1.4s and stands still for a second, to be
-     read (the owner, 2027-01-01). All that follows counts from here. */
-  --opening-leaves: 2.4s;
+  /* When the name leaves for the header. It is open at 1.4s and stands still for half a
+     second, to be read (the owner, 2027-01-01; a whole second was "bit too long"). All that follows counts from here. */
+  --opening-leaves: 1.9s;
   /* When the page starts to come in: as the name is 65% of the way to the header (the owner,
      2027-01-01: "the whole hero reveal starts a second late when the name is already up there").
      One chain, each under way before the last is over: the name, the headline, the menu as the

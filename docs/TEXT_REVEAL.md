@@ -72,8 +72,8 @@ What the owner said on the way here (2026-12-30), so it is not tried again:
   from inspiration. Reveal the whole name that way at once. Fade in the initial letters."
 - 1.9s was "just too fast" and 3.3s "slower instead of calmer". Those were
   the movement. The name then left as soon as it was open, and the owner asked for it to stand
-  still for a second first (2027-01-01): open at 1.4s, it leaves at 2.4s (`--opening-leaves`, which
-  everything after it counts from) and lands at 3.5s. Away from the top it stands as long.
+  still for a moment first (2027-01-01; a whole second was "bit too long"): open at 1.4s, it leaves
+  at 1.9s (`--opening-leaves`, which everything after it counts from) and lands at 3s. Away from the top it stands as long.
 - On an inverted screen the name was "almost lost in between transition": it keeps one colour.
 - The name is one size all the way: the header's own was made a little larger (`--bar-name`,
   1.2 times the bar's text) and the opening uses it as it is. (It was 1.7 times larger in the
