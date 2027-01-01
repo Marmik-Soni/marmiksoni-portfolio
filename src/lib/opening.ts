@@ -73,6 +73,19 @@ export function startOpening() {
   else document.addEventListener('visibilitychange', () => doneIn(5000), { once: true });
 }
 
+/**
+ * Ends the opening where it is: another page takes the screen before it has come to rest. Left
+ * running it started again on that page, over what was already there, and was cut off half way
+ * (the owner, 2027-01-01, from the contact page to the home page).
+ */
+export function endOpening() {
+  const root = document.documentElement;
+  if (!root.hasAttribute('data-opening')) return;
+  const waiting = isCovered();
+  root.setAttribute('data-opening', 'done');
+  if (waiting) document.dispatchEvent(new Event(ARRIVED));
+}
+
 /** The screen is still covered by the opening. */
 export function isCovered(): boolean {
   return document.documentElement.getAttribute('data-opening') === 'cover';

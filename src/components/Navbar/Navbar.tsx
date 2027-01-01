@@ -12,8 +12,9 @@ import { MobileMenu } from './MobileMenu';
 import styles from './Navbar.module.css';
 
 interface NavItemProps {
-  /** A same-page hash ("#top") or a route ("/contact", "/about"). */
   href: string;
+  /** Loads the site again instead of changing page, with the opening. */
+  reload?: boolean;
   className: string;
   current?: boolean;
   /** Its turn when the menu arrives in the opening (styles/opening.css). */
@@ -21,7 +22,7 @@ interface NavItemProps {
   children: ReactNode;
 }
 
-function NavItem({ href, className, current, index, children }: NavItemProps) {
+function NavItem({ href, reload, className, current, index, children }: NavItemProps) {
   const ref = useMagnetic(MAGNET.soft);
   const props = {
     ref,
@@ -30,9 +31,7 @@ function NavItem({ href, className, current, index, children }: NavItemProps) {
     'aria-current': current ? ('page' as const) : undefined,
   };
 
-  // Same-page hashes are plain <a>: SmoothScrollProvider scrolls them smoothly
-  // and they work without JavaScript. Everything else changes page.
-  return href.startsWith('#') ? (
+  return reload ? (
     <a href={href} {...props}>
       {children}
     </a>
@@ -53,7 +52,8 @@ export function Navbar() {
     // curtain"), the same layer as the page's `main`.
     <div className={`${styles.top} opening-cover`}>
       <header className={styles.bar}>
-        <NavItem href={isHome ? '#top' : '/'} className={styles.name}>
+        {/* On the home page already, the name opens the site again (the owner, 2027-01-01). */}
+        <NavItem href="/" reload={isHome} className={styles.name}>
           <OpeningName />
         </NavItem>
 

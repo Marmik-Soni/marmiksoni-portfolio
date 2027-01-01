@@ -93,6 +93,10 @@ How it works:
   its initials for a moment, and the owner turned that down (2026-12-30: "once the name is loaded
   it is not shrinking back again. It did what it had to perform, now get it gone"). A link to a
   section opens the same way.
+- **The name in the header plays it again on the home page** (the owner, 2027-01-01): there it is a
+  plain link that loads the site again, from its top. From any other page it is the page transition.
+- **Another page ends it** (`endOpening`): a link pressed while the menu is still arriving used to
+  start the name's glide again on the next page, over the page and cut off half way.
 - Not between pages (that is the page transition), with reduced motion, or coming back from
   another site with the back button.
 

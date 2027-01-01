@@ -126,7 +126,9 @@ export function MobileMenu() {
                   "Menu" becomes "Close". */}
               <div className={styles.top}>
                 {isHome ? (
-                  <a href="#top" className={navStyles.name} onClick={() => setState('closed')}>
+                  // Opens the site again (Navbar).
+                  // eslint-disable-next-line @next/next/no-html-link-for-pages
+                  <a href="/" className={navStyles.name}>
                     {site.name}
                   </a>
                 ) : (

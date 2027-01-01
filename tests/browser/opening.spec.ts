@@ -107,6 +107,41 @@ for (const [screen, viewport] of [
   });
 }
 
+// The owner, 2027-01-01: "Clicking my name doesn't do anything if we're already on the hero home".
+for (const from of [0, 300])
+  test(`the name on the home page opens the site again, from ${from}px down`, async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(3500);
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), from);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => Object.assign(window, { before: true }));
+    await page.locator('header a').first().dispatchEvent('click');
+    await page.waitForFunction(() => !('before' in window));
+    expect(await inTheMiddle(page)).toBe(true);
+    await expect.poll(async () => (await look(page)).usable, { timeout: 6000 }).toBe(true);
+    await page.waitForTimeout(1500);
+    expect(await place(page)).toEqual({ y: 0, path: '/' });
+  });
+
+// The owner, 2027-01-01, from the contact page: the opening "started" on the next page, which was
+// already on screen, and was cut off.
+for (const wait of [0, 700, 1300])
+  test(`a link pressed ${wait}ms after the page came in does not open it again`, async ({
+    page,
+  }) => {
+    await page.goto('/contact');
+    await expect.poll(() => covered(page), { timeout: 6000, intervals: [50] }).toBe(false);
+    await page.waitForTimeout(wait);
+    await page.locator('header a').first().click();
+    await page.waitForURL((url) => url.pathname === '/');
+    for (let times = 0; times < 12; times++) {
+      const { x, y } = await look(page);
+      expect(x, 'the name is in the header').toBeLessThan(200);
+      expect(y, 'the name is in the header').toBeLessThan(100);
+      await page.waitForTimeout(120);
+    }
+  });
+
 test('it does not play with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/about', { waitUntil: 'commit' });
