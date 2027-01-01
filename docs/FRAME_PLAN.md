@@ -230,6 +230,11 @@ in three parts:
    with a hyphen inside ("user-friendly") is held on one line (see "Justified or
    indented paragraphs" in `docs/TEXT_REVEAL.md`, which also says why hyphenation would
    need the reveal changed first).
+   **On a phone held upright** it is exactly as big as the services' names under it (`100cqi / 11`,
+   the same letter spacing; the owner, 2027-01-01: "RN it looks too small"). A line holds only
+   three or four words then, and justified they stood several letters apart ("user-friendly" has
+   a line to itself), so there it is indented (14%) and left-aligned. Change one size and change
+   the other.
    `text-wrap: pretty` keeps a lone word off the last line (`balance` changes nothing:
    the paragraphs are over its line limit).
 2. **Lead** ("I'm passionate about web technologies ...") and 3. **Aside** ("Away from the

@@ -1,7 +1,7 @@
 /* A set paragraph, like the reference: the first line is
    indented (two columns on a tablet), the lines after it start at the left edge,
    with tight line spacing. Every line runs to both edges (justified), except in a low, wide
-   window under 1024px, where it is left-aligned. Phrases can be set in the lighter grey, to give it a rhythm.
+   window under 1024px and on a phone held upright, where it is left-aligned. Phrases can be set in the lighter grey, to give it a rhythm.
    On a tablet the indent is two columns and two gaps of the 12-column grid. A percentage in
    text-indent and padding is the width of the paragraph's container, which is
    the full row for both the paragraph and its lines. */
@@ -52,8 +52,8 @@
   white-space: nowrap;
 }
 
-/* Justified, without holes (owner, 2026-12-29), beside the portrait and, since 2026-12-31, alone
-   on a phone held upright: the same seven lines on every screen. How wide the gaps get depends only on how many ems fit in a line (--set-ems, tokens.css), so the
+/* Justified, without holes (owner, 2026-12-29), beside the portrait and under it on
+   a tablet: the same seven lines on every screen. How wide the gaps get depends only on how many ems fit in a line (--set-ems, tokens.css), so the
    type is sized from the paragraph's own width and the lines break after the same words at
    every width. --set-ems and --indent fit the About intro in lines of this length: if the copy or
    the column changes, look for the values that fill its lines again (docs/FRAME_PLAN.md,
@@ -80,5 +80,23 @@
 @media (max-width: 1023px) {
   .paragraph {
     text-wrap: wrap;
+  }
+}
+
+/* A phone held upright: exactly as big as the services' names under it (`.title`,
+   Process.module.css; the owner, 2027-01-01). A line holds three or four words at that size, and
+   justified they stood up to three letters apart, so the lines end where their words do. */
+@media (max-width: 599px) and (min-height: 480.02px), (max-width: 559px) {
+  .paragraph {
+    --indent: 14%;
+    font-size: calc(100cqi / 11);
+    letter-spacing: -0.035em;
+    text-align: left;
+    text-wrap: pretty;
+  }
+
+  .paragraph :global(.reveal-line) {
+    text-align: left;
+    text-align-last: left;
   }
 }

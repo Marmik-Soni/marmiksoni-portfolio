@@ -332,6 +332,28 @@ for (const [width, height] of [
 test.describe('projects on a phone', () => {
   test.use({ viewport: { width: 390, height: 695 }, hasTouch: true, isMobile: true });
 
+  for (const width of [320, 360, 430])
+    test.describe(`the large paragraph on a ${width}px phone`, () => {
+      test.use({ viewport: { width, height: 780 } });
+
+      test('is as big as the names of the services, and stays on the screen', async ({ page }) => {
+        await open(page, '/');
+        const { paragraph, name, over } = await page.evaluate(() => {
+          const size = (el: Element) => getComputedStyle(el).fontSize;
+          const p = [...document.querySelectorAll('main p')].find((el) =>
+            /I help brands/.test(el.textContent!)
+          )!;
+          return {
+            paragraph: size(p),
+            name: size(document.querySelector('#process h3')!),
+            over: p.scrollWidth - p.clientWidth,
+          };
+        });
+        expect(paragraph).toBe(name);
+        expect(over).toBeLessThanOrEqual(0);
+      });
+    });
+
   test('a card has one button, and the live site is in the case study', async ({ page }) => {
     await open(page, '/');
     const card = page.locator('#work li').filter({ hasText: 'Project One' }).first();
