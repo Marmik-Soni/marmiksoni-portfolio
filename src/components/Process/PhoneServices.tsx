@@ -50,6 +50,7 @@ export function PhoneServices({ services }: { services: ProcessStep[] }) {
         if (!index) return;
         const come = Math.min(1, Math.max(0, gone - REST - (index - 1) * (1 + REST)));
         const shown = still ? Math.round(come) : come;
+        photo.style.setProperty('--come', shown.toFixed(3));
         photo.style.transform = `translateY(${(1 - shown) * 100}%)`;
         // The one underneath gives way a little, so the two read as two layers.
         const under = photos[index - 1].firstElementChild as HTMLElement;
