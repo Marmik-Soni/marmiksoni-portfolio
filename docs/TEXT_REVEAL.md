@@ -301,7 +301,7 @@ Two things made text jump one to three seconds after a page opened, on every pag
    `SmoothScrollProvider` also calls `ScrollTrigger.refresh()` once they are in, because
    triggers made earlier were measured in the fallback.
 2. **A hyphen at the end of the reveal.** Every revealed block now holds its hyphenated
-   words whole (`keepHyphenatedWordsWhole` in `Reveal.tsx`, the same rule as
+   words whole (`keepHyphenatedWordsWhole` in `lib/wholeWords.ts`, the same rule as
    `whole()` above, applied to all `data-reveal` text): a `white-space: nowrap` span is
    put in before the split, so the split lines and the plain text have the same breaks
    and nothing re-wraps when the split is reverted. Without it the Process description

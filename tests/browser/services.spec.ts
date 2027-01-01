@@ -211,6 +211,40 @@ test.describe('with a mouse', () => {
   });
 });
 
+for (const width of [360, 390, 412, 1024, 1366])
+  test(`the texts keep their lines as they come to rest at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 760 });
+    await toServices(page);
+    const moved = await page.evaluate(async () => {
+      const names = [...document.querySelectorAll<HTMLElement>('#process button')];
+      const texts = [...document.querySelectorAll<HTMLElement>('#process p')];
+      /** Which line each word is on. */
+      const lines = (text: HTMLElement) => {
+        const range = document.createRange();
+        const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+        const found: string[] = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode())
+          for (const { 0: word, index } of (node.nodeValue ?? '').matchAll(/\S+/g)) {
+            range.setStart(node, index);
+            range.setEnd(node, index + word.length);
+            found.push(`${word} ${Math.round(range.getBoundingClientRect().left / 4)}`);
+          }
+        return found.join();
+      };
+      const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      const wrong: string[] = [];
+      for (const index of [1, 2, 3, 4, 0]) {
+        names[index].click();
+        await pause(350);
+        const moving = lines(texts[index]);
+        await pause(1100);
+        if (lines(texts[index]) !== moving) wrong.push(names[index].textContent!);
+      }
+      return wrong;
+    });
+    expect(moved).toEqual([]);
+  });
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
 

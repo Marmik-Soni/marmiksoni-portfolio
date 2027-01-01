@@ -1,6 +1,7 @@
 import { gsap, SplitText } from '@/lib/gsap';
 import { prefersReducedMotion, SERVICES } from '@/lib/motion';
 import { ROLL_LINES } from '@/lib/rollLines';
+import { keepHyphenatedWordsWhole } from '@/lib/wholeWords';
 
 /** One line of the text: where it is on the reel (0 is the first service), its speed, and the
  *  service it is being pulled to. `next` are the pulls still on their way to it. */
@@ -21,6 +22,9 @@ interface Line {
  */
 export function switchText(texts: HTMLElement[]) {
   const { pull, trail, gap, fade, blur } = SERVICES.reel;
+  // Or a line breaks elsewhere once the text is plain again, and its words jump.
+  texts.forEach(keepHyphenatedWordsWhole);
+
   let chosen = 0;
   let splits: SplitText[] = [];
   let lines: Line[] = [];
