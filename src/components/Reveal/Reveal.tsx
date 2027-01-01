@@ -11,7 +11,7 @@ import {
   scrollFade,
 } from '@/lib/motion';
 import { wasRestored } from '@/lib/restored';
-import { revealStart } from '@/lib/revealStart';
+import { revealPartStart, revealStart } from '@/lib/revealStart';
 
 type RevealProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType;
@@ -116,17 +116,14 @@ export function Reveal({
 
     const scrolledTo = when === 'scroll' && !trigger;
 
-    // What comes in together: all of it, unless something in it is marked to follow.
-    const parts = [...textBlocks, ...items]
-      .reduce<HTMLElement[][]>(
-        (found, el) => {
-          if (el.closest('[data-reveal-part]')) found.push([el]);
-          else found[0].push(el);
-          return found;
-        },
-        [[]]
-      )
-      .filter((part) => part.length > 0)
+    // What comes in together: all of it, unless an end of it is marked to follow.
+    const grouped = new Map<Element, HTMLElement[]>([[root, []]]);
+    [...textBlocks, ...items].forEach((el) => {
+      const part = el.closest('[data-reveal-part]') ?? root;
+      grouped.set(part, [...(grouped.get(part) ?? []), el]);
+    });
+    const parts = [...grouped.values()]
+      .filter((pieces) => pieces.length > 0)
       .map((pieces) => ({ pieces, started: false }));
 
     const inOrder = (lines: Element[]) =>
@@ -163,8 +160,13 @@ export function Reveal({
         all.map((el) => [el, Math.min(most, el.getBoundingClientRect().height * share)])
       );
 
-      parts.forEach((part) => {
-        const own = all.filter((el) => part.pieces.some((piece) => piece.contains(el)));
+      const linesOf = (part: (typeof parts)[number]) =>
+        all.filter((el) => part.pieces.some((piece) => piece.contains(el)));
+
+      const [beginning] = parts;
+      let first: ScrollTrigger | undefined;
+      parts.forEach((part, index) => {
+        const own = linesOf(part);
         // Split again (the width changed) after it had started: it has been seen, so it stays.
         if (part.started || own.length === 0) {
           own.forEach(rest);
@@ -172,7 +174,7 @@ export function Reveal({
           return;
         }
 
-        const play = (velocity: number) => {
+        const play = (velocity: number, delay: number) => {
           part.started = true;
           const fade = scrollFade(velocity);
           const stagger = Math.min(
@@ -185,23 +187,30 @@ export function Reveal({
               duration: REVEAL_SCROLL.duration,
               ease: REVEAL.ease,
               stagger,
+              delay,
               onComplete: () => {
                 own.forEach(rest); // AGENTS.md §2
                 partDone();
               },
             }),
-            gsap.to(own, { opacity: 1, duration: fade, ease: REVEAL.fade.ease, stagger })
+            gsap.to(own, { opacity: 1, duration: fade, ease: REVEAL.fade.ease, stagger, delay })
           );
         };
         gsap.set(own, { y: (index: number) => lifts.get(own[index]) ?? 0, opacity: 0 });
-        waiting.push(
-          ScrollTrigger.create({
-            trigger: part.pieces[0],
-            start: () => revealStart(part.pieces),
-            once: true,
-            onEnter: (self) => play(self.getVelocity()),
-          })
-        );
+        const one = ScrollTrigger.create({
+          trigger: part.pieces[0],
+          start: () =>
+            index === 0 ? revealStart(part.pieces) : revealPartStart(part.pieces, beginning.pieces),
+          once: true,
+          onEnter: (self) => {
+            // Together with the beginning: after its last line.
+            const together = index > 0 && self.start === first?.start;
+            const wait = together ? linesOf(beginning).length * REVEAL_SCROLL.stagger : 0;
+            play(self.getVelocity(), wait);
+          },
+        });
+        if (index === 0) first = one;
+        waiting.push(one);
       });
       showBlocks();
     };

@@ -49,6 +49,8 @@ export const REVEAL_SCROLL = {
   startAt: 0.86,
   /** ...and what belongs to a block that has started, as soon as it is on the screen. */
   joinAt: 0.96,
+  /** What is this close, in screens from the top, as its block starts does not wait for that. */
+  near: 1.25,
   /** The lift: a share of the line's height, never more than `most` px (big titles). */
   lift: { share: 0.6, most: 26 },
   duration: 1.3,

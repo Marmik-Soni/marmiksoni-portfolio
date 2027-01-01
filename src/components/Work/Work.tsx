@@ -119,7 +119,7 @@ function ProjectFrame({ project }: { project: Project }) {
             </p>
           </div>
 
-          <div className={styles.foot}>
+          <div className={styles.foot} data-reveal-part="">
             <p className={styles.what} data-reveal-item="">
               {inOneLine(project.expertise)}
             </p>

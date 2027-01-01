@@ -42,3 +42,13 @@ export function revealStart(pieces: Element[]): number {
   const end = document.documentElement.scrollHeight - height;
   return Math.min(start, end - 2);
 }
+
+/**
+ * The same for the end of a block that may stand far under its beginning (`data-reveal-part`): it
+ * starts with the beginning if it is on the screen by then, or nearly, and by itself if not.
+ */
+export function revealPartStart(pieces: Element[], beginning: Element[]): number {
+  const first = revealStart(beginning);
+  const near = topOf(pieces) + window.scrollY - first < REVEAL_SCROLL.near * window.innerHeight;
+  return near ? first : Math.max(first, revealStart(pieces));
+}

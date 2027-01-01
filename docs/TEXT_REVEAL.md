@@ -117,7 +117,9 @@ and was solid 0.27s later, still in the bottom sixth of the screen.
 - **A picture and its text are one block** with `data-reveal-pack` around them (projects, the rows
   on /work, the services, "I help brands" and the portrait, the About text and its portrait, the
   next project). What is still under the screen when the block starts comes in the moment it is on
-  the screen (96%, `joinAt`) and not unseen. In the services that is the text (`follows`).
+  the screen (96%, `joinAt`) and not unseen. An end that stands far under
+  its beginning is marked `data-reveal-part` (`follows` on a `RevealItem`): the services' text, a
+  project's last line. It comes in with the beginning if it is near the screen by then.
 - **1.3s for the lift, up to 0.8s for the fade**, 0.09s between lines, less in a long block, so its
   last line starts at most 90% of a fade after its first (`spread`).
 - **The fade keeps up with the scroll** (`scrollFade`): solid within about 45% of a screen of
