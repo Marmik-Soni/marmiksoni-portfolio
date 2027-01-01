@@ -1,0 +1,101 @@
+/* The services on a phone held upright (PhoneServices.tsx). */
+.phone {
+  display: none;
+}
+
+@media (max-width: 599px) and (min-height: 480.02px), (max-width: 559px) {
+  .phone {
+    display: block;
+    /* Wide enough to see the hands, and low enough to leave the words on the screen too, with the
+       browser's bars shown. */
+    --photo: clamp(50cqi, calc(100svh - 250px), 84cqi);
+  }
+}
+
+.reel {
+  display: grid;
+}
+
+.reel > * {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.reel > :not(:first-child) {
+  visibility: hidden;
+}
+
+.name {
+  font-size: calc(100cqi / 11);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.text {
+  --L: 1.4;
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.photo,
+.frame {
+  filter: brightness(calc(1 - 0.14 * var(--dark)));
+}
+
+/* ── Under: the words stay on top, the photos go on under them ─ */
+.under .words {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  /* What sticks is the words and the room of one photo, so they leave with the last. */
+  margin: -20px 0 var(--photo);
+  padding: 20px 0 24px;
+  background: var(--canvas);
+  transition: background-color 0.4s ease;
+}
+
+.under .photos {
+  display: grid;
+  gap: 12px;
+  margin-top: calc(-1 * var(--photo));
+}
+
+.photo {
+  height: var(--photo);
+}
+
+/* ── Cards: each photo slides over the one before it ────────── */
+.cards {
+  /* Four slides and five rests (`REST`), one photo of scroll each slide. */
+  padding-bottom: calc(var(--photo) * (4 + 5 * 0.35));
+}
+
+.cards .words {
+  position: sticky;
+  top: max(20px, calc((100svh - var(--photo) - 220px) / 2));
+  display: grid;
+  gap: 16px;
+}
+
+.frame {
+  height: var(--photo);
+}
+
+.card,
+.inner {
+  position: absolute;
+  inset: 0;
+}
+
+.card {
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.card:not(:first-child) {
+  transform: translateY(100%);
+}

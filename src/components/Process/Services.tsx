@@ -6,6 +6,7 @@ import { Picture } from '@/components/Picture/Picture';
 import { glideTo } from '@/components/providers/SmoothScrollProvider';
 import { Reveal, RevealItem } from '@/components/Reveal/Reveal';
 import type { ProcessStep } from '@/content/process';
+import { PhoneServices } from './PhoneServices';
 import styles from './Process.module.css';
 import { switchText } from './switchText';
 
@@ -85,6 +86,7 @@ export function Services({ services }: { services: ProcessStep[] }) {
 
   return (
     <div ref={root} className={styles.root}>
+      <PhoneServices services={services} />
       <div className={styles.services} data-reveal-pack="">
         <div className={styles.track}>
           <Reveal className={styles.side} data-services-side="">

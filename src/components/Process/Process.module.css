@@ -52,6 +52,13 @@
   font-size: 18px;
 }
 
+/* A phone held upright has its own (PhoneServices). */
+@media (max-width: 599px) and (min-height: 480.02px), (max-width: 559px) {
+  .services {
+    display: none;
+  }
+}
+
 /* ── The words beside the photo ────────────────────────────── */
 @media (min-width: 600px), (max-height: 480px) and (min-width: 560px) {
   .photos {
