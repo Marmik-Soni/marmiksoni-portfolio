@@ -58,7 +58,9 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
         aria-hidden="true"
         tabIndex={-1}
       >
-        <Moon />
+        <span className={styles.icons}>
+          <Moon />
+        </span>
       </button>
     );
   }

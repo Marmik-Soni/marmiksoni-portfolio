@@ -70,7 +70,7 @@ function Row({ project, index }: { project: Project; index: number }) {
 function ListIcon() {
   return (
     <svg viewBox="0 0 20 20" className={styles.icon} aria-hidden="true">
-      <path d="M3 4.5h14M3 8.5h14M3 12.5h14M3 16.5h14" />
+      <path d="M3 4h14M3 8h14M3 12h14M3 16h14" />
     </svg>
   );
 }

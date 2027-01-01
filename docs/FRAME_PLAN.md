@@ -961,13 +961,17 @@ How it is built (all in `pill.module.css`, no JavaScript for the hover):
   `isolation: isolate` on `.pill` so it stays behind the text), cut with
   `clip-path: circle(var(--dot) / 2 at var(--dot-x) 50%)` at rest (the dot) and
   `circle(125% at var(--dot-x) 50%)` on hover. Animating the clip is the sweep.
-- The word's slide is the padding: `--pl` and `--pr` swap (`--pad-x +/- --slot / 2`, so
+- **What shows is in the middle of the pill**, the dot and the word at rest, the word and the
+  arrow hovered (the owner, 2027-01-01; the arrow side had 5px more, the dot side 9px less).
+  Hence two numbers, each half of what the mark adds to the word: `--dot-half` and
+  `--arrow-half`. Change the dot, the arrow or a space and work them out again.
+- The word's slide is the padding: `--pl` and `--pr` (`--pad-x` plus and minus one of those, so
   their sum is constant and the width holds) and `padding-left/right` transition. No
   transform on the text.
 - `.pill::after` is the arrow, drawn as an SVG `mask` over `background: currentColor`,
   so it follows the text colour; it fades and slides in from the left.
 - Sizes: `--pad-y`, `--pad-x` (set where the pill is used: the footer's
-  `.cta .button` sets its own), `--dot` 0.46em, `--slot` 1.4em, `--sweep` 0.5s with
+  `.cta .button` sets its own), `--dot` 0.46em, `--sweep` 0.5s with
   `--sweep-ease` `cubic-bezier(0.65, 0, 0.35, 1)`. The colours are the page's `--canvas`
   and `--ink`; the footer defines its own pair (`#1c1c1c`, `#f4f4f3`) so the pill inverts
   correctly on the slab.
