@@ -110,7 +110,7 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
   // The order of a phone, top to bottom: choose a name, and what changes is under it.
   return (
     <div ref={root} className={styles.root}>
-      <Reveal className={styles.picker}>
+      <Reveal className={styles.picker} data-reveal-pack="">
         <div className={styles.list}>
           <ul className={styles.names}>
             {services.map(({ title }, index) => (
@@ -154,7 +154,7 @@ export function ServicePicker({ services }: { services: ProcessStep[] }) {
           ))}
         </Picture>
 
-        <RevealItem className={styles.about}>
+        <RevealItem className={styles.about} follows>
           <div className={styles.texts}>
             {services.map(({ title, description }, index) => (
               <p

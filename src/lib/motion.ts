@@ -41,17 +41,22 @@ export const REVEAL = {
 /**
  * The same reveal for what is scrolled to, slower and later. On REVEAL's own clock, started as a
  * block came on screen, it was over before the eye got there: "too quick for anyone to catch up,
- * like the text is already revealed there even before I reach" (the owner, 2026-12-30). So each
- * line has its own start, once it is properly in view, and takes its time.
+ * like the text is already revealed there even before I reach" (the owner, 2026-12-30). So a block
+ * starts once its first line is properly in view, and takes its time (lib/revealStart.ts).
  */
 export const REVEAL_SCROLL = {
-  /** A line starts when its top has climbed to this share of the screen's height. */
+  /** A block starts when its top has climbed to this share of the screen's height... */
   startAt: 0.86,
+  /** ...and what belongs to a block that has started, as soon as it is on the screen. */
+  joinAt: 0.96,
   /** The lift: a share of the line's height, never more than `most` px (big titles). */
   lift: { share: 0.6, most: 26 },
   duration: 1.3,
   fade: 0.8,
+  /** Between lines, and the most all of them wait together, as a share of the fade: the last line
+   *  of a long block is not late, and a flick brings them in closer together. */
   stagger: 0.09,
+  spread: 0.9,
   /** The fade keeps up with the scroll: a line is solid within about this share of the screen
    *  of travel, so a flick does not carry pale text to the top (the owner's phone recording,
    *  2026-12-29: "unpolished"). Never shorter than `fadeLeast`, or it cannot be seen. */
@@ -64,18 +69,6 @@ export function scrollFade(velocity: number): number {
   const { fade, fadeLeast, solidWithin } = REVEAL_SCROLL;
   const keepingUp = (solidWithin * window.innerHeight) / Math.max(1, Math.abs(velocity));
   return Math.min(fade, Math.max(fadeLeast, keepingUp));
-}
-
-/**
- * The scroll position at which something starts: when it reaches `startAt`. What is on screen
- * before the visitor has scrolled does not wait, and neither does the end of the page, which
- * may never climb that far.
- */
-export function revealAt(el: Element): number {
-  const top = el.getBoundingClientRect().top;
-  if (window.scrollY < 2 && top < window.innerHeight) return -1;
-  const end = document.documentElement.scrollHeight - window.innerHeight;
-  return Math.min(top + window.scrollY - REVEAL_SCROLL.startAt * window.innerHeight, end - 2);
 }
 
 /**

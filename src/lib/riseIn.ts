@@ -1,5 +1,6 @@
 import { gsap } from '@/lib/gsap';
-import { REVEAL, REVEAL_PICTURE, REVEAL_SCROLL, revealAt, scrollFade } from '@/lib/motion';
+import { REVEAL, REVEAL_PICTURE, REVEAL_SCROLL, scrollFade } from '@/lib/motion';
+import { revealStart } from '@/lib/revealStart';
 
 interface RiseIn {
   /** How far below its place it starts, in px. */
@@ -25,7 +26,7 @@ export function riseIn(el: HTMLElement, { drift, delay = 0, trigger }: RiseIn) {
     scrollTrigger: trigger
       ? {
           trigger,
-          start: () => revealAt(trigger),
+          start: () => revealStart([trigger]),
           once: true,
           // It keeps up with the page, like the lines of text.
           onEnter: (self) => {

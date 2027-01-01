@@ -12,7 +12,7 @@ import styles from './NextProject.module.css';
  */
 export function NextProject({ project }: { project: Project }) {
   return (
-    <section className={styles.next} aria-label="Next project">
+    <section className={styles.next} aria-label="Next project" data-reveal-pack="">
       <Reveal className={styles.header}>
         <p className={`${styles.label} trim sans`} data-reveal="">
           Next project

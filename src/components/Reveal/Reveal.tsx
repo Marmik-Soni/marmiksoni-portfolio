@@ -8,10 +8,10 @@ import {
   prefersReducedMotion,
   REVEAL,
   REVEAL_SCROLL,
-  revealAt,
   scrollFade,
 } from '@/lib/motion';
 import { wasRestored } from '@/lib/restored';
+import { revealStart } from '@/lib/revealStart';
 
 type RevealProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType;
@@ -80,6 +80,9 @@ function keepHyphenatedWordsWhole(block: HTMLElement) {
  *                     rewrites the DOM, so React must never need to update it.
  *   data-reveal-item  Moves as a single line without being split. Use for
  *                     content React updates. Render it with <RevealItem>.
+ *
+ * Scrolled to, the block comes in as one: its first line brings the rest. `data-reveal-pack` on
+ * something around it (or on the block) ties a picture and a text together (lib/revealStart.ts).
  */
 export function Reveal({
   as: Tag = 'div',
@@ -111,9 +114,20 @@ export function Reveal({
 
     const delay = when === 'load' ? arrivalDelay() : 0;
 
-    // Scrolled to, each line starts by itself (REVEAL_SCROLL). Not in a block that waits for
-    // something else: its lines sit still while that moves.
-    const lineByLine = when === 'scroll' && !trigger;
+    const scrolledTo = when === 'scroll' && !trigger;
+
+    // What comes in together: all of it, unless something in it is marked to follow.
+    const parts = [...textBlocks, ...items]
+      .reduce<HTMLElement[][]>(
+        (found, el) => {
+          if (el.closest('[data-reveal-part]')) found.push([el]);
+          else found[0].push(el);
+          return found;
+        },
+        [[]]
+      )
+      .filter((part) => part.length > 0)
+      .map((pieces) => ({ pieces, started: false }));
 
     const inOrder = (lines: Element[]) =>
       [...lines, ...items].sort((a, b) =>
@@ -127,7 +141,6 @@ export function Reveal({
 
     let waiting: ScrollTrigger[] = [];
     let playing: gsap.core.Tween[] = [];
-    let splitBefore = false;
     const stop = () => {
       waiting.forEach((one) => one.kill());
       playing.forEach((one) => one.kill());
@@ -135,63 +148,66 @@ export function Reveal({
       playing = [];
     };
 
-    const animateEach = (lines: Element[], onDone: () => void) => {
+    const animateParts = (lines: Element[], onDone: () => void) => {
       stop();
       const rest = (el: Element) => gsap.set(el, { clearProps: 'transform,opacity' });
-      let all = inOrder(lines);
-      if (splitBefore) {
-        // Split again (the width changed): what was on screen has been seen, so it stays.
-        const edge = window.innerHeight * REVEAL_SCROLL.startAt;
-        const seen = all.filter((el) => el.getBoundingClientRect().top < edge);
-        seen.forEach(rest);
-        all = all.filter((el) => !seen.includes(el));
-      }
-      splitBefore = true;
+      const all = inOrder(lines);
+      let left = parts.length;
+      const partDone = () => {
+        left -= 1;
+        if (left === 0) onDone();
+      };
 
-      let left = all.length;
-      if (left === 0) {
-        showBlocks();
-        onDone();
-        return;
-      }
+      const { share, most } = REVEAL_SCROLL.lift;
+      const lifts = new Map(
+        all.map((el) => [el, Math.min(most, el.getBoundingClientRect().height * share)])
+      );
 
-      // Measured where they rest, before they are moved down.
-      waiting = ScrollTrigger.batch(all, {
-        start: (self: ScrollTrigger) => (self.trigger ? revealAt(self.trigger) : 0),
-        once: true,
-        onEnter: (batch, triggers) => {
-          const fade = scrollFade(triggers[0]?.getVelocity() ?? 0);
-          // Many lines at once (a flick) come in closer together, so the last is not late.
-          const stagger = Math.min(REVEAL_SCROLL.stagger, fade / 2 / batch.length);
+      parts.forEach((part) => {
+        const own = all.filter((el) => part.pieces.some((piece) => piece.contains(el)));
+        // Split again (the width changed) after it had started: it has been seen, so it stays.
+        if (part.started || own.length === 0) {
+          own.forEach(rest);
+          partDone();
+          return;
+        }
+
+        const play = (velocity: number) => {
+          part.started = true;
+          const fade = scrollFade(velocity);
+          const stagger = Math.min(
+            REVEAL_SCROLL.stagger,
+            (fade * REVEAL_SCROLL.spread) / own.length
+          );
           playing.push(
-            gsap.to(batch, {
+            gsap.to(own, {
               y: 0,
               duration: REVEAL_SCROLL.duration,
               ease: REVEAL.ease,
               stagger,
               onComplete: () => {
-                batch.forEach(rest); // AGENTS.md §2
-                left -= batch.length;
-                if (left === 0) onDone();
+                own.forEach(rest); // AGENTS.md §2
+                partDone();
               },
             }),
-            gsap.to(batch, {
-              opacity: 1,
-              duration: fade,
-              ease: REVEAL.fade.ease,
-              stagger,
-            })
+            gsap.to(own, { opacity: 1, duration: fade, ease: REVEAL.fade.ease, stagger })
           );
-        },
+        };
+        gsap.set(own, { y: (index: number) => lifts.get(own[index]) ?? 0, opacity: 0 });
+        waiting.push(
+          ScrollTrigger.create({
+            trigger: part.pieces[0],
+            start: () => revealStart(part.pieces),
+            once: true,
+            onEnter: (self) => play(self.getVelocity()),
+          })
+        );
       });
-      const { share, most } = REVEAL_SCROLL.lift;
-      const lifts = all.map((el) => Math.min(most, el.getBoundingClientRect().height * share));
-      gsap.set(all, { y: (index: number) => lifts[index] ?? 0, opacity: 0 });
       showBlocks();
     };
 
     const animate = (lines: Element[], onDone: () => void) => {
-      if (lineByLine) return animateEach(lines, onDone);
+      if (scrolledTo) return animateParts(lines, onDone);
       showBlocks();
 
       const all = inOrder(lines);
@@ -272,10 +288,17 @@ export function Reveal({
   );
 }
 
-/** One line that is never split, so React can safely update it. */
-export function RevealItem({ children, className }: ComponentPropsWithoutRef<'div'>) {
+/**
+ * One line that is never split, so React can safely update it. `follows`: it comes after a
+ * picture, so it waits until it is on the screen instead of starting with its block.
+ */
+export function RevealItem({
+  children,
+  className,
+  follows,
+}: ComponentPropsWithoutRef<'div'> & { follows?: boolean }) {
   return (
-    <div className={className}>
+    <div className={className} data-reveal-part={follows ? '' : undefined}>
       <div data-reveal-item="">{children}</div>
     </div>
   );

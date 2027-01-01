@@ -103,7 +103,7 @@ function ProjectFrame({ project }: { project: Project }) {
   }, []);
 
   return (
-    <li ref={frameRef} className={styles.frame}>
+    <li ref={frameRef} className={styles.frame} data-reveal-pack="">
       {/* The photo at the left, the text column at its right: the title at the top with the
           description under it, and at the bottom one line: what was done, and "Case study". Both
           ends are a little inside the photo's edges. The text comes first in the markup, and the grid

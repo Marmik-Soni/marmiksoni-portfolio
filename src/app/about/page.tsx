@@ -39,7 +39,7 @@ export default function AboutPage() {
         </div>
 
         {/* The text on the left (with a small arrow), the portrait on the right. */}
-        <section className={styles.story} aria-label="About me">
+        <section className={styles.story} aria-label="About me" data-reveal-pack="">
           <Reveal className={styles.text}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={styles.arrow}>
               <path

@@ -11,7 +11,7 @@ import styles from './Editorial.module.css';
  */
 export function Editorial() {
   return (
-    <div className={styles.editorial}>
+    <div className={styles.editorial} data-reveal-pack="">
       <SetParagraph text={aboutIntro} className={styles.text} />
       <Picture className={styles.portrait}>
         <Image

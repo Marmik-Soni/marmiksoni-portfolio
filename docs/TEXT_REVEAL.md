@@ -108,15 +108,24 @@ too quick for anyone to catch up like the text is already revealed there in my l
 reach"). Measured before, with real wheel events at 1440px: a line started at the very bottom edge
 and was solid 0.27s later, still in the bottom sixth of the screen.
 
-- **Every line has its own start**, when its top is at 86% of the screen's height. A block that
-  started as one played its last lines below the screen.
-- **1.3s for the lift, up to 0.8s for the fade**, 0.09s between lines that come in together.
+- **One block at a time** (the owner's pick, 2027-01-01). A block starts when its first line is at
+  86% of the screen's height, and then plays to its last line whether the page moves or not. Every
+  line had its own start for two days, and with a slow finger the second line of a paragraph stayed
+  away: "this breaks the continuity". A block is a paragraph, a project, an achievement, or a case
+  study chapter's title and text. Not a whole section: in a tall one most of it would be over
+  before the visitor gets there, which is what they disliked in the first place.
+- **A picture and its text are one block** with `data-reveal-pack` around them (projects, the rows
+  on /work, the services, "I help brands" and the portrait, the About text and its portrait, the
+  next project). What is still under the screen when the block starts comes in the moment it is on
+  the screen (96%, `joinAt`) and not unseen. In the services that is the text (`follows`).
+- **1.3s for the lift, up to 0.8s for the fade**, 0.09s between lines, less in a long block, so its
+  last line starts at most 90% of a fade after its first (`spread`).
 - **The fade keeps up with the scroll** (`scrollFade`): solid within about 45% of a screen of
   travel, never under 0.4s. At a normal scroll a line is solid at about 60% of the screen. Without
   this, a flick on a phone carries pale text to the top ("unpolished", 2026-12-29).
 - **The lift is 60% of the line, at most 26px**, so small text visibly moves and a big title does
   not travel.
-- Text on screen before any scrolling does not wait, nor does the end of the page (`revealAt`).
+- Text on screen before any scrolling does not wait, nor does the end of the page (`revealStart`).
 - A block with its own `trigger` (the footer) starts as one, on this slower clock.
 - If the width changes mid-reveal the text is split again, and what was on screen stays.
 - Pictures follow the same clock (`riseIn`).
