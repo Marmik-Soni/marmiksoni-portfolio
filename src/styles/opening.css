@@ -6,16 +6,27 @@
    Only `transform`, `translate` and `opacity` move, so the browser's compositor plays it while
    the site's scripts start up. */
 html:is([data-opening='cover'], [data-opening='arrive']) {
-  /* When the page starts to come in: once the name is on its way out of the middle, because on
-     a phone it passes where the headline comes up. The headline and the pictures count from it
-     (Headline.module.css, Picture.module.css); text waits for the same moment (`opened`). */
-  --opening: 2.1s;
+  /* When the page starts to come in: as the name is 65% of the way to the header (the owner,
+     2027-01-01: "the whole hero reveal starts a second late when the name is already up there").
+     One chain, each under way before the last is over: the name, the headline, the menu as the
+     name lands, the text beside the headline. The headline and the pictures count from it
+     (Headline.module.css, Picture.module.css); text waits for the menu (`opened`). Worked out from
+     `opening-glide`: change one and work out the other. */
+  --opening: 1.93s;
+  --opening-menu: 2.05s;
   /* One clock for everything that opens: the pieces only stay together if they share it. */
   --opening-name: 1.1s cubic-bezier(0.55, 0, 0.15, 1) 0.3s backwards;
   /* A reload puts the visitor back where they were, and nothing may move them from there. The
      browser's own scroll anchoring did, while the text was being split into lines: up to 280px
      up the page (2026-12-31). */
   overflow-anchor: none;
+}
+
+/* Held upright, the name comes up past the headline: a moment later, so they never touch. */
+@media (orientation: portrait) {
+  html:is([data-opening='cover'], [data-opening='arrive']) {
+    --opening: 1.98s;
+  }
 }
 
 /* Not on screen yet: everything that arrives with the page waits at its first frame. */
@@ -102,9 +113,9 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
   /* The menu, one after another. `translate`, because the magnet has `transform`. */
   .opening-item {
     animation:
-      opening-item 1s cubic-bezier(0.25, 0.25, 0.1, 1) calc(var(--opening) + var(--i, 0) * 0.08s)
-        backwards,
-      opening-fade 0.6s ease-out calc(var(--opening) + var(--i, 0) * 0.08s) backwards;
+      opening-item 1s cubic-bezier(0.25, 0.25, 0.1, 1)
+        calc(var(--opening-menu) + var(--i, 0) * 0.08s) backwards,
+      opening-fade 0.6s ease-out calc(var(--opening-menu) + var(--i, 0) * 0.08s) backwards;
   }
 
   /* The theme switch, after the three links. */

@@ -84,9 +84,13 @@ How it works:
 - **CSS from start to finish**, and only what the compositor can move, so the scripts starting
   up do not make it stutter and a script that fails cannot leave the page covered. Do not add
   another property to its keyframes.
-- **`--opening` is when the page comes in.** The headline and the first pictures count from it;
-  text revealed by script waits for the same moment (`opened`, in `afterFonts`), and so does the
-  scroll. On a phone it is late enough for the name to have passed the headline's place.
+- **`--opening` is when the page comes in: as the name is 65% of the way to the header** (the
+  owner's number, 2027-01-01). It was 2.1s, with the name practically there, and "the whole hero
+  reveal starts a second late". It is one chain and every link starts before the last is over: the
+  name, the headline (1.93s), the menu (`--opening-menu`, 2.05s), the tagline. The first pictures
+  count from `--opening` too; text revealed by script waits for the menu (`opened`, in
+  `afterFonts`), and so does the scroll. On a screen held upright the headline is 0.05s later, for
+  the name to have passed its place.
 - **A reload puts the visitor back where they were** (the browser does, under the cover). Further
   down the page the header is not on screen, so there the whole name fades out where it
   stands and the page comes up behind it (`OpeningAway`, `data-opening-away`). It closed back into
