@@ -42,7 +42,7 @@ for (const [screen, viewport] of [
       await page.goto('/work', { waitUntil: 'commit' });
       expect(await inTheMiddle(page)).toBe(true);
       await expect.poll(async () => (await look(page)).usable, { timeout: 6000 }).toBe(true);
-      await page.waitForTimeout(3000);
+      await page.waitForTimeout(4000);
       const landed = await look(page);
 
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -57,7 +57,7 @@ for (const [screen, viewport] of [
         page,
       }) => {
         await page.goto(path);
-        await page.waitForTimeout(3500);
+        await page.waitForTimeout(4500);
         await page.evaluate(() => window.scrollTo({ top: 1300, behavior: 'instant' }));
         await page.waitForTimeout(2000); // the text there has come to rest
         const before = await place(page);
@@ -77,7 +77,7 @@ for (const [screen, viewport] of [
 
     test('a link opens the next page from its top, also after a reload', async ({ page }) => {
       await page.goto('/');
-      await page.waitForTimeout(3500);
+      await page.waitForTimeout(4500);
       for (const reload of [false, true]) {
         const link = page.locator('main a[href^="/work/"]').first();
         await link.scrollIntoViewIfNeeded();
@@ -111,7 +111,7 @@ for (const [screen, viewport] of [
 for (const from of [0, 300])
   test(`the name on the home page opens the site again, from ${from}px down`, async ({ page }) => {
     await page.goto('/');
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(4500);
     await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), from);
     await page.waitForTimeout(300);
     await page.evaluate(() => Object.assign(window, { before: true }));
@@ -197,7 +197,7 @@ test('a wheel turned during it does not move the page from under it', async ({ p
   await page.mouse.wheel(0, 400);
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(4500);
   await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
 });

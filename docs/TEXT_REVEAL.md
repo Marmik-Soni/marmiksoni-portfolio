@@ -70,7 +70,10 @@ What the owner said on the way here (2026-12-30), so it is not tried again:
   at all smooth".
 - The name drifting in as one piece was turned down too ("Nahhh"): "I really love the text reveal
   from inspiration. Reveal the whole name that way at once. Fade in the initial letters."
-- 1.9s was "just too fast" and 3.3s "slower instead of calmer". The name lands about 2.55s in.
+- 1.9s was "just too fast" and 3.3s "slower instead of calmer". Those were
+  the movement. The name then left as soon as it was open, and the owner asked for it to stand
+  still for a second first (2027-01-01): open at 1.4s, it leaves at 2.4s (`--opening-leaves`, which
+  everything after it counts from) and lands at 3.5s. Away from the top it stands as long.
 - On an inverted screen the name was "almost lost in between transition": it keeps one colour.
 - The name is one size all the way: the header's own was made a little larger (`--bar-name`,
   1.2 times the bar's text) and the opening uses it as it is. (It was 1.7 times larger in the
@@ -87,7 +90,7 @@ How it works:
 - **`--opening` is when the page comes in: as the name is 65% of the way to the header** (the
   owner's number, 2027-01-01). It was 2.1s, with the name practically there, and "the whole hero
   reveal starts a second late". It is one chain and every link starts before the last is over: the
-  name, the headline (1.93s), the menu (`--opening-menu`, 2.05s), the tagline. The first pictures
+  name, the headline (0.48s after the name leaves), the menu (`--opening-menu`, 0.6s), the tagline. The first pictures
   count from `--opening` too; text revealed by script waits for the menu (`opened`, in
   `afterFonts`), and so does the scroll. On a screen held upright the headline is 0.05s later, for
   the name to have passed its place.
