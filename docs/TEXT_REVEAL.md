@@ -95,6 +95,10 @@ How it works:
   section opens the same way.
 - **The name in the header plays it again on the home page** (the owner, 2027-01-01): there it is a
   plain link that loads the site again, from its top. From any other page it is the page transition.
+- **It waits until it is looked at** (`data-opening-hold`). From the address bar the browser opens a
+  likely page in the background while it is still being typed, and shows it on Enter: the opening
+  was half over by then (the owner's recording, 2027-01-01). The same for a tab opened behind this
+  one. Every CSS animation on the page is paused until then, the headline's and the pictures' too.
 - **Another page ends it** (`endOpening`): a link pressed while the menu is still arriving used to
   start the name's glide again on the next page, over the page and cut off half way.
 - Not between pages (that is the page transition), with reduced motion, or coming back from

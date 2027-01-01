@@ -18,6 +18,11 @@ html:is([data-opening='cover'], [data-opening='arrive']) {
   overflow-anchor: none;
 }
 
+/* Not on screen yet: everything that arrives with the page waits at its first frame. */
+html[data-opening-hold] :is(*, *::before, *::after) {
+  animation-play-state: paused !important;
+}
+
 /* The page cannot be scrolled away from under the cover. */
 html[data-opening='cover'] {
   overflow: hidden;

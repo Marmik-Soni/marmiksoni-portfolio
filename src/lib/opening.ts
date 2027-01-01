@@ -7,7 +7,7 @@
  *   cover    the screen is covered; the page underneath waits
  *   arrive   the page is coming in, and is the visitor's
  *   done     over
- * Without the attribute it does not play.
+ * Without the attribute it does not play. `data-opening-hold` beside it: not looked at yet.
  *
  * It plays each time the site is loaded, a reload included (the owner, 2026-12-30), and a reload
  * puts the visitor back where they were. Anywhere but at the top the header is not on screen, so
@@ -67,10 +67,19 @@ export function startOpening() {
   document.addEventListener('animationstart', onStart);
   document.addEventListener('scroll', onScroll);
 
-  // A page that takes this long to draw is shown as it is. A tab opened in the background
-  // draws nothing until it is looked at, so there it is counted from then.
-  if (!document.hidden) doneIn(5000);
-  else document.addEventListener('visibilitychange', () => doneIn(5000), { once: true });
+  // Nobody is looking yet: a tab opened in the background, or an address the browser opens ahead
+  // while it is still being typed. Nothing plays until the page is on screen (opening.css); it
+  // used to, and was half over by then (the owner, 2027-01-01).
+  const onLook = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', onLook);
+    root.removeAttribute('data-opening-hold');
+    // A page that takes this long to draw is shown as it is.
+    doneIn(5000);
+  };
+  if (document.hidden) root.setAttribute('data-opening-hold', '');
+  document.addEventListener('visibilitychange', onLook);
+  onLook();
 }
 
 /**

@@ -142,6 +142,48 @@ for (const wait of [0, 700, 1300])
     }
   });
 
+// The owner, 2027-01-01, typing the address: the browser opens the page in the background
+// meanwhile, and the opening was half over when it came on screen.
+test('it waits for the page to be looked at', async ({ page }) => {
+  await page.addInitScript(() => {
+    let hidden = true;
+    Object.defineProperty(document, 'hidden', { get: () => hidden });
+    Object.defineProperty(document, 'visibilityState', {
+      get: () => (hidden ? 'hidden' : 'visible'),
+    });
+    Object.assign(window, {
+      look: () => {
+        hidden = false;
+        document.dispatchEvent(new Event('visibilitychange'));
+      },
+    });
+  });
+  await page.goto('/');
+  await page.waitForTimeout(6000);
+  expect(await inTheMiddle(page)).toBe(true);
+  expect(await covered(page)).toBe(true);
+  /** How much of the name's second letter shows. */
+  const open = () =>
+    page.evaluate(() => {
+      let opacity = 1;
+      const walker = document.createTreeWalker(
+        document.querySelector('header a')!,
+        NodeFilter.SHOW_TEXT
+      );
+      walker.nextNode();
+      for (let el = walker.nextNode()!.parentElement; el; el = el.parentElement)
+        opacity *= Number(getComputedStyle(el).opacity);
+      return opacity;
+    });
+  expect(await open()).toBe(0);
+
+  await page.evaluate(() => (window as unknown as { look: () => void }).look());
+  await expect.poll(open).toBeGreaterThan(0.9);
+  await expect.poll(async () => (await look(page)).usable, { timeout: 6000 }).toBe(true);
+  await page.waitForTimeout(2000);
+  expect(await inTheMiddle(page)).toBe(false);
+});
+
 test('it does not play with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/about', { waitUntil: 'commit' });
