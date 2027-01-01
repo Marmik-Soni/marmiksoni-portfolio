@@ -41,17 +41,24 @@ export const REVEAL = {
 /**
  * The same reveal for what is scrolled to, slower and later. On REVEAL's own clock, started as a
  * block came on screen, it was over before the eye got there: "too quick for anyone to catch up,
- * like the text is already revealed there even before I reach" (the owner, 2026-12-30). So each
- * line has its own start, once it is properly in view, and takes its time.
+ * like the text is already revealed there even before I reach" (the owner, 2026-12-30). So a block
+ * starts once its first line is properly in view, and takes its time (lib/revealStart.ts).
  */
 export const REVEAL_SCROLL = {
-  /** A line starts when its top has climbed to this share of the screen's height. */
+  /** A block starts when its top has climbed to this share of the screen's height... */
   startAt: 0.86,
+  /** ...and what belongs to a block that has started, as soon as it is on the screen. */
+  joinAt: 0.96,
+  /** What is this close, in screens from the top, as its block starts does not wait for that. */
+  near: 1.25,
   /** The lift: a share of the line's height, never more than `most` px (big titles). */
   lift: { share: 0.6, most: 26 },
   duration: 1.3,
   fade: 0.8,
+  /** Between lines, and the most all of them wait together, as a share of the fade: the last line
+   *  of a long block is not late, and a flick brings them in closer together. */
   stagger: 0.09,
+  spread: 0.9,
   /** The fade keeps up with the scroll: a line is solid within about this share of the screen
    *  of travel, so a flick does not carry pale text to the top (the owner's phone recording,
    *  2026-12-29: "unpolished"). Never shorter than `fadeLeast`, or it cannot be seen. */
@@ -67,18 +74,6 @@ export function scrollFade(velocity: number): number {
 }
 
 /**
- * The scroll position at which something starts: when it reaches `startAt`. What is on screen
- * before the visitor has scrolled does not wait, and neither does the end of the page, which
- * may never climb that far.
- */
-export function revealAt(el: Element): number {
-  const top = el.getBoundingClientRect().top;
-  if (window.scrollY < 2 && top < window.innerHeight) return -1;
-  const end = document.documentElement.scrollHeight - window.innerHeight;
-  return Math.min(top + window.scrollY - REVEAL_SCROLL.startAt * window.innerHeight, end - 2);
-}
-
-/**
  * Pictures follow the text (components/Picture): the frame drifts up a little
  * while it fades in, using REVEAL's duration and ease. Only the frame moves.
  */
@@ -91,20 +86,13 @@ export const REVEAL_PICTURE = {
 } as const;
 
 /**
- * The services on the home page (components/Process): choosing another name changes the photo
- * and the text (the owner's reference, 2026-12-30).
+ * The services on the home page (components/Process): the text that changes as the next photo
+ * gets to the middle of the screen.
  */
 export const SERVICES = {
-  /** One photo for another, quick enough that the eye does not see how: half done in 0.05s, 90%
-   *  in 0.13s. The reference's is the same curve over 0.3s. Everything slower was turned down,
-   *  0.3s through a bare wall included ("make it super quick", the owner, 2026-12-31). */
-  photo: { duration: 0.25, ease: 'power2.out' },
-  /** ms the mouse or the keyboard stays on a name before the photo follows (the name lights up
-   *  and the text sets off at once): the photos on the way to another are skipped. */
-  rest: 60,
   /** The text's reel (Process/switchText.ts), approved by the owner in a sketch, 2026-12-31. */
   reel: {
-    /** 1/s, how hard the chosen name pulls: its text can be read 0.3s after the last hover. */
+    /** 1/s, how hard the chosen name pulls: its text can be read 0.3s after the last change. */
     pull: 12.5,
     /** s, each line after the one above it. */
     trail: 0.04,

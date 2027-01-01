@@ -19,8 +19,8 @@ const pale = (page: Page) =>
       const box = el.getBoundingClientRect();
       if (!node.nodeValue?.trim() || !box.width || !el.closest('main')) continue;
       if (box.bottom < 0 || box.top > window.innerHeight * 0.8) continue;
-      // The services' names that are not chosen rest in grey; what is round them counts.
-      const name = el.closest('button[aria-pressed="false"]');
+      // The names of the services not on screen rest in grey; what is round them counts.
+      const name = el.closest('button[aria-current="false"]');
       let opacity = 1;
       for (let at: Element | null = name ?? el; at; at = at.parentElement)
         opacity *= Number(getComputedStyle(at).opacity);
@@ -29,6 +29,23 @@ const pale = (page: Page) =>
     }
     return found;
   });
+
+/** Blocks of text with some lines in place and others still hidden. */
+const halfThere = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('main :is(p, h2, h3)')].flatMap((block) => {
+      const strengths = new Set<boolean>();
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.nodeValue?.trim()) continue;
+        let opacity = 1;
+        for (let at = node.parentElement; at && at !== block; at = at.parentElement)
+          opacity *= Number(getComputedStyle(at).opacity);
+        strengths.add(opacity > 0.98);
+      }
+      return strengths.size > 1 ? [block.textContent!.trim().slice(0, 40)] : [];
+    })
+  );
 
 for (const [screen, use] of [
   ['phone', phone],
@@ -80,6 +97,23 @@ for (const [screen, use] of [
         expect(await pale(page)).toEqual([]);
       });
     }
+
+    // The owner, 2027-01-01: "if I scroll slow enough the reveal one line and second line won't
+    // come up, this breaks the continuity".
+    for (const path of ['/', '/about', '/work/project-one'])
+      test(`a stop never leaves a text half there: ${path}`, async ({ page }) => {
+        await open(page, path);
+        for (let stop = 0; stop < 9; stop++) {
+          await page.evaluate(async () => {
+            for (let step = 0; step < 15; step++) {
+              window.scrollBy({ top: 9, behavior: 'instant' });
+              await new Promise(requestAnimationFrame);
+            }
+          });
+          await page.waitForTimeout(1900);
+          expect(await halfThere(page), `at ${stop}`).toEqual([]);
+        }
+      });
   });
 }
 

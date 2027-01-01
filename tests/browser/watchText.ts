@@ -53,10 +53,10 @@ function watch() {
   const seen = new Map<Element, Seen>();
   let lastChange = 0;
 
-  /** The text of a service that is not chosen: hidden until its name is (services.spec.ts). */
+  /** The text of a service that is not chosen: hidden until it is its turn (services.spec.ts). */
   const isWaiting = (block: Element) =>
     !!block.id &&
-    !!document.querySelector(`[aria-pressed="false"][aria-describedby="${block.id}"]`);
+    !!document.querySelector(`[aria-current="false"][aria-describedby="${block.id}"]`);
 
   /** Text laid out at this width (some blocks are `display: none`), and not only for screen readers. */
   const textBlocks = () =>
@@ -85,11 +85,12 @@ function watch() {
   };
 
   const wordsOf = (block: Element) => {
-    // The footer is pinned under the page, so its text is measured from the footer's own
-    // corner. Everything else is measured from the top of the document.
-    const footer = block.closest('footer');
-    const corner = footer?.getBoundingClientRect();
-    const away = shiftOf(footer);
+    // The footer is pinned under the page, and the services' words stay while the photos pass, so
+    // their text is measured from their own corner. Everything else is measured from the top of the
+    // document.
+    const held = block.closest<HTMLElement>('footer, [data-services-side]');
+    const corner = held?.getBoundingClientRect();
+    const away = shiftOf(held);
     const origin = corner
       ? { x: corner.left - away.x, y: corner.top - away.y }
       : { x: -window.scrollX, y: -window.scrollY };

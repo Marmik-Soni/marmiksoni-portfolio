@@ -70,7 +70,10 @@ What the owner said on the way here (2026-12-30), so it is not tried again:
   at all smooth".
 - The name drifting in as one piece was turned down too ("Nahhh"): "I really love the text reveal
   from inspiration. Reveal the whole name that way at once. Fade in the initial letters."
-- 1.9s was "just too fast" and 3.3s "slower instead of calmer". The name lands about 2.55s in.
+- 1.9s was "just too fast" and 3.3s "slower instead of calmer". Those were
+  the movement. The name then left as soon as it was open, and the owner asked for it to stand
+  still for a moment first (2027-01-01; a whole second was "bit too long"): open at 1.4s, it leaves
+  at 1.9s (`--opening-leaves`, which everything after it counts from) and lands at 3s. Away from the top it stands as long.
 - On an inverted screen the name was "almost lost in between transition": it keeps one colour.
 - The name is one size all the way: the header's own was made a little larger (`--bar-name`,
   1.2 times the bar's text) and the opening uses it as it is. (It was 1.7 times larger in the
@@ -84,15 +87,31 @@ How it works:
 - **CSS from start to finish**, and only what the compositor can move, so the scripts starting
   up do not make it stutter and a script that fails cannot leave the page covered. Do not add
   another property to its keyframes.
-- **`--opening` is when the page comes in.** The headline and the first pictures count from it;
-  text revealed by script waits for the same moment (`opened`, in `afterFonts`), and so does the
-  scroll. On a phone it is late enough for the name to have passed the headline's place.
+- **`--opening` is when the page comes in: as the name is 65% of the way to the header** (the
+  owner's number, 2027-01-01). It was 2.1s, with the name practically there, and "the whole hero
+  reveal starts a second late". It is one chain and every link starts before the last is over: the
+  name, the headline (0.48s after the name leaves), the menu (`--opening-menu`, 0.6s), the tagline. The first pictures
+  count from `--opening` too; text revealed by script waits for the menu (`opened`, in
+  `afterFonts`), and so does the scroll. On a screen held upright the headline is 0.05s later, for
+  the name to have passed its place.
 - **A reload puts the visitor back where they were** (the browser does, under the cover). Further
   down the page the header is not on screen, so there the whole name fades out where it
   stands and the page comes up behind it (`OpeningAway`, `data-opening-away`). It closed back into
   its initials for a moment, and the owner turned that down (2026-12-30: "once the name is loaded
   it is not shrinking back again. It did what it had to perform, now get it gone"). A link to a
   section opens the same way.
+- **The name in the header plays it again on the home page** (the owner, 2027-01-01): there it is a
+  plain link that loads the site again, from its top. From any other page it is the page transition.
+- **It waits until it is looked at** (`data-opening-hold`). From the address bar the browser opens a
+  likely page in the background while it is still being typed, and shows it on Enter: the opening
+  was half over by then (the owner's recording, 2027-01-01). The same for a tab opened behind this
+  one. Every CSS animation on the page is paused until then, the headline's and the pictures' too.
+- **Another page ends it** (`endOpening`): a link pressed while the menu is still arriving used to
+  start the name's glide again on the next page, over the page and cut off half way.
+- **The top is the first 24px** (`top`, `lib/opening.ts`): a scroll back up often stops a pixel or two
+  short, and a reload there took the page for one further down, so one name faded in the middle
+  while the header's glided home (the owner's recording, 2027-01-01). Away from the top the header's
+  name does not glide at all: there is only ever one name.
 - Not between pages (that is the page transition), with reduced motion, or coming back from
   another site with the back button.
 
@@ -104,15 +123,26 @@ too quick for anyone to catch up like the text is already revealed there in my l
 reach"). Measured before, with real wheel events at 1440px: a line started at the very bottom edge
 and was solid 0.27s later, still in the bottom sixth of the screen.
 
-- **Every line has its own start**, when its top is at 86% of the screen's height. A block that
-  started as one played its last lines below the screen.
-- **1.3s for the lift, up to 0.8s for the fade**, 0.09s between lines that come in together.
+- **One block at a time** (the owner's pick, 2027-01-01). A block starts when its first line is at
+  86% of the screen's height, and then plays to its last line whether the page moves or not. Every
+  line had its own start for two days, and with a slow finger the second line of a paragraph stayed
+  away: "this breaks the continuity". A block is a paragraph, a project, an achievement, or a case
+  study chapter's title and text. Not a whole section: in a tall one most of it would be over
+  before the visitor gets there, which is what they disliked in the first place.
+- **A picture and its text are one block** with `data-reveal-pack` around them (projects, the rows
+  on /work, the services, "I help brands" and the portrait, the About text and its portrait, the
+  next project). What is still under the screen when the block starts comes in the moment it is on
+  the screen (96%, `joinAt`) and not unseen. An end that stands far under
+  its beginning is marked `data-reveal-part` (`follows` on a `RevealItem`): the services' text, a
+  project's last line. It comes in with the beginning if it is near the screen by then.
+- **1.3s for the lift, up to 0.8s for the fade**, 0.09s between lines, less in a long block, so its
+  last line starts at most 90% of a fade after its first (`spread`).
 - **The fade keeps up with the scroll** (`scrollFade`): solid within about 45% of a screen of
   travel, never under 0.4s. At a normal scroll a line is solid at about 60% of the screen. Without
   this, a flick on a phone carries pale text to the top ("unpolished", 2026-12-29).
 - **The lift is 60% of the line, at most 26px**, so small text visibly moves and a big title does
   not travel.
-- Text on screen before any scrolling does not wait, nor does the end of the page (`revealAt`).
+- Text on screen before any scrolling does not wait, nor does the end of the page (`revealStart`).
 - A block with its own `trigger` (the footer) starts as one, on this slower clock.
 - If the width changes mid-reveal the text is split again, and what was on screen stays.
 - Pictures follow the same clock (`riseIn`).
@@ -168,7 +198,7 @@ transform or opacity left inline.
 
 ## The form's roll (`ContactForm/rollAnswers.ts`, `SEND.roll`)
 
-The services' text on the home page looks alike but works another way, a reel the mouse pulls:
+The services' text on the home page looks alike but works another way, a reel the service on screen pulls:
 "The services" in `FRAME_PLAN.md`.
 
 After a message is delivered the contact form says so with the same hand as a reveal,
@@ -286,7 +316,7 @@ Two things made text jump one to three seconds after a page opened, on every pag
    `SmoothScrollProvider` also calls `ScrollTrigger.refresh()` once they are in, because
    triggers made earlier were measured in the fallback.
 2. **A hyphen at the end of the reveal.** Every revealed block now holds its hyphenated
-   words whole (`keepHyphenatedWordsWhole` in `Reveal.tsx`, the same rule as
+   words whole (`keepHyphenatedWordsWhole` in `lib/wholeWords.ts`, the same rule as
    `whole()` above, applied to all `data-reveal` text): a `white-space: nowrap` span is
    put in before the split, so the split lines and the plain text have the same breaks
    and nothing re-wraps when the split is reverted. Without it the Process description

@@ -36,7 +36,7 @@ function Row({ project, index }: { project: Project; index: number }) {
     // The reveal's root is the row itself, so each project's text comes in as it
     // scrolls into view. Everything marked data-fade is what the switch between
     // list and cards fades out and back in (see switchView below).
-    <Reveal as="li" className={styles.item} data-index={index}>
+    <Reveal as="li" className={styles.item} data-index={index} data-reveal-pack="">
       <span className={styles.rule} data-fade="" aria-hidden="true" />
       {/* One link around the whole row, so it is a single target and a single stop
           in the tab order. The revealed text is inside the link, never the other
@@ -70,7 +70,7 @@ function Row({ project, index }: { project: Project; index: number }) {
 function ListIcon() {
   return (
     <svg viewBox="0 0 20 20" className={styles.icon} aria-hidden="true">
-      <path d="M3 4.5h14M3 8.5h14M3 12.5h14M3 16.5h14" />
+      <path d="M3 4h14M3 8h14M3 12h14M3 16h14" />
     </svg>
   );
 }

@@ -19,8 +19,10 @@
    - The fill and the dot are one thing, `::before`: a full-size layer of ink, cut to a
      circle (`clip-path`). At rest the circle is the dot; hovered it is far bigger than the
      pill. Nothing is transformed, so nothing is left behind at rest (AGENTS.md section 2).
-   - The text slides because the padding moves: `--pl` and `--pr` swap by one `--slot`, so
-     their sum, and the width, never change. The Send button's layers read the same two
+   - What shows is in the middle of the pill both ways: the dot and the word at rest, the word
+     and the arrow hovered (the owner, 2027-01-01: "arrow looks off the div upon hover").
+   - The text slides because the padding moves from one side to the other: `--pl` and `--pr`
+     always add up to the same, so the width never changes. The Send button's layers read the same two
      numbers (SendButton.module.css), so its words slide with them.
    - Nothing waits for a pressed pill that opens a page: it is put at the end of its sweep
      as the old page is photographed (`finishTap`, lib/tap.ts). */
@@ -29,9 +31,11 @@
      padding used to be. */
   --pad-y: calc(15px + (20px - 15px) * var(--p));
   --pad-x: calc(36px + (52px - 36px) * var(--p));
-  /* One dot, and the room the dot or the arrow takes beside the text. */
+  /* The dot, and half of what it and the arrow add to the word, each with its space to it:
+     0.46 + 0.47em, and 0.75 + 0.325em. The word is that far off the middle. */
   --dot: 0.46em;
-  --slot: 1.4em;
+  --dot-half: 0.465em;
+  --arrow-half: 0.5375em;
   /* Slow start, quick middle, soft landing, both ways (owner, 2026-12-06: the first
      version, 0.45s on a hard ease-out that was 90% done in the first 0.15s, was "too
      quick": smoother, an ease in and out, not too slow; then 0.65s was "a little bit too
@@ -40,11 +44,11 @@
   --sweep: 0.5s;
   --sweep-ease: cubic-bezier(0.65, 0, 0.35, 1);
   /* Where the dot is: its centre, from the pill's outer edge (past the 1px border). */
-  --dot-x: calc(var(--pad-x) + 1px);
+  --dot-x: calc(var(--pad-x) + 1px - var(--dot-half) + var(--dot) / 2);
   /* Left and right padding at rest (the dot at the left) and hovered (the arrow at the
      right). Their sum is the same. */
-  --pl: calc(var(--pad-x) + var(--slot) / 2);
-  --pr: calc(var(--pad-x) - var(--slot) / 2);
+  --pl: calc(var(--pad-x) + var(--dot-half));
+  --pr: calc(var(--pad-x) - var(--dot-half));
   /* When the word changes colour, and when the arrow shows, as shares of the sweep. The
      word changes as the fill's edge passes under it; going in that is about 30 to 58% of
      the sweep, coming out about 42 to 68% (the edge passes it the other way round). The
@@ -94,7 +98,8 @@
   content: '';
   position: absolute;
   top: 50%;
-  right: calc(var(--pad-x) - 0.5em);
+  /* The drawing stops 0.125em short of its box, and a word's first letter about 0.04em. */
+  right: calc(var(--pad-x) - var(--arrow-half) - 0.085em);
   width: 1em;
   height: 1em;
   background-color: currentColor;
@@ -112,8 +117,8 @@
    other side. Only with a real pointer, so it can't stick after a tap on touch. */
 @media (hover: hover) {
   .pill:hover {
-    --pl: calc(var(--pad-x) - var(--slot) / 2);
-    --pr: calc(var(--pad-x) + var(--slot) / 2);
+    --pl: calc(var(--pad-x) - var(--arrow-half));
+    --pr: calc(var(--pad-x) + var(--arrow-half));
     --word-delay: calc(var(--sweep) * 0.3);
     --word-time: calc(var(--sweep) * 0.28);
     --arrow-delay: calc(var(--sweep) * 0.25);
@@ -136,8 +141,8 @@
    2026-12-06: one way for a touch screen, two ways only for a mouse's hover). */
 .pill:focus-visible,
 .pill[data-tapped] {
-  --pl: calc(var(--pad-x) - var(--slot) / 2);
-  --pr: calc(var(--pad-x) + var(--slot) / 2);
+  --pl: calc(var(--pad-x) - var(--arrow-half));
+  --pr: calc(var(--pad-x) + var(--arrow-half));
   --word-delay: calc(var(--sweep) * 0.3);
   --word-time: calc(var(--sweep) * 0.28);
   --arrow-delay: calc(var(--sweep) * 0.25);

@@ -16,6 +16,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { jumpTo } from '@/components/providers/SmoothScrollProvider';
 import { ScrollTrigger } from '@/lib/gsap';
 import { FROM_MENU_CLASS, prefersReducedMotion, TRANSITION_CLASS } from '@/lib/motion';
+import { endOpening } from '@/lib/opening';
 import { closeGate } from '@/lib/pageGate';
 import { forgetRestored } from '@/lib/restored';
 import { arriveAtEntry, keepScrollPositions, leaveEntry } from '@/lib/scrollMemory';
@@ -128,6 +129,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         // photograph, so the window opens over the screen the visitor was looking at. flushSync
         // so it is out of the DOM before the browser takes its second picture.
         if (covered) flushSync(covered);
+        endOpening();
         gate.open();
         return placed;
       };

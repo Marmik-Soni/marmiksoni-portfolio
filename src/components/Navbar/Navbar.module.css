@@ -120,17 +120,29 @@
 
 /* Theme switch: just the icon, sized with the text beside it. */
 .theme {
-  display: flex;
-  align-items: center;
+  display: block;
   padding: 8px;
   margin: -8px;
   cursor: pointer;
   background: none;
   border: none;
   color: inherit;
-  /* Buttons don't inherit the font size by default; the icon is sized in em. */
+  /* Buttons don't inherit any of these. The icon is sized in em, and it stands on a line like the
+     links' (below): without the last one that line was rounded another way, 1px lower. */
   font: inherit;
+  font-weight: 500;
+  text-rendering: inherit;
   transition: opacity 0.25s ease;
+}
+
+/* It stands on a line of text like the links', so the browser places both the same way at every
+   size, with its middle on the middle of their capitals (the owner, 2027-01-01: "looks not
+   centered"). Centred as a box it was 2 to 3px low: letters sit above the middle of their line.
+   The negative margins keep it from making the line taller. */
+.theme > * {
+  display: inline-grid;
+  vertical-align: calc(1em * var(--font-cap) / 2 - 1.15em / 2);
+  margin-block: -0.3em;
 }
 
 .theme:hover {

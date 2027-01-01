@@ -7,7 +7,7 @@
  *   cover    the screen is covered; the page underneath waits
  *   arrive   the page is coming in, and is the visitor's
  *   done     over
- * Without the attribute it does not play.
+ * Without the attribute it does not play. `data-opening-hold` beside it: not looked at yet.
  *
  * It plays each time the site is loaded, a reload included (the owner, 2026-12-30), and a reload
  * puts the visitor back where they were. Anywhere but at the top the header is not on screen, so
@@ -28,11 +28,15 @@ export function startOpening() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const away = () => root.setAttribute('data-opening-away', '');
+  // The header's name can still be seen this far down (px), so that is the top too. A scroll back
+  // up often stops a pixel or two short of it (the owner's recording, 2027-01-01).
+  const top = 24;
   if (entry?.type === 'reload') {
     // Where they were, noted as the page was left (lib/scrollMemory.ts).
     try {
       const places = JSON.parse(sessionStorage.getItem('scroll-memory') ?? '[]');
-      if (new Map<string, number>(places).get(history.state?.marmikScroll)) away();
+      const place = new Map<string, number>(places).get(history.state?.marmikScroll);
+      if (place && place > top) away();
     } catch {}
   } else if (location.hash && location.hash !== '#top') away();
 
@@ -54,7 +58,7 @@ export function startOpening() {
   };
   // The browser put them further down after all.
   const onScroll = () => {
-    if (scrollY > 0 && root.getAttribute('data-opening') === 'cover') away();
+    if (scrollY > top && root.getAttribute('data-opening') === 'cover') away();
   };
   const onStart = (event: AnimationEvent) => {
     if (event.animationName === 'opening-window') doneIn(6000);
@@ -67,10 +71,32 @@ export function startOpening() {
   document.addEventListener('animationstart', onStart);
   document.addEventListener('scroll', onScroll);
 
-  // A page that takes this long to draw is shown as it is. A tab opened in the background
-  // draws nothing until it is looked at, so there it is counted from then.
-  if (!document.hidden) doneIn(5000);
-  else document.addEventListener('visibilitychange', () => doneIn(5000), { once: true });
+  // Nobody is looking yet: a tab opened in the background, or an address the browser opens ahead
+  // while it is still being typed. Nothing plays until the page is on screen (opening.css); it
+  // used to, and was half over by then (the owner, 2027-01-01).
+  const onLook = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', onLook);
+    root.removeAttribute('data-opening-hold');
+    // A page that takes this long to draw is shown as it is.
+    doneIn(5000);
+  };
+  if (document.hidden) root.setAttribute('data-opening-hold', '');
+  document.addEventListener('visibilitychange', onLook);
+  onLook();
+}
+
+/**
+ * Ends the opening where it is: another page takes the screen before it has come to rest. Left
+ * running it started again on that page, over what was already there, and was cut off half way
+ * (the owner, 2027-01-01, from the contact page to the home page).
+ */
+export function endOpening() {
+  const root = document.documentElement;
+  if (!root.hasAttribute('data-opening')) return;
+  const waiting = isCovered();
+  root.setAttribute('data-opening', 'done');
+  if (waiting) document.dispatchEvent(new Event(ARRIVED));
 }
 
 /** The screen is still covered by the opening. */

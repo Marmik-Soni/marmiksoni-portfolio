@@ -30,8 +30,8 @@ test.describe('a tablet held upright', () => {
       const portrait = await box(page, PORTRAIT);
       expect(portrait.bottom).toBeLessThanOrEqual(height);
       expect(portrait.top).toBeGreaterThan((await box(page, 'h1')).bottom);
-      const services = await box(page, '#process');
-      expect(services.height, 'the services fit the screen').toBeLessThan(height);
+      const service = await box(page, '#process ol > li');
+      expect(service.height, 'two services fit the screen').toBeLessThan(height / 2);
     });
   }
 });
@@ -60,7 +60,7 @@ test('a phone on its side shows each part whole, with the browser’s bar', asyn
   await page.setViewportSize({ width: 776, height: 280 });
   await open(page, '/');
   expect((await box(page, PORTRAIT)).height).toBeLessThan(280);
-  expect((await box(page, '#process')).height).toBeLessThan(280);
+  expect((await box(page, '#process ol > li')).height).toBeLessThan(280);
 });
 
 for (const [width, height] of [

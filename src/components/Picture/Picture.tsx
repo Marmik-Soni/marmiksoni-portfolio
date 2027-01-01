@@ -73,6 +73,7 @@ export function Picture({
       ref={ref}
       className={`${styles.picture} ${className ?? ''}`}
       data-load={inCss ? '' : undefined}
+      data-reveal-picture={when === 'scroll' ? '' : undefined}
       {...props}
     >
       {children}
