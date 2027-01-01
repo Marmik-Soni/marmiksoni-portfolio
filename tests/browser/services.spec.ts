@@ -135,6 +135,60 @@ test.describe('with a mouse', () => {
     }
   });
 
+  // The owner, 2027-01-01: "it doesn't skip to last, it follows whole order".
+  test('a click goes straight to its text, past the ones between', async ({ page }) => {
+    await open(page, '/');
+    await scrollToPhoto(page, 0);
+    await page.waitForTimeout(SETTLED);
+    for (const [from, to] of [
+      [0, 4],
+      [4, 1],
+    ]) {
+      const seen = await page.evaluate(async (index) => {
+        const texts = [...document.querySelectorAll('#process button')].map((el) =>
+          document.getElementById(el.getAttribute('aria-describedby')!)!
+        );
+        const found = new Set<number>();
+        document.querySelectorAll<HTMLElement>('#process button')[index].click();
+        const start = performance.now();
+        while (performance.now() - start < 3000) {
+          texts.forEach((text, i) => {
+            const words = [text, ...text.querySelectorAll('*')].filter((el) => !el.children.length);
+            if (
+              words.some((el) =>
+                el.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+              )
+            )
+              found.add(i);
+          });
+          await new Promise(requestAnimationFrame);
+        }
+        return [...found].sort();
+      }, to);
+      expect(seen).toEqual([from, to].sort());
+    }
+  });
+
+  // The owner, 2027-01-01: "a little blur on coming photos except the last one".
+  test('a photo on its way in is soft, and sharp in the middle', async ({ page }) => {
+    await open(page, '/');
+    const blurred = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('#process img')].map(
+          (el) => Number(/blur\(([\d.]+)px/.exec(getComputedStyle(el).filter)?.[1] ?? 0) > 1
+        )
+      );
+    for (let index = 0; index < COUNT; index++) {
+      await scrollToPhoto(page, index);
+      await page.waitForTimeout(200);
+      const now = await blurred();
+      // This one and those before it are sharp, and so is the last; the next one is not yet.
+      expect(now.slice(0, index + 1)).not.toContain(true);
+      expect(now[COUNT - 1]).toBe(false);
+      if (index + 1 < COUNT - 1) expect(now[index + 1]).toBe(true);
+    }
+  });
+
   test('the scroll takes over from a click', async ({ page }) => {
     await open(page, '/');
     await scrollToPhoto(page, 0);
@@ -186,7 +240,7 @@ test.describe('with a mouse', () => {
     const names = (await name(page, 0).boundingBox())!;
     expect(Math.abs(names.x - portrait.left)).toBeLessThan(1);
     // And the same space between the two in both rows, the photo as tall as the portrait.
-    const photo = (await page.locator('#process img').first().boundingBox())!;
+    const photo = (await page.locator('#process ol > li').first().boundingBox())!;
     expect(Math.abs(photo.x + photo.width - text.right)).toBeLessThan(1);
     expect(Math.abs(photo.height - portrait.height)).toBeLessThan(3);
   });

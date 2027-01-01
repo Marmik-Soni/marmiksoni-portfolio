@@ -259,8 +259,14 @@ interrupted the flow of the page: here the photos never stop), and rows that ope
   colour with a dot, the others at 48% (3 to 1 on the page, large text), and its text.
 - **No hover.** A click on a name (or Enter) slides the page to its photo, and the words go straight
   to it: the ones between are skipped. The visitor's own scroll takes over at any moment.
-- **The text** (`switchText.ts`, `SERVICES.reel`): all five on one reel, in the order of the names,
-  line by line behind masks. **There is no animation per change**: the service on the screen pulls
+  The reel holds only what has been chosen, each text beside the one before it, so first to last is
+  one turn; with all five on it in order, the texts between went by (the owner, 2027-01-01).
+- **A photo on its way in is a little blurred** and is sharp by the time the words are about it (the
+  owner asked, 2027-01-01: "a little blur on coming photos except the last one"). It follows the
+  scroll (`--soft-focus`, `Services.tsx`), so a stop leaves nothing half done. The first photo has the
+  words from the start, so it is never blurred; nor is the last, nor one that has passed. 1024px and
+  up only.
+- **The text** (`switchText.ts`, `SERVICES.reel`): one reel, line by line behind masks. **There is no animation per change**: the service on the screen pulls
   the reel to its text, and the next one only moves the pull, so the reel turns from wherever it is.
   Down the page it rolls up, back up the page it rolls down. The owner approved it in a sketch ("This
   is perfect", 2026-12-31), with the text readable 0.3s after the last change. It is not tied to the

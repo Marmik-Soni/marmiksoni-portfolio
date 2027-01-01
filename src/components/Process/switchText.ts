@@ -3,8 +3,8 @@ import { prefersReducedMotion, SERVICES } from '@/lib/motion';
 import { ROLL_LINES } from '@/lib/rollLines';
 import { keepHyphenatedWordsWhole } from '@/lib/wholeWords';
 
-/** One line of the text: where it is on the reel (0 is the first service), its speed, and the
- *  service it is being pulled to. `next` are the pulls still on their way to it. */
+/** One line of the text: where it is on the reel, its speed, and the place it is being pulled to.
+ * `next` are the pulls still on their way to it. */
 interface Line {
   at: number;
   speed: number;
@@ -18,6 +18,9 @@ interface Line {
  * from wherever it is, at the speed it has. Nothing has to finish first and nothing races, however
  * fast the page goes (the owner, 2026-12-31: "This is perfect").
  *
+ * Only what has been chosen is on the reel, each text next to the one before it. So a click from the
+ * first name to the last is one turn, and the texts between are not seen (the owner, 2027-01-01).
+ *
  * Every line is on its own reel behind its own mask, each a moment after the one above.
  */
 export function switchText(texts: HTMLElement[]) {
@@ -28,6 +31,8 @@ export function switchText(texts: HTMLElement[]) {
   let chosen = 0;
   let splits: SplitText[] = [];
   let lines: Line[] = [];
+  /** Where each text is on the reel, those that are on it. */
+  let places = new Map<number, number>();
   /** Seconds the reel has been turning. */
   let clock = 0;
 
@@ -42,20 +47,22 @@ export function switchText(texts: HTMLElement[]) {
     splits.forEach((split) => split.revert());
     splits = [];
     lines = [];
+    places = new Map();
     only(chosen);
   };
 
   const draw = () =>
     splits.forEach((split, service) => {
+      const place = places.get(service);
       let seen = false;
       split.lines.forEach((el, row) => {
         const { at, speed } = lines[row];
-        const away = service - at;
+        const away = (place ?? Infinity) - at;
         // Clear on its place, gone before the edge of the mask, faint while it only passes by.
         const opacity = Math.max(0, 1 - Math.abs(away) * fade) / (1 + (speed / blur) ** 2);
         const style = (el as HTMLElement).style;
         style.opacity = String(opacity);
-        style.transform = `translateY(${away * gap}%)`;
+        style.transform = place === undefined ? '' : `translateY(${away * gap}%)`;
         seen ||= opacity > 0;
       });
       texts[service].style.visibility = seen ? 'visible' : 'hidden';
@@ -76,11 +83,32 @@ export function switchText(texts: HTMLElement[]) {
     }
     const landed = lines.every(
       ({ at, speed, to, next }) =>
-        !next.length && to === chosen && Math.abs(at - to) < 0.002 && Math.abs(speed) < 0.02
+        !next.length &&
+        to === places.get(chosen) &&
+        Math.abs(at - to) < 0.002 &&
+        Math.abs(speed) < 0.02
     );
     if (landed) rest();
     else draw();
   }
+
+  /** The place of a text on the reel: beside the one it follows, the side it is on in the list. */
+  const placeOf = (index: number, from: number) => {
+    const known = places.get(index);
+    if (known !== undefined) return known;
+    const side = Math.sign(index - from);
+    let place = (places.get(from) ?? 0) + side;
+    for (const [other, taken] of places) {
+      if (taken !== place) continue;
+      // Still to be seen there: past everything. If not, it makes room.
+      if (texts[other].style.visibility === 'visible')
+        place = Math[side > 0 ? 'max' : 'min'](...places.values()) + side;
+      else places.delete(other);
+      break;
+    }
+    places.set(index, place);
+    return place;
+  };
 
   return {
     show(index: number) {
@@ -91,11 +119,13 @@ export function switchText(texts: HTMLElement[]) {
       if (!splits.length) {
         splits = texts.map((el) => SplitText.create(el, ROLL_LINES));
         const rows = Math.max(...splits.map((split) => split.lines.length));
-        lines = Array.from({ length: rows }, () => ({ at: from, speed: 0, to: from, next: [] }));
+        places = new Map([[from, 0]]);
+        lines = Array.from({ length: rows }, () => ({ at: 0, speed: 0, to: 0, next: [] }));
         draw();
         gsap.ticker.add(turn);
       }
-      lines.forEach((line, row) => line.next.push({ time: clock + row * trail, to: index }));
+      const to = placeOf(index, from);
+      lines.forEach((line, row) => line.next.push({ time: clock + row * trail, to }));
     },
     stop: rest,
   };

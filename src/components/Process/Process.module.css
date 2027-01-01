@@ -130,6 +130,13 @@
     height: var(--photo);
   }
 
+  /* On its way in (Services.tsx). A little larger than its frame, or the blur would leave its edges
+     pale. */
+  .photo img {
+    scale: 1.03;
+    filter: blur(calc(var(--soft-focus, 0) * (3px + 5px * var(--p))));
+  }
+
   .name,
   .description {
     display: none;
@@ -254,5 +261,9 @@
   .label,
   .choice::after {
     transition: none;
+  }
+
+  .photo img {
+    filter: none;
   }
 }

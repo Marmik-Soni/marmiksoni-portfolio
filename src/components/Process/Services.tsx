@@ -35,11 +35,21 @@ export function Services({ services }: { services: ProcessStep[] }) {
     };
     /** The photo nearest to the middle of the screen is the one the words are about. */
     const look = () => {
-      if (!near || going || !side.offsetHeight) return;
-      const away = photos.map((photo) => {
-        const { top, bottom } = photo.getBoundingClientRect();
-        return Math.abs((top + bottom - window.innerHeight) / 2);
+      if (!near || !side.offsetHeight) return;
+      /** How far under the middle each photo is, in photos. */
+      const under = photos.map((photo) => {
+        const { top, bottom, height } = photo.getBoundingClientRect();
+        return (top + bottom - window.innerHeight) / 2 / height;
       });
+      // A photo on its way in is soft, and sharp by the time the words are about it. The first has
+      // the words from the start; the last is sharp all along (the owner, 2027-01-01).
+      photos.slice(1, -1).forEach((photo, index) => {
+        const soft = Math.min(1, Math.max(0, (under[index + 1] - 0.5) / 0.5)).toFixed(2);
+        if (photo.style.getPropertyValue('--soft-focus') !== soft)
+          photo.style.setProperty('--soft-focus', soft);
+      });
+      if (going) return;
+      const away = under.map(Math.abs);
       show(away.indexOf(Math.min(...away)));
     };
     const takeOver = () => {
