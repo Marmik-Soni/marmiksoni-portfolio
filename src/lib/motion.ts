@@ -86,20 +86,13 @@ export const REVEAL_PICTURE = {
 } as const;
 
 /**
- * The services on the home page (components/Process): choosing another name changes the photo
- * and the text (the owner's reference, 2026-12-30).
+ * The services on the home page (components/Process): the text that changes as the next photo
+ * gets to the middle of the screen.
  */
 export const SERVICES = {
-  /** One photo for another, quick enough that the eye does not see how: half done in 0.05s, 90%
-   *  in 0.13s. The reference's is the same curve over 0.3s. Everything slower was turned down,
-   *  0.3s through a bare wall included ("make it super quick", the owner, 2026-12-31). */
-  photo: { duration: 0.25, ease: 'power2.out' },
-  /** ms the mouse or the keyboard stays on a name before the photo follows (the name lights up
-   *  and the text sets off at once): the photos on the way to another are skipped. */
-  rest: 60,
   /** The text's reel (Process/switchText.ts), approved by the owner in a sketch, 2026-12-31. */
   reel: {
-    /** 1/s, how hard the chosen name pulls: its text can be read 0.3s after the last hover. */
+    /** 1/s, how hard the chosen name pulls: its text can be read 0.3s after the last change. */
     pull: 12.5,
     /** s, each line after the one above it. */
     trail: 0.04,

@@ -108,6 +108,10 @@ How it works:
   one. Every CSS animation on the page is paused until then, the headline's and the pictures' too.
 - **Another page ends it** (`endOpening`): a link pressed while the menu is still arriving used to
   start the name's glide again on the next page, over the page and cut off half way.
+- **The top is the first 24px** (`top`, `lib/opening.ts`): a scroll back up often stops a pixel or two
+  short, and a reload there took the page for one further down, so one name faded in the middle
+  while the header's glided home (the owner's recording, 2027-01-01). Away from the top the header's
+  name does not glide at all: there is only ever one name.
 - Not between pages (that is the page transition), with reduced motion, or coming back from
   another site with the back button.
 
@@ -194,7 +198,7 @@ transform or opacity left inline.
 
 ## The form's roll (`ContactForm/rollAnswers.ts`, `SEND.roll`)
 
-The services' text on the home page looks alike but works another way, a reel the mouse pulls:
+The services' text on the home page looks alike but works another way, a reel the service on screen pulls:
 "The services" in `FRAME_PLAN.md`.
 
 After a message is delivered the contact form says so with the same hand as a reveal,

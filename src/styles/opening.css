@@ -49,8 +49,9 @@ html:is([data-opening='cover'], [data-opening='arrive']) .opening-cover::before 
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
-  height: 100vh;
-  height: 100lvh;
+  /* And a little more: the page may stand a few pixels down (`top`, lib/opening.ts). */
+  height: calc(100vh + 24px);
+  height: calc(100lvh + 24px);
   background: var(--canvas);
   animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) var(--opening-leaves) both;
 }
@@ -157,6 +158,12 @@ html[data-opening-away]:is([data-opening='cover'], [data-opening='arrive']) {
     letter-spacing: -0.02em;
     animation: opening-cover 0.8s cubic-bezier(0.4, 0, 0.4, 1) calc(var(--opening-leaves) + 0.2s)
       both;
+  }
+
+  /* One name only: the header's is in its place. It glided there as well, and both could be seen
+     where the header is not far up (the owner's recording, 2027-01-01). */
+  .opening-cover .opening-glide {
+    animation: none;
   }
 
   /* Gone before the page can be read through it. */

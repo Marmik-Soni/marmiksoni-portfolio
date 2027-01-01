@@ -123,6 +123,44 @@ for (const from of [0, 300])
     expect(await place(page)).toEqual({ y: 0, path: '/' });
   });
 
+// The owner's recording, 2027-01-01: back at the top, or a few pixels short of it, a reload showed
+// the name fading in the middle and another one on its way to the header.
+for (const from of [2, 20, 250])
+  test(`a reload ${from}px down shows one name, all the way`, async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(4000);
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), from);
+    await page.waitForTimeout(300);
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForFunction(() => document.querySelector('header a'));
+    const seen = await page.evaluate(async () => {
+      let most = 0;
+      let inHeader = 0;
+      const start = performance.now();
+      while (performance.now() - start < 4000) {
+        const names = [...document.querySelectorAll('.opening-glide')].filter((el) => {
+          let opacity = 1;
+          for (let at: Element | null = el; at; at = at.parentElement)
+            opacity *= Number(getComputedStyle(at).opacity);
+          const { top, bottom } = el.getBoundingClientRect();
+          // Under the other one's screen it is not seen.
+          const cover = document.querySelector('.opening-away')!;
+          const hidden =
+            !cover.contains(el) &&
+            getComputedStyle(cover).display !== 'none' &&
+            Number(getComputedStyle(cover).opacity) > 0.95;
+          return el.checkVisibility() && opacity > 0.05 && bottom > 0 && top > 120 && !hidden;
+        });
+        most = Math.max(most, names.length);
+        inHeader = document.querySelector('header .opening-glide')!.getBoundingClientRect().top;
+        await new Promise(requestAnimationFrame);
+      }
+      return { most, inHeader };
+    });
+    expect(seen.most, 'names away from the header at once').toBe(1);
+    expect(seen.inHeader).toBeLessThan(120);
+  });
+
 // The owner, 2027-01-01, from the contact page: the opening "started" on the next page, which was
 // already on screen, and was cut off.
 for (const wait of [0, 700, 1300])

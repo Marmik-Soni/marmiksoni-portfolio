@@ -9,7 +9,7 @@ screen size, so nothing lines up "by luck" at one width and drifts at another.
 |---|---|---|
 | 1 | **Hero** | Exactly one screen: the navbar row plus the hero. The headline sits at the bottom, and the end of its last line, descender included, is one `--edge` above the screen edge. Beside the headline (900px and up) the lede's last baseline is on the headline's last baseline; it takes the room the headline leaves, keeps a clear space of 0.4 of the headline's size, and wraps (balanced) into as many lines as that needs: two on a wide screen, three just under 1000px. Under it (899px and below) the lede stands on the headline's left edge (right-aligned until 2026-12-29), and the portrait fills the rest of the screen under it (see "The portrait in the hero"). The two never overlap. |
 | 2 | **About** | The About intro in large type (see "About and the set paragraph") beside the portrait (5:4, which makes it as tall as the services' photo), on one screen (1024px and up). The portrait's left edge and the services' names are on one line, half a column into columns 7 to 12 (`--shared-edge`; owner, 2026-12-31). Below that the portrait, 16:9, is over the paragraph; on phones it is in the hero. |
-| 3 | **Process** | The services: one photo beside five big names and a text, all changing together. See "The services" below. |
+| 3 | **Process** | The services: five photos that scroll past five big names and a text, which stay and change with them. See "The services" below. |
 | 4 | **Contact** | Exactly one screen, so at the end of the page nothing from the section above shows. The bottom row's lowest ink (the values' descenders) is one `--edge` above the screen edge, the same margin as the hero. |
 
 Between frames the page flows normally.
@@ -243,55 +243,40 @@ interfaces" and "every angle"; owner, 2026-12-29).
 
 ### The services (`components/Process`)
 
-One photo, the five names, and a text about the chosen one (the owner's reference and
-recording, 2026-12-30: "The photo switches when we hover over other option and the text, it
-changes like this in the video"). Tried before it and dropped by the owner: a version that
-held the screen (it interrupted the flow of the page), and rows that opened on hover.
+Five photos that pass as the page scrolls, and words that follow them (the owner's idea and
+recording, 2027-01-01: "before they had to stop scrolling to hover to see all of them, now they
+keep scrolling and they get to see them without interruption"). It replaced one photo that changed
+as the mouse went over the names. Also tried and dropped: a version that held the whole screen (it
+interrupted the flow of the page: here the photos never stop), and rows that opened on hover.
 
-- 1024px and up: the photo in columns 1 to 6, as wide as the About paragraph above it and as
-  tall as the portrait (26:19), the names and the text in 7 to 12, on the portrait's left edge
-  (`--shared-edge`). So both rows have the same two edges and the same space between them (owner,
-  2026-12-31: five columns left a "wide unused space"). On a phone held sideways the photo is in
-  columns 1 to 5, 16:15. The names and
-  the text are centred on the photo's height, so the space above the first capitals equals the
-  space under the longest text's last line. They do not reach the photo's edges (owner,
-  2026-12-31: "leave some space on both top and bottom"). The names' size is the column's
-  width / 12, which is what leaves that space: a larger size takes it away on small laptops.
-- A tablet held upright (600 to 1023px): the photo and the names in the page's two columns, the
-  text, larger, under both and across the page; all on one screen.
-- A phone on its side: the photo beside the names and the text, as tall as the screen with the
-  browser's bar less 48px.
-- Otherwise: names, photo, text, one under the other. **What a choice changes is under it**, so
-  the eye only goes down (the owner, 2026-12-31, after the reference on a phone; with the photo on
-  top "my eyes look up and then travel all the way to bottom"). On a phone all three fit on the
-  screen with the browser's bars shown.
-- **Nothing changes size or place.** The photos lie over one another, and so do the texts, so
-  the longest text decides the room.
-- **The photo** (`fadePhotos.ts`): a plain fade of 0.25s, most of it in the first tenth, so it is
-  over before it is noticed ("he just does it quick enough to make it seamless", the owner,
-  2026-12-31, about the reference, whose own is 0.3s). **Do not slow it down**: 0.75s, 0.5s and
-  0.3s through a bare wall were all turned down. All five photos have the same wall, which is
-  also the frame's background, so only the hand and the device change. No movement, no zoom.
-- **The text** (`switchText.ts`, `SERVICES.reel`): all five on one reel, in the order of the
-  names, line by line behind masks. **There is no animation per choice**: the chosen name pulls the
-  reel to its text, and a new choice only moves the pull, so the reel turns from wherever it is.
-  Down the list it rolls up, back up the list it rolls down, and on a long jump the texts between
-  pass by faintly. The owner approved it in a sketch ("This is perfect", 2026-12-31), with the text
-  readable 0.3s after the last hover. Before it every choice had a roll of its own that had to finish
-  its way out (0.52s), and on quick hovers the text fell behind the names. Cutting a roll short,
-  waiting for the mouse to rest and quicker rolls were turned down ("easy way out"), and so was the
-  plain reveal ("boring and plain").
-- **Skipping**: the name lights up and the text sets off at once, but the photo follows only when
-  the mouse stays on a name for a moment (`SERVICES.rest`), so going from the first to the last
-  skips the photos between. The photo changes course at any moment.
-- **The names**: the chosen one in full colour with a dot, the others at 48% (3 to 1 on the
-  page, large text). Their rows touch, so the mouse is never between two.
-- Hover works while the page scrolls too, the mouse still or not (the owner, 2026-12-31): the
-  name that is under the mouse is the chosen one.
-  Touch: a tap. Keyboard: focus. Reduced motion: it changes at once.
+- **1024px and up**: the photos in columns 1 to 6, one under the other with one `--gap` between
+  them, each as wide as the About paragraph above and as tall as the portrait (26:19, at most 80% of
+  the screen's height). The names and one text are in 7 to 12, on the portrait's left edge
+  (`--shared-edge`). They start beside the first photo, stay (`sticky`) once it is in the middle of
+  the screen, and leave with the last one. `.side` is as tall as one photo, which is what makes both
+  ends right: change one height and change the other.
+- **The photo nearest to the middle of the screen** is the one the words are about: its name in full
+  colour with a dot, the others at 48% (3 to 1 on the page, large text), and its text.
+- **No hover.** A click on a name (or Enter) slides the page to its photo, and the words go straight
+  to it: the ones between are skipped. The visitor's own scroll takes over at any moment.
+- **The text** (`switchText.ts`, `SERVICES.reel`): all five on one reel, in the order of the names,
+  line by line behind masks. **There is no animation per change**: the service on the screen pulls
+  the reel to its text, and the next one only moves the pull, so the reel turns from wherever it is.
+  Down the page it rolls up, back up the page it rolls down. The owner approved it in a sketch ("This
+  is perfect", 2026-12-31), with the text readable 0.3s after the last change. It is not tied to the
+  scroll itself: a stop would leave it half turned. Before it, every change had a roll of its own
+  that had to finish, and the text fell behind ("easy way out": cutting it short, waiting, quicker
+  rolls; "boring and plain": the plain reveal).
+- **A phone held upright**: nothing stays. Each service is its name, its photo, its text, one under
+  the other, and much more space before the next name (the owner agreed to the order, 2027-01-01).
+  Name first also keeps it apart from the projects after it, which start with the photo.
+- **A tablet, and a phone on its side** (600px and up, or 480px high and less): each service is a row,
+  the photo beside its name and text, in the page's two columns. On a phone on its side a photo is
+  as tall as the screen with the browser's bar, less 48px.
+- So the names and texts are in the page twice, and only one of the two is ever displayed.
 - The pictures (`public/images/services`) are photos of hands (Lorin Both, Unsplash License:
   commercial use, no credit needed). They were taken as silhouettes; the skin is the photos' own,
-  brought up from the shadows. **The same off-white wall in all five (the change depends on it), light screens and natural
+  brought up from the shadows. **The same off-white wall in all five, light screens and natural
   hands, all equally bright**: with white screens beside black hands every change flashed ("I am being
   flashbanged"), and an all-dark set was "too dark on bright mode" (the owner, 2026-12-31). The
   devices differ on purpose: one scene for all five felt like an "easy way out". On the dark page
@@ -1238,12 +1223,12 @@ What is left, a low, wide window under 1024px, follows the table below. Every se
 
 | Width | Layout |
 |---|---|
-| 1024px and up | The About paragraph and the portrait side by side; the services' photo and names side by side |
+| 1024px and up | The About paragraph and the portrait side by side; the services' names stay beside their photos |
 | 900px and up | Hero lede beside the headline, level with its last baseline, in two or three lines |
 | 899px and below | Hero lede drops under the headline, right-aligned |
 | 768px and below (hero) | The portrait fills the first screen under the lede (also up to 899px, not sideways phones) |
-| 769 to 1023px | Both go one over the other, the services' names first |
-| 768px and below | Everything stacks (services: names first; projects: cards, two side by side from 700px). Navbar links are replaced by a "Menu" button (the phone menu, above). |
+| 769 to 1023px | The first two go one over the other; each service is a row, photo and words |
+| 768px and below | Everything stacks (services: name, photo, text; projects: cards, two side by side from 700px). Navbar links are replaced by a "Menu" button (the phone menu, above). |
 
 Why the hero breaks at 900px (it was 1023px): the headline is 100px from about
 670px up to 1024px and takes 566px of the width, while the room beside it shrinks

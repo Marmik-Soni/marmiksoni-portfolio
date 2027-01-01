@@ -13,10 +13,10 @@ interface Line {
 }
 
 /**
- * The five texts on one reel, in the order of the names, and the chosen name pulls the reel to
- * its text. There is no animation per choice: a new one only moves the pull, so the reel turns
+ * The five texts on one reel, in the order of the names, and the service on the screen pulls
+ * the reel to its text. There is no animation per choice: a new one only moves the pull, so the reel turns
  * from wherever it is, at the speed it has. Nothing has to finish first and nothing races, however
- * fast the mouse goes (the owner, 2026-12-31: "This is perfect").
+ * fast the page goes (the owner, 2026-12-31: "This is perfect").
  *
  * Every line is on its own reel behind its own mask, each a moment after the one above.
  */

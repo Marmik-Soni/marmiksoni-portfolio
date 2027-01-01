@@ -34,7 +34,7 @@ export interface ProcessStep {
   title: string;
   description: string;
   /**
-   * Shown when the service is chosen (16:9, cropped to 5:4 or 4:3). One set: hands in silhouette holding a device, with this
+   * 16:9, cropped to about 4:3. One set: hands in silhouette holding a device, with this
    * website's own brief, design, tools and pages on it. Photos: Lorin Both, Unsplash License.
    */
   picture: { src: StaticImageData; alt: string };

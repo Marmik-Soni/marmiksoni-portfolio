@@ -1,196 +1,180 @@
 import { expect, test, type Page } from '@playwright/test';
 import { open } from './scroll';
 
-// The services on the home page: one photo, five names, and a text that change together (the
-// owner's reference, 2026-12-30). What a visitor sees, not how it is done.
+// The services on the home page are seen by scrolling (the owner, 2027-01-01: "they keep scrolling
+// and they get to see them without interruption"). What a visitor sees, not how it is done.
 
-const SETTLED = 1800;
+const SETTLED = 1500;
+const COUNT = 5;
 
 const name = (page: Page, index: number) => page.locator('#process button').nth(index);
 
-/** Which service each of the three parts shows. */
+/** Which service the words beside the photos are about, and which photo is in the middle. */
 const shown = (page: Page) =>
   page.evaluate(() => {
     const section = document.querySelector('#process')!;
-    const seen = (selector: string) =>
-      [...section.querySelectorAll(selector)].flatMap((el, index) =>
-        el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ? [index] : []
-      );
-    const buttons = [...section.querySelectorAll('button')];
+    const middle = window.innerHeight / 2;
+    const strong = (el: Element) => {
+      let opacity = 1;
+      for (let at: Element | null = el; at; at = at.parentElement)
+        opacity *= Number(getComputedStyle(at).opacity);
+      return opacity > 0.9 && el.checkVisibility({ visibilityProperty: true });
+    };
+    const which = (elements: Element[], test: (el: Element) => boolean) =>
+      elements.flatMap((el, index) => (test(el) ? [index] : []));
     return {
-      name: buttons.flatMap((el, i) => (el.getAttribute('aria-pressed') === 'true' ? [i] : [])),
-      photo: seen('img').filter((i) => section.querySelectorAll('img')[i].naturalWidth > 0),
-      text: seen('p'),
+      name: which([...section.querySelectorAll('button span')], strong),
+      text: which([...section.querySelectorAll('button')], (button) =>
+        strong(document.getElementById(button.getAttribute('aria-describedby')!)!)
+      ),
+      photo: which([...section.querySelectorAll('img')], (el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return top < middle && bottom > middle;
+      }),
     };
   });
-const only = (index: number) => ({ name: [index], photo: [index], text: [index] });
+const only = (index: number) => ({ name: [index], text: [index], photo: [index] });
 
-const size = (page: Page) =>
+/** Scrolls like a visitor, over about `ms`, until a photo's middle is the screen's. */
+const scrollToPhoto = (page: Page, index: number, ms = 400) =>
+  page.evaluate(
+    ([at, time]) =>
+      new Promise<void>((resolve) => {
+        const photo = document.querySelectorAll('#process ol > li')[at].getBoundingClientRect();
+        const from = window.scrollY;
+        const way = (photo.top + photo.bottom - window.innerHeight) / 2;
+        const start = performance.now();
+        const step = (now: number) => {
+          const share = Math.min(1, (now - start) / time);
+          window.scrollTo({ top: from + way * share, behavior: 'instant' });
+          if (share < 1) requestAnimationFrame(step);
+          else resolve();
+        };
+        requestAnimationFrame(step);
+      }),
+    [index, ms]
+  );
+
+const places = (page: Page) =>
   page.evaluate(() => {
-    const box = document.querySelector('#process')!.getBoundingClientRect();
-    return [box.height, document.documentElement.scrollHeight];
+    const top = (el: Element) => el.getBoundingClientRect().top;
+    const section = document.querySelector('#process')!;
+    return {
+      names: top(section.querySelector('button')!),
+      photo: top(section.querySelector('ol > li')!),
+    };
   });
 
-async function toServices(page: Page, above = 60) {
-  await open(page, '/');
-  await page.evaluate((space) => {
-    const top = document.querySelector('#process')!.getBoundingClientRect().top;
-    window.scrollTo({ top: top + window.scrollY - space, behavior: 'instant' });
-  }, above);
-  await page.waitForTimeout(2000);
-}
+for (const [width, height] of [
+  [1024, 700],
+  [1366, 641],
+  [1920, 1000],
+])
+  test.describe(`on a ${width}px screen`, () => {
+    test.use({ viewport: { width, height } });
+
+    test('the words follow the photos, down and back up', async ({ page }) => {
+      await open(page, '/');
+      for (const index of [0, 1, 2, 3, 4, 2, 0]) {
+        await scrollToPhoto(page, index);
+        await page.waitForTimeout(SETTLED);
+        expect(await shown(page)).toEqual(only(index));
+      }
+    });
+
+    test('the names stay while the photos never stop', async ({ page }) => {
+      await open(page, '/');
+      await scrollToPhoto(page, 0);
+      await page.waitForTimeout(SETTLED);
+      let before = await places(page);
+      expect(before.names).toBeGreaterThan(0);
+      for (let index = 1; index < COUNT; index++) {
+        await scrollToPhoto(page, index);
+        const now = await places(page);
+        expect(Math.abs(now.names - before.names)).toBeLessThan(1);
+        expect(now.photo).toBeLessThan(before.photo - 200);
+        before = now;
+      }
+      // Then they leave with the last photo.
+      await page.evaluate(() => window.scrollBy({ top: 200, behavior: 'instant' }));
+      expect(Math.abs((await places(page)).names - before.names + 200)).toBeLessThan(1);
+    });
+
+    test('all the words are on the screen beside every photo', async ({ page }) => {
+      await open(page, '/');
+      for (let index = 0; index < COUNT; index++) {
+        await scrollToPhoto(page, index);
+        await page.waitForTimeout(SETTLED);
+        const text = page.locator(`#service-${index + 1}`);
+        const box = (await text.boundingBox())!;
+        expect((await name(page, 0).boundingBox())!.y).toBeGreaterThan(0);
+        expect(box.y + box.height).toBeLessThan(height);
+      }
+    });
+  });
 
 test.describe('with a mouse', () => {
   test.use({ viewport: { width: 1440, height: 810 } });
 
-  test('hovering a name changes the photo and the text, and nothing moves', async ({ page }) => {
-    await toServices(page);
-    expect(await shown(page)).toEqual(only(0));
-    const before = await size(page);
-    for (const index of [2, 4, 1]) {
-      await name(page, index).hover();
-      await page.waitForTimeout(SETTLED);
+  test('a mouse over a name changes nothing', async ({ page }) => {
+    await open(page, '/');
+    await scrollToPhoto(page, 1);
+    await name(page, 3).hover();
+    await page.waitForTimeout(SETTLED);
+    expect(await shown(page)).toEqual(only(1));
+  });
+
+  test('a click on a name slides to its photo', async ({ page }) => {
+    await open(page, '/');
+    await scrollToPhoto(page, 0);
+    for (const index of [4, 1, 2]) {
+      await name(page, index).click();
+      await expect.poll(() => shown(page), { timeout: 6000 }).toEqual(only(index));
+      await page.waitForTimeout(700);
       expect(await shown(page)).toEqual(only(index));
-      expect(await size(page)).toEqual(before);
     }
   });
 
-  test('a mouse running over the names ends on the last one', async ({ page }) => {
-    await toServices(page);
-    for (const index of [1, 2, 3, 4, 3, 2, 1, 0, 1, 2, 3]) {
-      const box = (await name(page, index).boundingBox())!;
-      await page.mouse.move(box.x + 80, box.y + box.height / 2);
-      await page.waitForTimeout(45);
-    }
+  test('the scroll takes over from a click', async ({ page }) => {
+    await open(page, '/');
+    await scrollToPhoto(page, 0);
+    await name(page, 4).click();
+    await page.waitForTimeout(250);
+    await page.mouse.wheel(0, -2000);
+    await page.waitForTimeout(3500);
+    await scrollToPhoto(page, 1);
     await page.waitForTimeout(SETTLED);
-    expect(await shown(page)).toEqual(only(3));
+    expect(await shown(page)).toEqual(only(1));
   });
 
-  // The owner, 2026-12-31: "when we are spamming the hover, the text cannot keep up".
-  test('the text keeps up with quick hovers', async ({ page }) => {
-    await toServices(page);
-    const late = await page.evaluate(async () => {
-      const names = [...document.querySelectorAll<HTMLElement>('#process button')];
-      const texts = [...document.querySelectorAll<HTMLElement>('#process p')];
-      const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-      /** How clearly the first line of a text can be read, 0 to 1. */
-      const clear = (text: HTMLElement) => {
-        if (getComputedStyle(text).visibility !== 'visible') return 0;
-        const line = [...text.querySelectorAll('*')].find((el) => !el.children.length);
-        let opacity = 1;
-        for (let el = line; el && el !== text; el = el.parentElement!)
-          opacity *= Number(getComputedStyle(el).opacity);
-        return opacity;
-      };
-      const waits: number[] = [];
-      // Four bursts of hovers, each ending somewhere else.
-      for (const burst of [
-        [1, 2, 3, 4, 3, 2],
-        [3, 4],
-        [3, 2, 1, 2, 1, 0],
-        [1, 2, 3, 2, 3, 4],
-      ]) {
-        for (const index of burst) {
-          names[index].click();
-          await pause(130);
-        }
-        const last = texts[burst.at(-1)!];
-        const start = performance.now() - 130;
-        while (clear(last) < 0.5 && performance.now() - start < 3000)
-          await new Promise(requestAnimationFrame);
-        waits.push(performance.now() - start);
-        await pause(1200);
-      }
-      return Math.max(...waits);
-    });
-    expect(late, 'ms until the last text can be read').toBeLessThan(480);
-  });
-
-  // The owner, 2026-12-31: "when someone jumps first to last, it should simply skip the rest".
-  test('going from the first name to the last skips the photos between', async ({ page }) => {
-    await toServices(page);
-    await page.evaluate(() => {
-      const seen = new Set<string>();
-      Object.assign(window, { seen });
-      const look = () => {
-        document.querySelectorAll('#process img').forEach((el) => {
-          if (el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
-            seen.add(el.getAttribute('alt')!);
-        });
-        requestAnimationFrame(look);
-      };
-      look();
-    });
-    for (const index of [0, 1, 2, 3, 4]) {
-      const box = (await name(page, index).boundingBox())!;
-      await page.mouse.move(box.x + 80, box.y + box.height / 2);
-      if (index < 4) await page.waitForTimeout(30);
-    }
-    await page.waitForTimeout(SETTLED);
-    expect(await shown(page)).toEqual(only(4));
-    // The first and the last.
-    const seen = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
-    expect(seen).toHaveLength(2);
-  });
-
-  // The owner, 2026-12-31: "the hover doesn't work unless the scroll finishes".
-  test('hover works while the page scrolls under a still mouse', async ({ page }) => {
-    await toServices(page, 420);
-    const box = (await name(page, 0).boundingBox())!;
-    await page.mouse.move(box.x + 80, box.y - 40);
-    // Scrolling all the time: one small step per frame, until the third name is under the mouse.
-    const pitch = (await name(page, 1).boundingBox())!.y - box.y;
-    const during = await page.evaluate(
-      (distance) =>
-        new Promise<number>((resolve) => {
-          const from = window.scrollY;
-          const start = performance.now();
-          const step = (now: number) => {
-            const y = Math.min(distance, (now - start) * 0.25);
-            window.scrollTo({ top: from + y, behavior: 'instant' });
-            if (y < distance) return requestAnimationFrame(step);
-            const names = [...document.querySelectorAll('#process button')];
-            resolve(names.findIndex((el) => el.getAttribute('aria-pressed') === 'true'));
-          };
-          requestAnimationFrame(step);
-        }),
-      40 + pitch * 2.6
-    );
-    expect(during, 'the name lit when the page stops').toBe(2);
-    await page.waitForTimeout(SETTLED);
-    expect(await shown(page)).toEqual(only(2));
-  });
-
-  test('the keyboard chooses a service', async ({ page }) => {
-    await toServices(page);
+  test('the keyboard opens a service', async ({ page }) => {
+    await open(page, '/');
+    await scrollToPhoto(page, 0);
     await name(page, 0).focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
-    await page.waitForTimeout(SETTLED);
-    expect(await shown(page)).toEqual(only(2));
+    await page.keyboard.press('Enter');
+    await expect.poll(() => shown(page), { timeout: 6000 }).toEqual(only(2));
   });
 
-  // The owner, 2026-12-31: "leave some space on both top and bottom".
-  for (const width of [1024, 1440, 1920])
-    test(`the words sit inside the photo's height at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 810 });
-      await toServices(page);
-      const { above, below } = await page.evaluate(() => {
-        const box = (el: Element) => el.getBoundingClientRect();
-        const section = document.querySelector('#process')!;
-        const photo = box(section.querySelector('img')!);
-        const texts = [...section.querySelectorAll('p')].map((el) => box(el).bottom);
-        return {
-          above: box(section.querySelector('button')!).top - photo.top,
-          below: photo.bottom - Math.max(...texts),
-        };
-      });
-      expect(above).toBeGreaterThan(8);
-      expect(below).toBeGreaterThan(8);
-    });
+  // The owner, 2026-12-31, about quick hovers: "the text cannot keep up".
+  test('the text keeps up with a quick scroll', async ({ page }) => {
+    await open(page, '/');
+    await scrollToPhoto(page, 0);
+    await page.waitForTimeout(SETTLED);
+    for (const [index, ms] of [
+      [4, 500],
+      [0, 500],
+      [3, 250],
+    ]) {
+      await scrollToPhoto(page, index, ms);
+      await page.waitForTimeout(600);
+      expect((await shown(page)).text).toEqual([index]);
+    }
+  });
 
-  test('the large paragraph and the portrait are on the screen together', async ({ page }) => {
-    await toServices(page);
+  test('the large paragraph and the portrait line up with the services', async ({ page }) => {
+    await open(page, '/');
     const [text, portrait] = await page.evaluate(() =>
       [
         [...document.querySelectorAll('main p')].find((p) => /I help brands/.test(p.textContent!))!,
@@ -205,97 +189,91 @@ test.describe('with a mouse', () => {
     const photo = (await page.locator('#process img').first().boundingBox())!;
     expect(Math.abs(photo.x + photo.width - text.right)).toBeLessThan(1);
     expect(Math.abs(photo.height - portrait.height)).toBeLessThan(3);
-    expect(
-      Math.max(text.bottom, portrait.bottom) - Math.min(text.top, portrait.top)
-    ).toBeLessThanOrEqual(810);
   });
 });
 
-for (const width of [360, 390, 412, 1024, 1366])
+for (const [width, height] of [
+  [1024, 760],
+  [1366, 760],
+])
   test(`the texts keep their lines as they come to rest at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 760 });
-    await toServices(page);
-    const moved = await page.evaluate(async () => {
-      const names = [...document.querySelectorAll<HTMLElement>('#process button')];
-      const texts = [...document.querySelectorAll<HTMLElement>('#process p')];
-      /** Which line each word is on. */
-      const lines = (text: HTMLElement) => {
+    await page.setViewportSize({ width, height });
+    await open(page, '/');
+    await scrollToPhoto(page, 0);
+    await page.waitForTimeout(SETTLED);
+    /** Which line each word of a text is on. */
+    const lines = (index: number) =>
+      page.evaluate((at) => {
         const range = document.createRange();
-        const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(
+          document.getElementById(`service-${at + 1}`)!,
+          NodeFilter.SHOW_TEXT
+        );
         const found: string[] = [];
         for (let node = walker.nextNode(); node; node = walker.nextNode())
-          for (const { 0: word, index } of (node.nodeValue ?? '').matchAll(/\S+/g)) {
-            range.setStart(node, index);
-            range.setEnd(node, index + word.length);
+          for (const { 0: word, index: from } of (node.nodeValue ?? '').matchAll(/\S+/g)) {
+            range.setStart(node, from);
+            range.setEnd(node, from + word.length);
             found.push(`${word} ${Math.round(range.getBoundingClientRect().left / 4)}`);
           }
         return found.join();
-      };
-      const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-      const wrong: string[] = [];
-      for (const index of [1, 2, 3, 4, 0]) {
-        names[index].click();
-        await pause(350);
-        const moving = lines(texts[index]);
-        await pause(1100);
-        if (lines(texts[index]) !== moving) wrong.push(names[index].textContent!);
-      }
-      return wrong;
-    });
-    expect(moved).toEqual([]);
-  });
-
-test.describe('on a phone', () => {
-  test.use({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
-
-  test('a tap changes the photo and the text', async ({ page }) => {
-    await toServices(page);
-    for (const index of [2, 4]) {
-      await name(page, index).tap();
+      }, index);
+    for (const index of [1, 2, 3, 4, 0]) {
+      await scrollToPhoto(page, index, 200);
+      const moving = await lines(index);
       await page.waitForTimeout(SETTLED);
-      expect(await shown(page)).toEqual(only(index));
+      expect(await lines(index)).toBe(moving);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
-});
 
-// The owner, 2026-12-31, about a phone: select the title, and the photo and the text change
-// below it, in order. The heights are those with Chrome's bars shown.
+/** Each service by itself: where its name, photo and text are. */
+const services = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('#process ol > li')].map((service) =>
+      ['h3', 'img', 'p'].map((part) => {
+        const { left, right, top, bottom } = service.querySelector(part)!.getBoundingClientRect();
+        return { left, right, top, bottom };
+      })
+    )
+  );
+
+// The owner, 2027-01-01, about a phone: name, photo, text.
 for (const [width, height] of [
   [412, 735],
-  [390, 695],
   [360, 640],
-]) {
-  test.describe(`on a ${width}px phone`, () => {
-    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
-
-    test('names, photo and text read downwards on one screen', async ({ page }) => {
-      await toServices(page, 20);
-      await name(page, 3).tap();
-      await page.waitForTimeout(SETTLED);
-      expect(await shown(page)).toEqual(only(3));
-      const at = await page.evaluate(() => {
-        const box = (el: Element) => el.getBoundingClientRect();
-        const section = document.querySelector('#process')!;
-        const names = [...section.querySelectorAll('button')].map(box);
-        const photo = box(section.querySelector('img')!);
-        const texts = [...section.querySelectorAll('p')].map(box);
-        return [
-          names[0].top,
-          names[4].bottom,
-          photo.top,
-          photo.bottom,
-          Math.min(...texts.map((b) => b.top)),
-          Math.max(...texts.map((b) => b.bottom)),
-          window.innerHeight,
-        ];
-      });
-      // Five edges, each under the last, from the first name to the end of the screen. A row's
-      // own padding may reach a few pixels under the photo's edge.
-      at.slice(1).forEach((edge, i) => expect(edge, `edge ${i + 1}`).toBeGreaterThan(at[i] - 8));
+  [320, 568],
+])
+  test(`name, photo and text read downwards on a ${width}px phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, '/');
+    await expect(name(page, 0)).toBeHidden();
+    const all = await services(page);
+    expect(all).toHaveLength(COUNT);
+    all.forEach(([title, photo, text], index) => {
+      expect(photo.top).toBeGreaterThan(title.bottom - 8);
+      expect(text.top).toBeGreaterThan(photo.bottom);
+      expect(title.right).toBeLessThanOrEqual(width - 16);
+      // More space before the next service than inside this one.
+      const next = all[index + 1];
+      if (next) expect(next[0].top - text.bottom).toBeGreaterThan((text.top - photo.bottom) * 1.5);
     });
   });
-}
+
+for (const [width, height] of [
+  [600, 960],
+  [820, 1106],
+  [776, 280],
+])
+  test(`name and text are beside the photo at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, '/');
+    for (const [title, photo, text] of await services(page)) {
+      expect(title.left).toBeGreaterThan(photo.right);
+      expect(title.top).toBeGreaterThan(photo.top - 12);
+      expect(text.top).toBeGreaterThan(title.bottom - 8);
+      expect(text.bottom).toBeLessThan(photo.bottom + 12);
+    }
+  });
 
 test.describe('projects on a phone', () => {
   test.use({ viewport: { width: 390, height: 695 }, hasTouch: true, isMobile: true });

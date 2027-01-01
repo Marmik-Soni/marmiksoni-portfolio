@@ -1,72 +1,186 @@
-/* The services: the names, one photo, and a text that changes with them. One under the other,
-   in that order: a name is chosen, and what it changes is below it, so the eye only goes down
-   (the owner, 2026-12-31). From 1024px up (and on a phone held sideways) the photo is on the left,
-   the names and the text on the right: the About block above it the other way round. So it is on
-   a tablet held upright, with the text under both.
-   Nothing here changes size or place when another service is chosen. */
+/* The services: five photos that pass as the page scrolls, and words about each. On a phone held
+   upright each service is its name, its photo and its text, one under the other; on a tablet and a
+   phone on its side the words are beside the photo. From 1024px up the words stay on the screen
+   while the photos pass them, and change with them (the owner, 2027-01-01). */
 .process {
   margin-top: var(--section-gap);
 }
 
-.picker {
-  display: grid;
-  gap: calc(28px + 24px * var(--p));
+/* What the sizes below are worked out from (cqi). */
+.root {
+  container-type: inline-size;
 }
 
-/* ── The photo ─────────────────────────────────────────────── */
+/* ── Each service by itself ────────────────────────────────── */
+.track {
+  display: none;
+}
+
+.photos {
+  display: grid;
+  /* Far more than there is inside a service, so it is clear which words belong to which photo. */
+  gap: 76px;
+  list-style: none;
+}
+
+.service {
+  display: grid;
+  gap: 24px;
+}
+
+.title {
+  --L: 1.1;
+  /* The longest name fills the line on a phone, and never wraps. */
+  font-size: calc(100cqi / 11);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
 .photo {
   position: relative;
   aspect-ratio: 4 / 3;
-  /* On a tablet the names have to be on the screen with it. */
-  width: 100%;
-  max-height: 42svh;
-  /* The wall of the photos themselves, seen while one gives way to another (fadePhotos.ts). */
-  background: linear-gradient(#ece7df, #f0ebe3 20%, #f3eee5 40%, #f4efe6 60%);
-}
-
-.layer {
-  position: absolute;
-  inset: 0;
-}
-
-/* Out of sight until chosen (fadePhotos.ts). */
-.layer:not(:first-child) {
-  opacity: 0;
-}
-
-.root[data-live] .layer {
-  will-change: opacity;
-}
-
-.photo img {
-  object-fit: cover;
-}
-
-/* The photos are light: a step down on the dark page, so they do not glare. It follows the
-   theme's own clock (`--dark`, theme-switch.css). */
-.photo {
+  /* The photos are light: a step down on the dark page, so they do not glare. It follows the
+     theme's own clock (`--dark`, theme-switch.css). */
   filter: brightness(calc(1 - 0.14 * var(--dark)));
 }
 
-/* ── The names ─────────────────────────────────────────────── */
-/* What their size is worked out from (cqi). */
-.list {
-  container-type: inline-size;
+.text {
+  --L: 1.45;
+  max-width: 34em;
+  color: var(--ink);
+  font-size: 18px;
+}
+
+/* ── The words beside the photo ────────────────────────────── */
+@media (min-width: 600px), (max-height: 480px) and (min-width: 560px) {
+  .photos {
+    gap: calc(28px + 40px * var(--p));
+  }
+
+  .service {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* The name and the text in the middle of the photo's height. */
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: 0 var(--columns);
+  }
+
+  .photo {
+    grid-area: 1 / 1 / -1 / 2;
+    align-self: center;
+    aspect-ratio: 5 / 4;
+  }
+
+  .name {
+    grid-area: 2 / 2;
+  }
+
+  .description {
+    grid-area: 3 / 2;
+    margin-top: calc(18px + 24px * var(--p));
+  }
+
+  .title {
+    font-size: calc(47.5cqi / 11);
+  }
+
+  .text {
+    font-size: calc(15px + 14px * var(--p));
+  }
+}
+
+/* A phone on its side: a service fits on the screen with the browser's bar. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .photo {
+    aspect-ratio: auto;
+    height: calc(100svh - 48px);
+  }
+
+  .title {
+    font-size: min(calc(47.5cqi / 11), 30px);
+  }
+
+  .text {
+    font-size: 16px;
+  }
+}
+
+/* ── The words stay, the photos pass ───────────────────────── */
+@media (min-width: 1024px) and (min-height: 480.02px) {
+  .services {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    /* As wide as the paragraph above it and as tall as the portrait, so the space beside it is
+       the same in both rows (the owner, 2026-12-31). In a low window the next one still shows. */
+    --photo: min(calc((100cqi - var(--gap)) / 2 * 19 / 26), 80svh);
+  }
+
+  .photos {
+    grid-area: 1 / 1 / 2 / 7;
+    gap: var(--gap);
+  }
+
+  .service {
+    display: block;
+  }
+
+  .photo {
+    aspect-ratio: auto;
+    height: var(--photo);
+  }
+
+  .name,
+  .description {
+    display: none;
+  }
+
+  /* As tall as all the photos: how far the words can go along. */
+  .track {
+    display: block;
+    grid-area: 1 / 7 / 2 / 13;
+    /* On the line the portrait above starts on. */
+    margin-left: var(--shared-edge);
+  }
+
+  /* As tall as one photo, and it stays where that photo is in the middle of the screen. So the
+     words start beside the first photo, stay as it gets to the middle, and leave with the last. */
+  .side {
+    position: sticky;
+    top: calc((100svh - var(--photo)) / 2);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: var(--photo);
+  }
+
+  .list {
+    container-type: inline-size;
+  }
+
+  .text {
+    --L: 1.5;
+    /* Never under 16px. From about 1440px the last line takes over, so it keeps up with the page. */
+    font-size: max(
+      16px,
+      calc(15px + (21px - 15px) * var(--p)),
+      calc(11px + (25px - 11px) * var(--p))
+    );
+  }
 }
 
 .names {
   list-style: none;
-  /* The longest name and its dot fill the column, and never wrap. */
-  --size: min(calc(100cqi / 10.9), 46px);
-  --pitch: 1.34;
+  --size: min(calc(100cqi / 12), 9svh);
+  --pitch: 1.2;
   font-size: var(--size);
-  /* The rows touch, so there is no gap between them to lose the mouse in. What they have above
-     the first capitals and under the last baseline is taken off again. */
+  /* The rows touch. What they have above the first capitals and under the last baseline is taken
+     off again. */
   margin-block: calc(-1em * ((var(--pitch) - 1) / 2 + var(--font-asc) - var(--font-cap)))
     calc(-1em * ((var(--pitch) - 1) / 2 + var(--font-desc)));
 }
 
-.name {
+.choice {
   display: flex;
   align-items: center;
   width: 100%;
@@ -83,7 +197,7 @@
   cursor: pointer;
 }
 
-.name:focus-visible {
+.choice:focus-visible {
   outline-offset: -2px;
 }
 
@@ -93,12 +207,12 @@
   transition: opacity 0.18s ease-out;
 }
 
-.name[aria-pressed='true'] .label {
+.choice[aria-current='true'] .label {
   opacity: 1;
 }
 
-/* The dot after the chosen one. */
-.name::after {
+/* The dot after the one on the screen. */
+.choice::after {
   content: '';
   flex: none;
   width: 0.17em;
@@ -113,162 +227,32 @@
     transform 0.3s cubic-bezier(0.25, 0.25, 0.1, 1);
 }
 
-.name[aria-pressed='true']::after {
+.choice[aria-current='true']::after {
   opacity: 1;
   transform: none;
 }
 
-/* ── The text ──────────────────────────────────────────────── */
+.about {
+  margin-top: calc(22px + 34px * var(--p));
+}
+
 /* All five in one place, so the longest decides the room. */
 .texts {
   display: grid;
 }
 
-.text {
-  --L: 1.5;
+.texts .text {
   grid-area: 1 / 1;
   align-self: start;
-  max-width: 34em;
-  color: var(--ink);
-  /* Never under 16px. From about 1440px the last line takes over, so it keeps up with the page. */
-  font-size: max(
-    16px,
-    calc(15px + (21px - 15px) * var(--p)),
-    calc(11px + (25px - 11px) * var(--p))
-  );
 }
 
-.text:not(:first-child) {
+.texts .text:not(:first-child) {
   visibility: hidden;
-}
-
-@media (min-width: 1024px), (max-height: 480px) and (min-width: 560px) {
-  .picker {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    /* The names and the text in the middle of the photo's height. */
-    grid-template-rows: 1fr auto auto 1fr;
-    gap: 0 var(--gap);
-  }
-
-  .photo {
-    grid-column: 1 / 6;
-    grid-row: 1 / -1;
-    align-self: center;
-    aspect-ratio: 16 / 15;
-    max-height: none;
-  }
-
-  /* Inside the photo's height, with the same space above the first capitals and under the
-     text's last line (the owner, 2026-12-31: not edge to edge). */
-  .list {
-    grid-column: 7 / 13;
-    grid-row: 2;
-  }
-
-  .about {
-    grid-column: 7 / 13;
-    grid-row: 3;
-    margin-top: calc(22px + 34px * var(--p));
-  }
-
-  .names {
-    --size: calc(100cqi / 12.6);
-    --pitch: 1.2;
-  }
-}
-
-@media (min-width: 1024px) {
-  /* As wide as the paragraph above it and as tall as the portrait, so the space beside it is
-     the same in both rows (the owner, 2026-12-31). */
-  .photo {
-    grid-column: 1 / 7;
-    aspect-ratio: 26 / 19;
-  }
-
-  .names {
-    --size: calc(100cqi / 12);
-  }
-
-  /* On the line the portrait above starts on. */
-  .list,
-  .about {
-    margin-left: var(--shared-edge);
-  }
-}
-
-/* A phone held upright. */
-@media (max-width: 559.98px), (max-width: 599px) and (min-height: 480.02px) {
-  .names {
-    --size: calc(100cqi / 12.2);
-    --pitch: 1.38;
-  }
-
-  .text {
-    --L: 1.45;
-    font-size: 18px;
-  }
-}
-
-/* A tablet held upright: the photo and the names in the page's two columns, the text under
-   both, across the page. */
-@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
-  .picker {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: calc(36px + 24px * var(--p)) var(--columns);
-    align-items: center;
-  }
-
-  .photo {
-    grid-area: 1 / 1;
-    aspect-ratio: 5 / 4;
-    max-height: none;
-  }
-
-  .list {
-    grid-area: 1 / 2;
-  }
-
-  .about {
-    grid-area: 2 / 1 / 3 / 3;
-  }
-
-  .names {
-    --size: calc(100cqi / 11.8);
-    --pitch: 1.46;
-  }
-
-  .text {
-    --L: 1.4;
-    max-width: none;
-    font-size: calc(20px + 14px * var(--p));
-  }
-}
-
-/* A phone on its side: all of it on one screen with the browser's bar. */
-@media (max-height: 480px) and (min-width: 560px) and (max-width: 1023px) {
-  .photo {
-    aspect-ratio: auto;
-    height: calc(100svh - 48px);
-  }
-
-  .names {
-    --size: min(calc(100cqi / 13), 24px);
-    --pitch: 1.22;
-  }
-
-  .about {
-    margin-top: 18px;
-  }
-
-  .text {
-    --L: 1.35;
-    font-size: 16px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .label,
-  .name::after {
+  .choice::after {
     transition: none;
   }
 }

@@ -19,8 +19,8 @@ const pale = (page: Page) =>
       const box = el.getBoundingClientRect();
       if (!node.nodeValue?.trim() || !box.width || !el.closest('main')) continue;
       if (box.bottom < 0 || box.top > window.innerHeight * 0.8) continue;
-      // The services' names that are not chosen rest in grey; what is round them counts.
-      const name = el.closest('button[aria-pressed="false"]');
+      // The names of the services not on screen rest in grey; what is round them counts.
+      const name = el.closest('button[aria-current="false"]');
       let opacity = 1;
       for (let at: Element | null = name ?? el; at; at = at.parentElement)
         opacity *= Number(getComputedStyle(at).opacity);

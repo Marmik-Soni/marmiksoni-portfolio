@@ -56,13 +56,15 @@ export function holdPosition(anchors: Array<HTMLElement | null>, change: () => v
  *
  * `onArrive` also runs if the visitor takes over the scroll before it finishes (a
  * timer covers that), so whatever waits for it (focus) is never lost.
+ *
+ * `middle`: to the middle of the screen exactly, also from elsewhere on the screen.
  */
-export function glideTo(el: HTMLElement, onArrive?: () => void) {
+export function glideTo(el: HTMLElement, onArrive?: () => void, { middle = false } = {}) {
   const height = window.innerHeight;
   const rect = el.getBoundingClientRect();
   const edge = height * GLIDE.margin;
 
-  if (rect.top >= edge && rect.bottom <= height - edge) {
+  if (!middle && rect.top >= edge && rect.bottom <= height - edge) {
     onArrive?.();
     return;
   }
@@ -75,7 +77,9 @@ export function glideTo(el: HTMLElement, onArrive?: () => void) {
 
   // Land with the element's top a share of the free space down the screen, but
   // never closer to the top edge than the margin (a tall element starts there).
-  const wanted = Math.max(edge, (height - rect.height) * GLIDE.place);
+  const wanted = middle
+    ? (height - rect.height) / 2
+    : Math.max(edge, (height - rect.height) * GLIDE.place);
   const duration = GLIDE.duration(Math.abs(rect.top - wanted));
 
   let arrived = false;

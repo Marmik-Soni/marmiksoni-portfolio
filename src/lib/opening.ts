@@ -28,11 +28,15 @@ export function startOpening() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const away = () => root.setAttribute('data-opening-away', '');
+  // The header's name can still be seen this far down (px), so that is the top too. A scroll back
+  // up often stops a pixel or two short of it (the owner's recording, 2027-01-01).
+  const top = 24;
   if (entry?.type === 'reload') {
     // Where they were, noted as the page was left (lib/scrollMemory.ts).
     try {
       const places = JSON.parse(sessionStorage.getItem('scroll-memory') ?? '[]');
-      if (new Map<string, number>(places).get(history.state?.marmikScroll)) away();
+      const place = new Map<string, number>(places).get(history.state?.marmikScroll);
+      if (place && place > top) away();
     } catch {}
   } else if (location.hash && location.hash !== '#top') away();
 
@@ -54,7 +58,7 @@ export function startOpening() {
   };
   // The browser put them further down after all.
   const onScroll = () => {
-    if (scrollY > 0 && root.getAttribute('data-opening') === 'cover') away();
+    if (scrollY > top && root.getAttribute('data-opening') === 'cover') away();
   };
   const onStart = (event: AnimationEvent) => {
     if (event.animationName === 'opening-window') doneIn(6000);
